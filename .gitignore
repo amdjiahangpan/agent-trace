@@ -5,16 +5,20 @@
 # =============================================================================
 
 # 个人项目管理文档（包含私密项目信息）
-projects/
+projects/*
+!projects/.gitkeep
 
 # 个人笔记（包含私密想法和工作日志）
-notes/
+notes/*/*
+!notes/*/.gitkeep
 
 # 个人任务清单
-tasks/
+tasks/*
+!tasks/.gitkeep
 
 # AI 会话记忆（包含工作记录和敏感信息）
-memory/
+memory/*
+!memory/README.md
 
 # 个人 Claude Code 配置
 .claude/settings.local.json

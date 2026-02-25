@@ -1,0 +1,23 @@
+# 项目管理文档
+
+各项目的管理文档存放位置（不含代码）。
+
+结构：
+```
+projects/
+├── project-name/
+│   ├── plan.md         # 项目规划
+│   ├── tasks.md        # 任务清单
+│   ├── decisions.md    # 技术决策
+│   ├── progress.md     # 进度追踪
+│   └── README.md       # 代码位置说明
+```
+
+示例：
+- my-blog/
+- user-auth/
+- api-gateway/
+
+**重要**：
+- 这里只放管理文档，不放代码
+- 实际代码在 $WORKSPACE_ROOT/<project>/
