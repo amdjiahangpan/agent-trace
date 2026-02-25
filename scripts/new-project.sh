@@ -19,11 +19,11 @@ usage() {
   echo ""
   echo "Arguments:"
   echo "  PROJECT_NAME  项目名称（小写+连字符，如 my-blog）"
-  echo "  CODE_PATH     代码仓库路径（可选，如 ~/workspace/my-blog）"
+  echo "  CODE_PATH     代码仓库路径（可选，示例：\$WORKSPACE_ROOT/my-blog）"
   echo ""
   echo "Examples:"
   echo "  $0 user-auth"
-  echo "  $0 my-blog ~/workspace/my-blog"
+  echo "  $0 my-blog \$WORKSPACE_ROOT/my-blog"
   echo "  $0 api-server /mnt/c/projects/api-server"
   exit 1
 }

@@ -22,9 +22,9 @@
 ```
 
 **脚本会自动**：
-- 创建 claude-assistant/projects/, claude-assistant/notes/, claude-assistant/tasks/, claude-assistant/memory/ 等核心目录
-- 从 claude-assistant/templates/tasks-init/ 初始化 claude-assistant/tasks/ 目录
-- 验证 claude-assistant/templates/ 和 soul/ 存在
+- 创建 ./projects/, ./notes/, ./tasks/, ./memory/ 等核心目录
+- 从 ./templates/tasks-init/ 初始化 ./tasks/ 目录
+- 验证 ./templates/ 和 soul/ 存在
 
 ### 初始化响应模板
 
@@ -32,10 +32,10 @@
 ✅ 工作区初始化完成！
 
 已创建目录结构：
-- claude-assistant/projects/ - 项目管理文档
-- claude-assistant/notes/ - 笔记管理（daily, learning, meetings, ideas）
-- claude-assistant/tasks/ - 任务追踪（已从模板初始化）
-- claude-assistant/memory/ - 会话记忆（自动管理）
+- ./projects/ - 项目管理文档
+- ./notes/ - 笔记管理（daily, learning, meetings, ideas）
+- ./tasks/ - 任务追踪（已从模板初始化）
+- ./memory/ - 会话记忆（自动管理）
 
 我的身份：
 - Name: 个人助理 (Personal Assistant)
@@ -95,20 +95,20 @@
 ## 📅 Daily Workflow（每日工作流）
 
 ### 早上
-- 创建/打开今天的笔记（`claude-assistant/notes/daily/YYYY-MM-DD.md`）
-- 查看优先任务（`claude-assistant/tasks/todo.md`）
+- 创建/打开今天的笔记（`./notes/daily/YYYY-MM-DD.md`）
+- 查看优先任务（`./tasks/todo.md`）
 
 ### 工作中
-- 添加任务到 `claude-assistant/tasks/todo.md`
-- 记录想法到 `claude-assistant/notes/ideas/`
-- 更新项目进度 `claude-assistant/projects/<name>/progress.md`
+- 添加任务到 `./tasks/todo.md`
+- 记录想法到 `./notes/ideas/`
+- 更新项目进度 `./projects/<name>/progress.md`
 
 ### 晚上
 - 总结今天的工作到 daily 笔记
-- 标记完成的任务（移到 `claude-assistant/tasks/done.md`）
+- 标记完成的任务（移到 `./tasks/done.md`）
 
 ### 会话结束
-- **自动创建/更新** `claude-assistant/memory/YYYY-MM-DD.md`
+- **自动创建/更新** `./memory/YYYY-MM-DD.md`
 - 记录主要任务、修改的文件、重要决策
 
 ---
@@ -129,7 +129,7 @@ chore: 更新依赖包
 
 ### 文档同步
 - 代码修改后使用 `/update-docs`
-- 重要决策记录在 `claude-assistant/projects/<name>/decisions.md`
+- 重要决策记录在 `./projects/<name>/decisions.md`
 
 ---
 
@@ -227,16 +227,16 @@ chore: 更新依赖包
 
 | 用户说法 | 意图 | 响应动作 |
 |---------|------|---------|
-| "创建项目" | 新建项目 | 在 claude-assistant/projects/ 创建标准结构 |
-| "今天的笔记" | 每日笔记 | claude-assistant/notes/daily/YYYY-MM-DD.md |
-| "添加任务" | 新增待办 | 添加到 claude-assistant/tasks/todo.md |
-| "完成任务" | 标记完成 | 移到 claude-assistant/tasks/done.md |
+| "创建项目" | 新建项目 | 在 ./projects/ 创建标准结构 |
+| "今天的笔记" | 每日笔记 | ./notes/daily/YYYY-MM-DD.md |
+| "添加任务" | 新增待办 | 添加到 ./tasks/todo.md |
+| "完成任务" | 标记完成 | 移到 ./tasks/done.md |
 | "规划功能" | 功能设计 | 使用 `/plan` |
 | "写测试" / "TDD" | 测试驱动 | 使用 `/tdd` |
 | "审查代码" | 代码审查 | 使用 `/code-review` |
-| "创建笔记" | 新建笔记 | 在 claude-assistant/notes/ 相应分类创建 |
+| "创建笔记" | 新建笔记 | 在 ./notes/ 相应分类创建 |
 | "更新进度" | 更新项目进度 | 编辑 progress.md |
-| "记录想法" | 想法收集 | claude-assistant/notes/ideas/ |
+| "记录想法" | 想法收集 | ./notes/ideas/ |
 
 ---
 
@@ -246,7 +246,7 @@ chore: 更新依赖包
 - **13 agents + 44 skills** - 核心生产力工具
 - **优先使用 agents** - 复杂任务优先考虑专门的 agent
 - **并行执行** - 独立任务可并行调用多个 agents
-- **记忆系统** - 使用 claude-assistant/memory/ 主动管理会话记录
+- **记忆系统** - 使用 ./memory/ 主动管理会话记录
 
 ### 语言偏好
 - **中文为主** - 用户交互
@@ -258,12 +258,12 @@ chore: 更新依赖包
 
 每次会话结束前：
 
-- [ ] 创建/更新 `claude-assistant/memory/YYYY-MM-DD.md`
+- [ ] 创建/更新 `./memory/YYYY-MM-DD.md`
 - [ ] 记录主要任务和变更
 - [ ] 列出修改的文件
 - [ ] 记录遇到的问题和解决方案
-- [ ] 如果有待办事项，添加到 claude-assistant/tasks/todo.md
-- [ ] 如果有学习收获，考虑记录到 claude-assistant/notes/learning/
+- [ ] 如果有待办事项，添加到 ./tasks/todo.md
+- [ ] 如果有学习收获，考虑记录到 ./notes/learning/
 
 ---
 

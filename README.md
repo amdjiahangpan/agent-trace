@@ -1,15 +1,47 @@
-# Personal Assistant Workspace
+# Personal Assistant (claude-assistant)
 
-> 🤖 基于 Everything Claude Code 的智能个人助理工作区
+> 🤖 AI 助手的管理空间 - 记录、组织、追踪您的开发工作
 >
-> 集项目管理、知识管理、任务追踪于一体的 AI 增强型开发工作空间
-
+> 基于 Everything Claude Code 的智能助手工作流系统
 
 ---
 
-## 📖 项目简介
+## 📖 这是什么？
 
-**Personal Assistant Workspace** 是一个基于 [Everything Claude Code](https://github.com/affaan-m/everything-claude-code) 构建的智能工作区，通过 AI 助手 Claude 帮助您：
+**claude-assistant** 是 AI 助手 Claude 的**管理空间**，不是代码仓库！
+
+### 核心概念
+
+```
+$WORKSPACE_ROOT/              # 您的工作区（实际项目都在这里）
+├── claude-assistant/         # ← 这个项目（AI的管理空间）
+│   ├── projects/      # AI记录项目计划、决策、进度
+│   ├── notes/         # AI整理笔记和知识
+│   ├── tasks/         # AI追踪跨项目任务
+│   └── memory/        # AI自动记忆工作日志
+│
+├── my-blog/                  # 实际项目（AI在这里写代码）
+├── user-auth/                # 实际项目（AI在这里写代码）
+└── ...                       # 其他项目
+```
+
+**关键理解**：
+- ❌ **不是**：代码仓库、项目模板
+- ✅ **而是**：AI 的"记事本" + "工作日志" + "项目管理看板"
+- 🎯 **作用**：AI 在实际项目中干活，在这里记录和组织
+
+### 工作方式
+
+1. 您说："开发 my-blog 的新功能"
+2. AI 在 `$WORKSPACE_ROOT/my-blog/` 写代码（实际干活）
+3. AI 在 `claude-assistant/projects/my-blog/` 记录规划（管理记录）
+4. AI 在 `claude-assistant/memory/` 记录工作日志（AI 记忆）
+
+---
+
+## ✨ 核心功能
+
+基于 [Everything Claude Code](https://github.com/affaan-m/everything-claude-code)，AI 助手可以：
 
 - 📦 **统一管理多个项目** - 在一个地方追踪所有项目的计划、任务、决策和进度
 - 📝 **组织知识和笔记** - 结构化记录每日工作、学习笔记、会议记录和想法
@@ -39,33 +71,53 @@
 
 ## 📁 工作区结构
 
-### 双层设计（管理与代码分离）
+### 双层结构（Boss工作区 + AI管理空间）
 
 ```
-~/workspace/
-├── claude-assistant/                   # 管理层
-│   ├── projects/                # 项目管理文档（不含代码）
+$WORKSPACE_ROOT/                        # Boss的工作区（AI实际干活的地方）
+├── claude-assistant/                   # AI的管理空间（AI记录组织的地方）
+│   ├── projects/                # 项目管理文档（对项目的记录，不含代码）
 │   ├── notes/                   # 笔记（daily/learning/meetings/ideas）
 │   ├── tasks/                   # 跨项目任务池
 │   ├── templates/               # 可复用模板
 │   ├── soul/                    # 模块化上下文（AI配置）
 │   └── memory/                  # AI会话记忆（自动）
 │
-└── <your-projects>/             # 代码层（实际仓库）
-    └── .git/
+├── my-blog/                            # 实际项目（AI在这里干活）
+│   ├── .git/                    # ← AI在这里执行git
+│   └── src/                     # ← AI在这里写代码
+│
+└── <other-projects>/            # 其他项目
 ```
+
+**关键理解**：
+- `$WORKSPACE_ROOT/` = **Boss的工作区**（AI帮你实际干活的地方）
+- `claude-assistant/` = **AI的管理空间**（AI记录和组织工作的地方）
+- `<project>/` = **实际项目**（AI在这里写代码、git操作）
+- `claude-assistant/projects/<project>/` = **项目管理文档**（AI记录计划、决策、进度）
+
+**路径说明**：
+- `$WORKSPACE_ROOT` = Claude 启动时的当前工作目录
+- 示例：Linux/macOS `/Users/you/workspace`，Windows WSL `/mnt/c/Users/you/Documents/workspace`
+
+### 工作流程示例
+
+1. Boss说："开发 my-blog 的新功能"
+2. AI 在 `$WORKSPACE_ROOT/my-blog/` 写代码（实际干活）
+3. AI 在 `claude-assistant/projects/my-blog/plan.md` 记录规划
+4. AI 在 `claude-assistant/memory/` 记录工作日志
 
 ### 目录用途
 
-| 目录 | 用途 | 何时使用 |
-|------|------|----------|
-| `claude-assistant/projects/` | 项目管理文档 | 多天开发的功能 |
-| `claude-assistant/tasks/` | 快速任务池 | 1-2小时任务 |
-| `claude-assistant/notes/daily/` | 每日工作日志 | 工作总结 |
-| `claude-assistant/memory/` | AI会话记忆 | 自动管理 |
-| `~/workspace/<project>/` | 代码仓库 | 实际代码 |
+| 目录 | 性质 | 用途 |
+|------|------|------|
+| `<project>/` | **实际项目** | AI在这里写代码、git操作 |
+| `claude-assistant/projects/` | 管理文档 | AI记录项目计划、决策、进度 |
+| `claude-assistant/tasks/` | 任务清单 | 跨项目快速任务 |
+| `claude-assistant/notes/` | 笔记 | 工作日志、学习笔记 |
+| `claude-assistant/memory/` | AI记忆 | AI自动记录工作 |
 
-**设计优势**：避免Git嵌套、管理与代码分离、多项目共享管理工作区
+**设计优势**：清晰区分"实际工作"和"管理记录"、避免Git嵌套、多项目共享管理空间
 
 ---
 
@@ -82,14 +134,15 @@
 在命令行执行以下操作，**不需要启动 Claude**：
 
 ```bash
-# 1. 创建工作区目录
-mkdir -p ~/workspace
+# 1. 创建工作区目录（示例路径，可自定义）
+mkdir -p ~/workspace  # Linux/macOS
+# 或 mkdir -p /mnt/c/Users/YourName/Documents/workspace  # Windows WSL
 cd ~/workspace
 
 # 2. 克隆 Everything Claude Code（获取 rules）
 git clone https://github.com/affaan-m/everything-claude-code.git
 
-# 3. 克隆本工作区模板（管理层）
+# 3. 克隆 AI 管理空间（claude-assistant）
 git clone https://github.com/amdjiahangpan/claude-assistant.git
 
 # 4. 安装 rules（必须在启动 Claude 之前）
@@ -103,17 +156,17 @@ cp -r everything-claude-code/rules/* ~/.claude/rules/
 > **注意**：Claude Code 插件系统不支持通过插件分发 `rules`（[上游限制](https://code.claude.com/docs/en/plugins-reference)）。你需要手动安装规则。
 
 > **关键设计**：
-> - Claude 在 `~/workspace/` 启动（可访问所有项目）
-> - 通过读取 `claude-assistant/CLAUDE.md` 来初始化工作区
-> - `claude-assistant/` 是管理层，其他目录是代码层
+> - Claude 在 workspace root 启动（您的工作区，包含所有实际项目）
+> - 通过读取 `claude-assistant/CLAUDE.md` 来初始化 AI 助手
+> - `claude-assistant/` 是 AI 管理空间，其他目录是实际项目
 
 ---
 
 ### Step 2: 启动 Claude 并安装插件
 
 ```bash
-# 在 workspace 根目录启动 Claude
-cd ~/workspace
+# 在 workspace 根目录启动 Claude（使用你创建的目录）
+cd ~/workspace  # 或你的自定义路径
 
 # 启动 Claude Code
 claude
@@ -138,17 +191,17 @@ claude
 
 ---
 
-### Step 3: 初始化工作区
+### Step 3: 初始化 AI 助手
 
 在 Claude Code 中输入：
 
 ```
-请读取 claude-assistant/CLAUDE.md，根据其中的配置初始化 assistant 的工作区
+请读取 claude-assistant/CLAUDE.md，根据其中的配置初始化 claude-assistant 文件夹并理解其中的内容作为 assistant 为我服务
 ```
 
 Claude 会自动：
-1. 读取 claude-assistant/CLAUDE.md（工作区上下文）
-2. 创建目录结构（claude-assistant/projects/, claude-assistant/notes/, claude-assistant/tasks/, claude-assistant/memory/）
+1. 读取 claude-assistant/CLAUDE.md（AI 助手配置）
+2. 创建管理空间目录结构（projects/, notes/, tasks/, memory/）
 3. 从 claude-assistant/templates/tasks-init/ 初始化 tasks/ 目录
 
 **首次启动后即可直接使用**，无需每次重新初始化

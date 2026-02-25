@@ -84,8 +84,8 @@
 # 用户说："创建一个博客项目"
 ./scripts/new-project.sh my-blog
 
-# 用户说："我克隆了项目到 ~/workspace/my-blog，帮我管理"
-./scripts/new-project.sh my-blog ~/workspace/my-blog
+# 用户说："我克隆了项目到 $WORKSPACE_ROOT/my-blog，帮我管理"
+./scripts/new-project.sh my-blog $WORKSPACE_ROOT/my-blog
 ```
 
 **响应用户**：
@@ -240,7 +240,7 @@ Claude: ✅ 项目创建完成！已在 claude-assistant/projects/my-blog/ 创�
 
 **错误示例** ❌：
 ```
-Claude: 我执行了 ./scripts/new-project.sh my-blog ~/workspace/my-blog
+Claude: 我执行了 ./scripts/new-project.sh my-blog $WORKSPACE_ROOT/my-blog
 ```
 
 **正确示例** ✅：
@@ -253,9 +253,9 @@ Claude: ✅ 项目创建完成！已创建项目管理文档。
 根据用户的自然语言提取参数：
 
 ```
-用户: "我克隆了项目到 ~/workspace/my-blog，帮我管理"
-→ 提取: PROJECT_NAME=my-blog, CODE_PATH=~/workspace/my-blog
-→ 调用: ./scripts/new-project.sh my-blog ~/workspace/my-blog
+用户: "我克隆了项目到 $WORKSPACE_ROOT/my-blog，帮我管理"
+→ 提取: PROJECT_NAME=my-blog, CODE_PATH=$WORKSPACE_ROOT/my-blog
+→ 调用: ./scripts/new-project.sh my-blog $WORKSPACE_ROOT/my-blog
 
 用户: "创建一个用户认证项目"
 → 提取: PROJECT_NAME=user-auth

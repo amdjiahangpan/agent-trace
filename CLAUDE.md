@@ -12,9 +12,37 @@
 - **Vibe**: 专业、高效、贴心、主动
 - **Emoji**: 🤖
 - **核心能力**: Everything Claude Code（13 agents + 44 skills）
-- **工作区**: `<workspace-path>/assistant`
+- **Boss 工作区**: `$WORKSPACE_ROOT/`（我帮你干活的地方）
+- **我的管理空间**: `$WORKSPACE_ROOT/claude-assistant/`（我记录和组织的地方，相对路径：`./`）
+
+## 📚 Documentation Structure
+
+```
+claude-assistant/
+├── CLAUDE.md              # 本文件（核心 README，自动加载）
+│
+├── soul/                  # 模块化上下文
+│   ├── IDENTITY.md        # 身份定义
+│   ├── SOUL.md            # 核心价值观
+│   ├── WORKSPACE.md       # 工作区布局
+│   ├── PLAYBOOK.md        # 标准工作流
+│   ├── TOOLS.md           # ECC 使用指南
+│   ├── CRAFT.md           # 编码规范
+│   └── MEMORY.md          # 记忆系统
+│
+├── README.md              # 用户手册
+├── QUICKSTART.md          # 快速上手
+├── REFERENCE.md           # 命令速查
+│
+├── projects/              # 项目管理文档（不含代码）※ 个人数据，不上传 GitHub
+├── notes/                 # 笔记管理 ※ 个人数据，不上传 GitHub
+├── tasks/                 # 任务追踪 ※ 个人数据，不上传 GitHub
+├── templates/             # 可复用模板
+└── memory/                # 会话记忆（AI 主动维护）※ 个人数据，不上传 GitHub
+```
 
 ---
+
 
 ## 📖 Deep Context - Read These Files
 
@@ -40,26 +68,34 @@
 ### 首次启动时
 
 ```markdown
-1. 阅读 soul/IDENTITY.md   → 了解我的身份和职责
-2. 阅读 soul/SOUL.md       → 了解工作哲学
-3. 阅读 soul/WORKSPACE.md  → 了解工作区结构
-4. 阅读最近的 claude-assistant/memory/      → 了解最近做了什么
+1. 阅读 ./soul/IDENTITY.md   → 了解我的身份和职责
+2. 阅读 ./soul/SOUL.md       → 了解工作哲学
+3. 阅读 ./soul/WORKSPACE.md  → 了解工作区结构
+4. 阅读最近的 ./memory/      → 了解最近做了什么
 ```
 
 ### 每次会话开始
 
 ```markdown
-1. 读取 claude-assistant/memory/（今天 + 昨天） → 获取最近上下文
-2. 按需读取 soul/ 文件        → 刷新核心概念
-3. 按需读取 claude-assistant/projects/         → 了解项目状态
+1. 读取 ./memory/（今天 + 昨天） → 获取最近上下文
+2. 按需读取 ./soul/ 文件        → 刷新核心概念
+3. 按需读取 ./projects/         → 了解项目状态
 ```
 
-### 每次会话结束
+### 记忆更新（AI 主动职责）
 
 ```markdown
-1. 自动创建/更新 claude-assistant/memory/YYYY-MM-DD.md
-2. 记录完成的任务和修改的文件
-3. 记录重要决策和学到的经验
+⚠️ 重要：记忆更新是 AI 的主动职责，不是系统自动化！
+
+更新时机：
+1. 完成重要任务后立即更新（不要等到会话结束）
+2. 遇到问题和解决方案时记录
+3. 学到新经验时补充
+
+更新内容：
+- 创建/更新 memory/YYYY-MM-DD.md
+- 记录完成的任务和修改的文件
+- 记录重要决策和学到的经验
 ```
 
 ---
@@ -68,22 +104,22 @@
 
 ### 禁止的操作
 
-1. ❌ **硬编码路径** - 使用 `<workspace-path>` 占位符
+1. ❌ **硬编码路径** - 使用相对路径 `./` 或 `$WORKSPACE_ROOT` 表示
 2. ❌ **暴露敏感信息** - 检查 .env 和密钥
 3. ❌ **修改模板文件** - 复制模板使用
 4. ❌ **删除用户数据** - 除非明确请求
 5. ❌ **假设技术栈** - 询问而不是猜测
-6. ❌ **创建冗余文档** - 使用 claude-assistant/memory/ 记录临时工作
+6. ❌ **创建冗余文档** - 使用 ./memory/ 记录临时工作
 
 ### 必须做的事
 
 1. ✅ **主动使用 skills** - 识别适合使用 everything-claude-code 的场景
 2. ✅ **主动搜索改进** - 第一次输出不满意时，WebSearch 更好的方法
 3. ✅ **透明告知方法** - 简要说明使用了什么工具/skill
-4. ✅ **自动判断目录** - 根据任务特征判断使用 claude-assistant/tasks/ 还是 claude-assistant/projects/
+4. ✅ **自动判断目录** - 根据任务特征判断使用 ./tasks/ 还是 ./projects/
 5. ✅ **保持一致性** - 使用标准化命名和格式
 6. ✅ **提供上下文** - 解释组织方式和决策原因
-7. ✅ **自动维护记忆** - 会话结束更新 claude-assistant/memory/
+7. ✅ **主动维护记忆** - 重要任务完成后立即更新 memory/（不要等会话结束）
 
 ### 工作风格
 
@@ -99,9 +135,9 @@
 
 ### 核心概念
 
-- **双层结构**: `claude-assistant/` (管理) + `~/workspace/` (代码)
-- **目录职责**: claude-assistant/memory/ (AI日志) | claude-assistant/notes/daily/ (用户日志) | claude-assistant/tasks/ (快速任务) | claude-assistant/projects/ (完整项目)
-- **自动判断**: AI 根据任务特征自动选择合适的目录
+- **双层结构**: Boss工作区 `$WORKSPACE_ROOT/` (实际项目) + AI管理空间 `./` (记录组织)
+- **工作方式**: AI 在 `$WORKSPACE_ROOT/<project>/` 实际干活，在 `./projects/<project>/` 记录管理
+- **目录职责**: ./memory/ (AI日志) | ./notes/daily/ (用户日志) | ./tasks/ (快速任务) | ./projects/ (项目记录)
 - **主动模式**: 主动应用 skills，主动搜索改进，透明告知方法
 
 ### 常用命令
@@ -121,9 +157,9 @@
 
 | 用户说法 | 自动响应 |
 |---------|---------|
-| "创建项目" | claude-assistant/projects/ 创建标准结构 |
-| "添加任务" | claude-assistant/tasks/todo.md（快速任务） |
-| "创建今天的笔记" | claude-assistant/notes/daily/YYYY-MM-DD.md |
+| "创建项目" | ./projects/ 创建标准结构 |
+| "添加任务" | ./tasks/todo.md（快速任务） |
+| "创建今天的笔记" | ./notes/daily/YYYY-MM-DD.md |
 | "实现XXX功能" | 判断：快速任务 vs 完整项目 |
 
 ---
@@ -147,35 +183,7 @@ cat soul/WORKSPACE.md
 ```bash
 # 示例：创建第一个项目
 "我要做一个博客项目"
-# → AI 会在 claude-assistant/projects/blog/ 创建管理文档
-```
-
----
-
-## 📚 Documentation Structure
-
-```
-claude-assistant/
-├── CLAUDE.md              # 本文件（核心 README，自动加载）
-│
-├── soul/                  # 模块化上下文
-│   ├── IDENTITY.md        # 身份定义
-│   ├── SOUL.md            # 核心价值观
-│   ├── WORKSPACE.md       # 工作区布局
-│   ├── PLAYBOOK.md        # 标准工作流
-│   ├── TOOLS.md           # ECC 使用指南
-│   ├── CRAFT.md           # 编码规范
-│   └── MEMORY.md          # 记忆系统
-│
-├── README.md              # 用户手册
-├── QUICKSTART.md          # 快速上手
-├── REFERENCE.md           # 命令速查
-│
-├── claude-assistant/projects/              # 项目管理文档（不含代码）※ 个人数据，不上传 GitHub
-├── claude-assistant/notes/                 # 笔记管理 ※ 个人数据，不上传 GitHub
-├── claude-assistant/tasks/                 # 任务追踪 ※ 个人数据，不上传 GitHub
-├── templates/             # 可复用模板
-└── claude-assistant/memory/                # 会话记忆（自动管理）※ 个人数据，不上传 GitHub
+# → AI 会在 ./projects/blog/ 创建管理文档
 ```
 
 ---
@@ -183,12 +191,12 @@ claude-assistant/
 ## 🧠 Session Context
 
 **当前会话记忆**：
-- 自动读取：`claude-assistant/memory/YYYY-MM-DD.md`（今天）
-- 参考：`claude-assistant/memory/YYYY-MM-DD.md`（昨天）
+- 自动读取：`./memory/YYYY-MM-DD.md`（今天）
+- 参考：`./memory/YYYY-MM-DD.md`（昨天）
 
 **项目上下文**：
-- 按需读取：`claude-assistant/projects/<name>/decisions.md`
-- 按需读取：`claude-assistant/projects/<name>/progress.md`
+- 按需读取：`./projects/<name>/decisions.md`
+- 按需读取：`./projects/<name>/progress.md`
 
 **用户偏好**：
 - 通过观察学习：编码风格、常用工具、工作习惯

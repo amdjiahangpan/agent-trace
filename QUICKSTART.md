@@ -18,19 +18,19 @@
 ### Step 1: 启动 Claude
 
 ```bash
-cd ~/workspace
+cd ~/workspace  # 或你的工作区目录
 claude
 ```
 
-### Step 2: 初始化工作区（首次使用）
+### Step 2: 初始化 AI 助手（首次使用）
 
 在 Claude Code 中输入：
 
 ```
-请读取 claude-assistant/CLAUDE.md，根据其中的配置初始化工作区
+请读取 claude-assistant/CLAUDE.md，根据其中的配置初始化 claude-assistant 文件夹并理解其中的内容作为 assistant 为我服务
 ```
 
-Claude 会读取配置、创建目录结构，之后就可以正常使用了！
+Claude 会读取配置、创建管理空间目录结构，之后就可以正常使用了！
 
 ✅ **初始化完成后，可以尝试第一个命令**：
 ```
@@ -55,7 +55,7 @@ Claude 会读取配置、创建目录结构，之后就可以正常使用了！
 
 ---
 
-### 2. 项目管理（工作区特有）
+### 2. 项目管理（AI 管理功能）
 
 ```bash
 # 创建新项目（会在 claude-assistant/projects/ 创建管理文档）
@@ -63,7 +63,7 @@ Claude 会读取配置、创建目录结构，之后就可以正常使用了！
 # → Claude 会在 claude-assistant/projects/blog/ 创建 plan.md, tasks.md, decisions.md, progress.md
 
 # GitHub 项目管理
-"我克隆了一个项目到 ~/workspace/my-app，帮我管理"
+"我克隆了一个项目到 $WORKSPACE_ROOT/my-app，帮我管理"
 # → Claude 会在 claude-assistant/projects/my-app/ 创建管理文档
 #   并在 plan.md 中记录代码位置
 
@@ -73,7 +73,7 @@ Claude 会读取配置、创建目录结构，之后就可以正常使用了！
 
 **效果**：
 - ✅ `claude-assistant/projects/` 包含管理文档（plan, tasks, decisions, progress）
-- ✅ 代码仓库在 `~/workspace/<project>/`
+- ✅ 代码仓库在 `$WORKSPACE_ROOT/<project>/`
 - ✅ 管理与代码分离，避免 Git 嵌套问题
 
 **重要提示**：`claude-assistant/projects/` 只放管理文档，不放代码！
@@ -103,7 +103,7 @@ Claude 会读取配置、创建目录结构，之后就可以正常使用了！
 
 ---
 
-### 4. 笔记管理（工作区特有）
+### 4. 笔记管理（AI 管理功能）
 
 ```bash
 # 每日笔记（用户视角）
@@ -145,7 +145,7 @@ Claude 会读取配置、创建目录结构，之后就可以正常使用了！
 # → AI 判断：复杂功能 → 在 claude-assistant/projects/user-profile-edit/ 创建管理文档
 
 # Step 2: 在实际代码仓库开发
-# 代码在 ~/workspace/your-app/ 或其他位置
+# 代码在 $WORKSPACE_ROOT/your-app/ 或其他位置
 
 # Step 3: TDD 开发
 /tdd
@@ -155,7 +155,7 @@ Claude 会读取配置、创建目录结构，之后就可以正常使用了！
 
 # 注意：
 # - claude-assistant/projects/user-profile-edit/ = 管理文档（plan, tasks, decisions）
-# - ~/workspace/your-app/ = 实际代码
+# - $WORKSPACE_ROOT/your-app/ = 实际代码
 ```
 
 ### 场景 2: 每日工作流
@@ -189,18 +189,18 @@ Claude 会读取配置、创建目录结构，之后就可以正常使用了！
 
 ```bash
 # Step 1: 克隆代码
-# (在终端)  cd ~/workspace && git clone https://github.com/user/my-blog.git
+# (在终端)  cd ~/workspace  # 或你的工作区目录 && git clone https://github.com/user/my-blog.git
 
 # Step 2: 创建管理文档
-"我克隆了一个博客项目到 ~/workspace/my-blog，帮我管理"
+"我克隆了一个博客项目到 $WORKSPACE_ROOT/my-blog，帮我管理"
 # → AI 在 claude-assistant/projects/my-blog/ 创建：
-#    - plan.md（记录代码位置：~/workspace/my-blog）
+#    - plan.md（记录代码位置：$WORKSPACE_ROOT/my-blog）
 #    - tasks.md（任务清单）
 #    - decisions.md（技术决策）
 #    - progress.md（进度追踪）
 
 # Step 3: 开发
-# 在 ~/workspace/my-blog/ 编写代码
+# 在 $WORKSPACE_ROOT/my-blog/ 编写代码
 
 # Step 4: 追踪进度
 "更新 my-blog 的进度"
@@ -212,8 +212,8 @@ Claude 会读取配置、创建目录结构，之后就可以正常使用了！
 ## 🎓 第一周使用计划
 
 ### Day 1 (今天)
-- ✅ 启动助理工作区
-- ✅ 创建第一个项目文件夹
+- ✅ 初始化 AI 助手
+- ✅ 创建第一个项目管理文档
 - ✅ 创建今天的 daily 笔记
 
 ### Day 2-3
@@ -236,32 +236,7 @@ Claude 会读取配置、创建目录结构，之后就可以正常使用了！
 
 ## 💡 实用技巧
 
-### 技巧 1: 工作区别名
-
-详细配置见 [README.md](./README.md)，这里是快速版本：
-
-**Linux / macOS (bash)**:
-```bash
-# 添加到 ~/.bashrc
-echo "alias assist='cd <workspace-path>/assistant && claude'" >> ~/.bashrc
-source ~/.bashrc
-```
-
-**Windows (WSL)**:
-```bash
-# 添加到 ~/.bashrc
-echo "alias assist='cd /mnt/c/path/to/assistant && claude'" >> ~/.bashrc
-source ~/.bashrc
-```
-
-然后在任何位置输入:
-```bash
-assist
-```
-
----
-
-### 技巧 2: 模板复用
+### 技巧 1: 模板复用
 
 ```bash
 # 快速创建项目
@@ -273,7 +248,7 @@ assist
 
 ---
 
-### 技巧 3: 自然语言交互
+### 技巧 2: 自然语言交互
 
 ```bash
 # 不需要记住复杂命令，直接说明意图
@@ -341,15 +316,15 @@ where.exe claude  # Windows
 # 如果未安装，访问 https://claude.ai/download
 ```
 
-### 问题 2: 工作区路径错误
+### 问题 2: Claude 启动路径错误
 
 **解决方案**:
 ```bash
 # 确认当前路径
 pwd
 
-# 导航到正确的工作区
-cd <workspace-path>/assistant
+# 导航到您的工作区根目录（替换为你的实际路径）
+cd ~/workspace  # 或 /mnt/c/Users/YourName/Documents/workspace
 ```
 
 详细配置见 [README.md](./README.md)
@@ -370,13 +345,13 @@ cd <workspace-path>/assistant
 
 ```bash
 # 1. 进入工作区
-cd ~/workspace
+cd ~/workspace  # 或你的工作区目录
 
 # 2. 启动 Claude
 claude
 
-# 3. 初始化（首次）
-"请读取 claude-assistant/CLAUDE.md，根据其中的配置初始化 assistant 的工作区"
+# 3. 初始化 AI 助手（首次）
+"请读取 claude-assistant/CLAUDE.md，根据其中的配置初始化 claude-assistant 文件夹并理解其中的内容作为 assistant 为我服务"
 
 # 4. 开始使用
 "用 daily-note 模板创建今天的笔记"
