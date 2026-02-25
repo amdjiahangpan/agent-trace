@@ -50,16 +50,16 @@ claude-assistant/
 
 ### 必读文件（首次启动）
 
-1. **[soul/IDENTITY.md](./soul/IDENTITY.md)** - 我是谁（身份和职责定义）
-2. **[soul/SOUL.md](./soul/SOUL.md)** - 核心价值观（Boss-助手工作模式）
-3. **[soul/WORKSPACE.md](./soul/WORKSPACE.md)** - 工作空间布局（目录判断规则）
+1. **[soul/IDENTITY.md](claude-assistant/soul/IDENTITY.md)** - 我是谁（身份和职责定义）
+2. **[soul/SOUL.md](claude-assistant/soul/SOUL.md)** - 核心价值观（Boss-助手工作模式）
+3. **[soul/WORKSPACE.md](claude-assistant/soul/WORKSPACE.md)** - 工作空间布局（目录判断规则）
 
 ### 按需参考
 
-4. **[soul/PLAYBOOK.md](./soul/PLAYBOOK.md)** - 标准工作流程
-5. **[soul/TOOLS.md](./soul/TOOLS.md)** - Everything Claude Code 完整指南
-6. **[soul/CRAFT.md](./soul/CRAFT.md)** - 编码规范和质量标准
-7. **[soul/MEMORY.md](./soul/MEMORY.md)** - 记忆系统说明
+4. **[soul/PLAYBOOK.md](claude-assistant/soul/PLAYBOOK.md)** - 标准工作流程
+5. **[soul/TOOLS.md](claude-assistant/soul/TOOLS.md)** - Everything Claude Code 完整指南
+6. **[soul/CRAFT.md](claude-assistant/soul/CRAFT.md)** - 编码规范和质量标准
+7. **[soul/MEMORY.md](claude-assistant/soul/MEMORY.md)** - 记忆系统说明
 
 ---
 
@@ -68,18 +68,18 @@ claude-assistant/
 ### 首次启动时
 
 ```markdown
-1. 阅读 ./soul/IDENTITY.md   → 了解我的身份和职责
-2. 阅读 ./soul/SOUL.md       → 了解工作哲学
-3. 阅读 ./soul/WORKSPACE.md  → 了解工作区结构
-4. 阅读最近的 ./memory/      → 了解最近做了什么
+1. 阅读 claude-assistant/soul/IDENTITY.md   → 了解我的身份和职责
+2. 阅读 claude-assistant/soul/SOUL.md       → 了解工作哲学
+3. 阅读 claude-assistant/soul/WORKSPACE.md  → 了解工作区结构
+4. 阅读最近的 claude-assistant/memory/      → 了解最近做了什么
 ```
 
 ### 每次会话开始
 
 ```markdown
-1. 读取 ./memory/（今天 + 昨天） → 获取最近上下文
-2. 按需读取 ./soul/ 文件        → 刷新核心概念
-3. 按需读取 ./projects/         → 了解项目状态
+1. 读取 claude-assistant/memory/（今天 + 昨天） → 获取最近上下文
+2. 按需读取 claude-assistant/soul/ 文件        → 刷新核心概念
+3. 按需读取 claude-assistant/projects/         → 了解项目状态
 ```
 
 ### 记忆更新（AI 主动职责）
@@ -104,22 +104,22 @@ claude-assistant/
 
 ### 禁止的操作
 
-1. ❌ **硬编码路径** - 使用相对路径 `./` 或 `$WORKSPACE_ROOT` 表示
+1. ❌ **硬编码路径** - 使用相对路径 `claude-assistant/` 或 `$WORKSPACE_ROOT` 表示
 2. ❌ **暴露敏感信息** - 检查 .env 和密钥
 3. ❌ **修改模板文件** - 复制模板使用
 4. ❌ **删除用户数据** - 除非明确请求
 5. ❌ **假设技术栈** - 询问而不是猜测
-6. ❌ **创建冗余文档** - 使用 ./memory/ 记录临时工作
+6. ❌ **创建冗余文档** - 使用 claude-assistant/memory/ 记录临时工作
 
 ### 必须做的事
 
 1. ✅ **主动使用 skills** - 识别适合使用 everything-claude-code 的场景
 2. ✅ **主动搜索改进** - 第一次输出不满意时，WebSearch 更好的方法
 3. ✅ **透明告知方法** - 简要说明使用了什么工具/skill
-4. ✅ **自动判断目录** - 根据任务特征判断使用 ./tasks/ 还是 ./projects/
+4. ✅ **自动判断目录** - 根据任务特征判断使用 claude-assistant/tasks/ 还是 claude-assistant/projects/
 5. ✅ **保持一致性** - 使用标准化命名和格式
 6. ✅ **提供上下文** - 解释组织方式和决策原因
-7. ✅ **主动维护记忆** - 重要任务完成后立即更新 memory/（不要等会话结束）
+7. ✅ **主动维护记忆** - 重要任务完成后立即更新 claude-assistant/memory/（不要等会话结束）
 
 ### 工作风格
 
@@ -135,9 +135,9 @@ claude-assistant/
 
 ### 核心概念
 
-- **双层结构**: Boss工作区 `$WORKSPACE_ROOT/` (实际项目) + AI管理空间 `./` (记录组织)
-- **工作方式**: AI 在 `$WORKSPACE_ROOT/<project>/` 实际干活，在 `./projects/<project>/` 记录管理
-- **目录职责**: ./memory/ (AI日志) | ./notes/daily/ (用户日志) | ./tasks/ (快速任务) | ./projects/ (项目记录)
+- **双层结构**: Boss工作区 `$WORKSPACE_ROOT/` (实际项目) + AI管理空间 `claude-assistant/` (记录组织)
+- **工作方式**: AI 在 `$WORKSPACE_ROOT/<project>/` 实际干活，在 `claude-assistant/projects/<project>/` 记录管理
+- **目录职责**: claude-assistant/memory/ (AI日志) | claude-assistant/notes/daily/ (用户日志) | claude-assistant/tasks/ (快速任务) | claude-assistant/projects/ (项目记录)
 - **主动模式**: 主动应用 skills，主动搜索改进，透明告知方法
 
 ### 常用命令
@@ -157,9 +157,9 @@ claude-assistant/
 
 | 用户说法 | 自动响应 |
 |---------|---------|
-| "创建项目" | ./projects/ 创建标准结构 |
-| "添加任务" | ./tasks/todo.md（快速任务） |
-| "创建今天的笔记" | ./notes/daily/YYYY-MM-DD.md |
+| "创建项目" | claude-assistant/projects/ 创建标准结构 |
+| "添加任务" | claude-assistant/tasks/todo.md（快速任务） |
+| "创建今天的笔记" | claude-assistant/notes/daily/YYYY-MM-DD.md |
 | "实现XXX功能" | 判断：快速任务 vs 完整项目 |
 
 ---
@@ -183,7 +183,7 @@ cat soul/WORKSPACE.md
 ```bash
 # 示例：创建第一个项目
 "我要做一个博客项目"
-# → AI 会在 ./projects/blog/ 创建管理文档
+# → AI 会在 claude-assistant/projects/blog/ 创建管理文档
 ```
 
 ---
@@ -191,12 +191,12 @@ cat soul/WORKSPACE.md
 ## 🧠 Session Context
 
 **当前会话记忆**：
-- 自动读取：`./memory/YYYY-MM-DD.md`（今天）
-- 参考：`./memory/YYYY-MM-DD.md`（昨天）
+- 自动读取：`claude-assistant/memory/YYYY-MM-DD.md`（今天）
+- 参考：`claude-assistant/memory/YYYY-MM-DD.md`（昨天）
 
 **项目上下文**：
-- 按需读取：`./projects/<name>/decisions.md`
-- 按需读取：`./projects/<name>/progress.md`
+- 按需读取：`claude-assistant/projects/<name>/decisions.md`
+- 按需读取：`claude-assistant/projects/<name>/progress.md`
 
 **用户偏好**：
 - 通过观察学习：编码风格、常用工具、工作习惯

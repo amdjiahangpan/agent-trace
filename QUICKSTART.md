@@ -22,17 +22,22 @@ cd ~/workspace  # 或你的工作区目录
 claude
 ```
 
-### Step 2: 初始化 AI 助手（首次使用）
+### Step 2: AI 助手自动加载
 
-在 Claude Code 中输入：
+**如果已创建软链接（安装时的 Step 1）**：
+- ✅ Claude 启动时会**自动读取** 根目录的 `CLAUDE.md`
+- ✅ 无需手动初始化
+- ✅ 直接开始使用
 
+**验证是否自动加载**：
 ```
-请读取 claude-assistant/CLAUDE.md，根据其中的配置初始化 claude-assistant 文件夹并理解其中的内容作为 assistant 为我服务
+# 测试命令
+"创建今天的笔记"
 ```
 
-Claude 会读取配置、创建管理空间目录结构，之后就可以正常使用了！
+如果 Claude 能正确创建 `claude-assistant/notes/daily/YYYY-MM-DD.md`，说明已自动加载成功 ✅
 
-✅ **初始化完成后，可以尝试第一个命令**：
+✅ **可以尝试的命令**：
 ```
 # 创建今天的笔记
 "创建今天的笔记"

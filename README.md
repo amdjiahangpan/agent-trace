@@ -145,7 +145,12 @@ git clone https://github.com/affaan-m/everything-claude-code.git
 # 3. 克隆 AI 管理空间（claude-assistant）
 git clone https://github.com/amdjiahangpan/claude-assistant.git
 
-# 4. 安装 rules（必须在启动 Claude 之前）
+# 4. 创建 CLAUDE.md 软链接到根目录（⚠️ 关键步骤）
+ln -sf claude-assistant/CLAUDE.md CLAUDE.md
+# Windows 用户如果软链接失败，可以复制文件：
+# cp claude-assistant/CLAUDE.md CLAUDE.md
+
+# 5. 安装 rules（必须在启动 Claude 之前）
 # 选项 A：用户级规则（推荐，应用于所有项目）
 cp -r everything-claude-code/rules/* ~/.claude/rules/
 
@@ -153,11 +158,16 @@ cp -r everything-claude-code/rules/* ~/.claude/rules/
 # cp -r everything-claude-code/rules/* claude-assistant/.claude/rules/
 ```
 
+> **⚠️ 重要**：必须创建软链接（或复制）`CLAUDE.md` 到 workspace 根目录！
+> - Claude Code 只自动加载**根目录或父目录**的 `CLAUDE.md`
+> - 子目录的 `CLAUDE.md` 不会自动加载
+> - 软链接可以保持文件同步（修改 `claude-assistant/CLAUDE.md` 自动生效）
+
 > **注意**：Claude Code 插件系统不支持通过插件分发 `rules`（[上游限制](https://code.claude.com/docs/en/plugins-reference)）。你需要手动安装规则。
 
 > **关键设计**：
 > - Claude 在 workspace root 启动（您的工作区，包含所有实际项目）
-> - 通过读取 `claude-assistant/CLAUDE.md` 来初始化 AI 助手
+> - 通过根目录的 `CLAUDE.md` 自动加载 AI 助手配置
 > - `claude-assistant/` 是 AI 管理空间，其他目录是实际项目
 
 ---
@@ -193,16 +203,23 @@ claude
 
 ### Step 3: 初始化 AI 助手
 
+**如果已创建软链接（Step 1）**：
+- ✅ Claude 会在启动时**自动读取** 根目录的 `CLAUDE.md`
+- ✅ 无需手动初始化命令
+- ✅ 直接开始使用即可
+
+**如果使用复制方式或想手动触发初始化**：
+
 在 Claude Code 中输入：
 
 ```
-请读取 claude-assistant/CLAUDE.md，根据其中的配置初始化 claude-assistant 文件夹并理解其中的内容作为 assistant 为我服务
+请读取 CLAUDE.md 初始化 AI 助手
 ```
 
 Claude 会自动：
-1. 读取 claude-assistant/CLAUDE.md（AI 助手配置）
-2. 创建管理空间目录结构（projects/, notes/, tasks/, memory/）
-3. 从 claude-assistant/templates/tasks-init/ 初始化 tasks/ 目录
+1. 读取 CLAUDE.md（AI 助手配置）
+2. 理解 soul/ 目录的所有规则
+3. 准备好管理空间（projects/, notes/, tasks/, memory/）
 
 **首次启动后即可直接使用**，无需每次重新初始化
 
