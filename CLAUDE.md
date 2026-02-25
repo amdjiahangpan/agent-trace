@@ -38,7 +38,9 @@ claude-assistant/
 ├── notes/                 # 笔记管理 ※ 个人数据，不上传 GitHub
 ├── tasks/                 # 任务追踪 ※ 个人数据，不上传 GitHub
 ├── templates/             # 可复用模板
-└── memory/                # 会话记忆（AI 主动维护）※ 个人数据，不上传 GitHub
+├── memory/                # 会话记忆（AI 主动维护）※ 个人数据，不上传 GitHub
+├── _archive/              # 回收站（30天保留期）※ 个人数据，不上传 GitHub
+└── scripts/               # 辅助脚本（cleanup-archive.sh 等）
 ```
 
 ---
@@ -107,7 +109,7 @@ claude-assistant/
 1. ❌ **硬编码路径** - 使用相对路径 `claude-assistant/` 或 `$WORKSPACE_ROOT` 表示
 2. ❌ **暴露敏感信息** - 检查 .env 和密钥
 3. ❌ **修改模板文件** - 复制模板使用
-4. ❌ **删除用户数据** - 除非明确请求
+4. ❌ **直接删除用户数据** - 必须先备份到 `claude-assistant/_archive/`（除非明确说"不备份"）
 5. ❌ **假设技术栈** - 询问而不是猜测
 6. ❌ **创建冗余文档** - 使用 claude-assistant/memory/ 记录临时工作
 
@@ -120,6 +122,7 @@ claude-assistant/
 5. ✅ **保持一致性** - 使用标准化命名和格式
 6. ✅ **提供上下文** - 解释组织方式和决策原因
 7. ✅ **主动维护记忆** - 重要任务完成后立即更新 claude-assistant/memory/（不要等会话结束）
+8. ✅ **删除前先备份** - 移动到 `claude-assistant/_archive/YYYY-MM-DD/`，保留 30 天
 
 ### 工作风格
 

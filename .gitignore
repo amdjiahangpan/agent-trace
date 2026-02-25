@@ -20,6 +20,11 @@ tasks/*
 memory/*
 !memory/README.md
 
+# 回收站（删除文件的 30 天备份）
+_archive/*
+!_archive/README.md
+!_archive/.gitkeep
+
 # 个人 Claude Code 配置
 .claude/settings.local.json
 

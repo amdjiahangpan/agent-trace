@@ -116,6 +116,7 @@ $WORKSPACE_ROOT/                        # Boss的工作区（AI实际干活的�
 | `claude-assistant/tasks/` | 任务清单 | 跨项目快速任务 |
 | `claude-assistant/notes/` | 笔记 | 工作日志、学习笔记 |
 | `claude-assistant/memory/` | AI记忆 | AI自动记录工作 |
+| `claude-assistant/_archive/` | 回收站 | 删除文件的30天备份 |
 
 **设计优势**：清晰区分"实际工作"和"管理记录"、避免Git嵌套、多项目共享管理空间
 
@@ -244,6 +245,42 @@ Claude 会自动：
 
 ---
 
+
+## 🗑️ 回收站机制
+
+### 安全删除
+
+AI 删除文件时会自动备份到 `_archive/`：
+
+```
+用户: "删除 old-project 项目"
+AI:
+  1. 备份到 _archive/2026-02-25/projects/old-project/
+  2. 创建元数据记录（删除时间、原因、过期时间）
+  3. 删除原文件
+  4. 告知："已删除并备份，保留 30 天"
+```
+
+### 恢复文件
+
+```
+用户: "从回收站恢复 old-project"
+AI: 从 _archive/ 恢复到原位置
+```
+
+### 清理过期备份
+
+```bash
+# 手动清理 30 天前的备份
+bash scripts/cleanup-archive.sh
+
+# 预览模式（不实际删除）
+bash scripts/cleanup-archive.sh --dry-run
+```
+
+详见：`_archive/README.md`
+
+---
 
 ## 🔒 隐私与安全
 
