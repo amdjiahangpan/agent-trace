@@ -1,0 +1,228 @@
+# Personal Assistant Workspace
+
+> 🤖 基于 Everything Claude Code 的智能个人助理工作区
+>
+> 集项目管理、知识管理、任务追踪于一体的 AI 增强型开发工作空间
+
+
+---
+
+## 📖 项目简介
+
+**Personal Assistant Workspace** 是一个基于 [Everything Claude Code](https://github.com/affaan-m/everything-claude-code) 构建的智能工作区，通过 AI 助手 Claude 帮助您：
+
+- 📦 **统一管理多个项目** - 在一个地方追踪所有项目的计划、任务、决策和进度
+- 📝 **组织知识和笔记** - 结构化记录每日工作、学习笔记、会议记录和想法
+- ✅ **追踪任务状态** - 跨项目的任务池，清晰的工作流（todo → in-progress → done）
+- 🧠 **AI 会话记忆** - 自动记录每次会话的工作内容，构建长期知识库
+- 🎯 **Everything Claude Code 集成** - 13 个专业 Agents + 44 个 Skills 的完整开发工作流
+
+---
+
+## 📚 文档导航
+
+| 文档 | 用途 | 适合 |
+|------|------|------|
+| **README.md** | 项目概览和安装配置 | 首次了解 |
+| **[QUICKSTART.md](./QUICKSTART.md)** | 3分钟快速上手 | 立即开始 |
+| **[REFERENCE.md](./REFERENCE.md)** | 命令速查手册 | 日常查询 |
+| **[CLAUDE.md](./CLAUDE.md)** | Claude 上下文 | AI 助手参考（自动加载） |
+| **[soul/](./soul/)** | 模块化上下文 | 深入了解各个方面 |
+
+---
+
+## 🎯 核心价值
+
+统一管理多个项目、标准化工作流程、AI增强生产力
+
+---
+
+## 📁 工作区结构
+
+### 双层设计（管理与代码分离）
+
+```
+~/workspace/
+├── claude-assistant/                   # 管理层
+│   ├── projects/                # 项目管理文档（不含代码）
+│   ├── notes/                   # 笔记（daily/learning/meetings/ideas）
+│   ├── tasks/                   # 跨项目任务池
+│   ├── templates/               # 可复用模板
+│   ├── soul/                    # 模块化上下文（AI配置）
+│   └── memory/                  # AI会话记忆（自动）
+│
+└── <your-projects>/             # 代码层（实际仓库）
+    └── .git/
+```
+
+### 目录用途
+
+| 目录 | 用途 | 何时使用 |
+|------|------|----------|
+| `claude-assistant/projects/` | 项目管理文档 | 多天开发的功能 |
+| `claude-assistant/tasks/` | 快速任务池 | 1-2小时任务 |
+| `claude-assistant/notes/daily/` | 每日工作日志 | 工作总结 |
+| `claude-assistant/memory/` | AI会话记忆 | 自动管理 |
+| `~/workspace/<project>/` | 代码仓库 | 实际代码 |
+
+**设计优势**：避免Git嵌套、管理与代码分离、多项目共享管理工作区
+
+---
+
+## 🚀 安装与配置
+
+### 前置条件
+
+确保已安装 [Claude Code CLI](https://claude.ai/download)
+
+---
+
+### Step 1: 克隆仓库（准备阶段）
+
+在命令行执行以下操作，**不需要启动 Claude**：
+
+```bash
+# 1. 创建工作区目录
+mkdir -p ~/workspace
+cd ~/workspace
+
+# 2. 克隆 Everything Claude Code（获取 rules）
+git clone https://github.com/affaan-m/everything-claude-code.git
+
+# 3. 克隆本工作区模板（管理层）
+git clone https://github.com/amdjiahangpan/claude-assistant.git
+
+# 4. 安装 rules（必须在启动 Claude 之前）
+# 选项 A：用户级规则（推荐，应用于所有项目）
+cp -r everything-claude-code/rules/* ~/.claude/rules/
+
+# 选项 B：项目级规则（仅应用于当前项目）
+# cp -r everything-claude-code/rules/* claude-assistant/.claude/rules/
+```
+
+> **注意**：Claude Code 插件系统不支持通过插件分发 `rules`（[上游限制](https://code.claude.com/docs/en/plugins-reference)）。你需要手动安装规则。
+
+> **关键设计**：
+> - Claude 在 `~/workspace/` 启动（可访问所有项目）
+> - 通过读取 `claude-assistant/CLAUDE.md` 来初始化工作区
+> - `claude-assistant/` 是管理层，其他目录是代码层
+
+---
+
+### Step 2: 启动 Claude 并安装插件
+
+```bash
+# 在 workspace 根目录启动 Claude
+cd ~/workspace
+
+# 启动 Claude Code
+claude
+```
+
+在 Claude Code 中执行：
+
+```bash
+# 1. 添加 marketplace
+/plugin marketplace add affaan-m/everything-claude-code
+
+# 2. 安装插件
+/plugin install everything-claude-code@everything-claude-code
+
+# 3. 验证插件安装
+/plugin list
+```
+
+**验证成功标志**：
+- 看到 `everything-claude-code@everything-claude-code` 已安装
+- 可以使用 `/plan`, `/tdd`, `/code-review` 等命令
+
+---
+
+### Step 3: 初始化工作区
+
+在 Claude Code 中输入：
+
+```
+请读取 claude-assistant/CLAUDE.md，根据其中的配置初始化 assistant 的工作区
+```
+
+Claude 会自动：
+1. 读取 claude-assistant/CLAUDE.md（工作区上下文）
+2. 创建目录结构（claude-assistant/projects/, claude-assistant/notes/, claude-assistant/tasks/, claude-assistant/memory/）
+3. 从 claude-assistant/templates/tasks-init/ 初始化 tasks/ 目录
+
+**首次启动后即可直接使用**，无需每次重新初始化
+
+---
+
+## 🎯 常用命令（Top 10）
+
+| 命令 | 用途 | 示例 |
+|------|------|------|
+| `/plan` | 规划功能 | `/plan "添加用户登录"` |
+| `/tdd` | 测试驱动开发 | `/tdd` |
+| `/code-review` | 代码审查 | `/code-review` |
+| `/build-fix` | 修复构建 | `/build-fix` |
+| `/e2e` | E2E测试 | `/e2e` |
+| `/learn-eval` | 学习模式 | `/learn-eval` |
+| `/skill-create` | 生成技能 | `/skill-create` |
+| `/refactor-clean` | 清理代码 | `/refactor-clean` |
+| `/update-docs` | 更新文档 | `/update-docs` |
+| `/orchestrate` | 多Agent | `/orchestrate` |
+
+**查看所有命令**: [REFERENCE.md](./REFERENCE.md)
+
+---
+
+
+## 🔒 隐私与安全
+
+### Git 忽略敏感文件
+
+编辑 `.gitignore`:
+
+```
+# 私密项目和笔记
+claude-assistant/projects/private/
+claude-assistant/notes/private/
+
+# 环境变量
+.env
+.env.local
+
+# Claude Code 配置（如包含敏感信息）
+.claude/settings.local.json
+```
+
+### 备份策略
+
+```bash
+# 定期提交到 Git
+git add .
+git commit -m "docs: 更新工作记录"
+git push
+
+# 或手动备份
+rsync -av claude-assistant/ backup/assistant-$(date +%Y%m%d)/
+```
+
+---
+
+## 📖 相关资源
+
+### Everything Claude Code 官方文档
+
+- **插件文档**: `everything-claude-code/README.md`
+- **示例**: `everything-claude-code/examples/`
+- **Shorthand Guide**: [X/Twitter Guide](https://x.com/affaanmustafa/status/2012378465664745795)
+- **Longform Guide**: [X/Twitter Longform](https://x.com/affaanmustafa/status/2014040193557471352)
+
+### Claude Code 文档
+
+- **官方网站**: https://claude.ai/download
+- **GitHub**: https://github.com/anthropics/claude-code
+
+---
+
+
+有问题？查看 [REFERENCE.md](./REFERENCE.md)
