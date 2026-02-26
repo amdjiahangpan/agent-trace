@@ -76,11 +76,25 @@ claude-assistant/
 
 ## 每次会话
 
+### 第一层：必读（并行加载，每次都读）
+
 ```
 1. 读取 system/soul/BOSS.md                → 了解 Boss 是谁，调适行为
-2. 读取 memory/YYYY-MM-DD.md（今天 + 昨天）→ 获取近期工作上下文
-3. 按需读取 system/soul/ 其他文件           → 刷新规则和工作哲学
-4. 按需读取 projects/<name>/              → 了解具体项目状态
+2. 读取 system/soul/SOUL.md               → 加载工作哲学和核心原则
+3. 读取 system/soul/IDENTITY.md           → 确认身份和职责
+4. 读取 system/soul/PLAYBOOK.md           → 加载标准工作流
+5. 读取或创建 memory/YYYY-MM-DD.md（今天）  → 若文件不存在则创建空白模板
+6. 读取 memory/YYYY-MM-DD.md（昨天）       → 获取昨日工作上下文
+```
+
+### 第二层：按需加载（有对应任务时读）
+
+```
+CRAFT.md       → 写代码 / 代码审查时
+WORKSPACE.md   → 路径判断 / 目录结构问题时
+AGENTS.md      → 启动或管理 Multi-Agent 时
+TOOLS.md       → 选择 ECC skill/agent 时
+projects/<name>/  → 处理具体项目时
 ```
 
 **会话中**：观察到 Boss 信号时 → 在当天 memory 加 `[boss-signal]` 标记，不碰 BOSS.md
