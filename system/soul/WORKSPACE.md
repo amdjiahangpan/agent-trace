@@ -73,8 +73,9 @@ $WORKSPACE_ROOT/                   # Boss的工作区（AI帮你实际干活的�
 │   │   ├── done.md
 │   │   └── backlog.md
 │   │
-│   ├── templates/         # 📋 可复用模板
-│   └── memory/            # 🧠 会话记忆（YYYY-MM-DD.md）
+│   ├── memory/            # 🧠 会话记忆（YYYY-MM-DD.md）
+│   ├── scripts/           # 🛠️ 操作脚本（用户可直接运行）
+│   └── system/            # ⚙️ AI 系统内部（soul/ agents/ templates/）
 │
 ├── my-blog/               # 💻 实际项目（AI在这里干活：写代码、git操作）
 │   ├── .git/              # ← AI在这里执行 git 命令
@@ -124,14 +125,14 @@ AI的管理空间用于记录和组织工作，**不是实际干活的地方**�
   - 工作流：todo → in-progress → done
 - **Memory** (`./memory/`): AI 会话记忆（AI主动维护）
   - AI主动维护，记录完成的任务、修改的文件、重要决策
-- **Templates** (`./templates/`): 可复用模板，不直接编辑
+- **Templates** (`./system/templates/`): 可复用模板，不直接编辑
   - `tasks-init/` - tasks/ 目录初始化模板（todo.md, in-progress.md, done.md, backlog.md）
   - 其他项目和笔记模板
 
 **重要提示 - tasks/ 初始化**：
 - `./tasks/` 目录在 .gitignore 中被排除（个人数据）
-- 模板文件在 `./templates/tasks-init/` 中（上传到 GitHub）
-- Claude 会在首次初始化时自动从 `./templates/tasks-init/` 复制到 `./tasks/`
+- 模板文件在 `./system/templates/tasks-init/` 中（上传到 GitHub）
+- Claude 会在首次初始化时自动从 `./system/templates/tasks-init/` 复制到 `./tasks/`
 
 ### Naming Conventions
 

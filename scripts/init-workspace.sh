@@ -57,12 +57,12 @@ fi
 
 # Tasks directory (从模板初始化)
 if [ ! -d "tasks" ]; then
-    if [ -d "templates/tasks-init" ]; then
+    if [ -d "system/templates/tasks-init" ]; then
         mkdir -p tasks
-        cp templates/tasks-init/*.md tasks/
+        cp system/templates/tasks-init/*.md tasks/
         echo "✅ 创建 tasks/ - 任务追踪（已从模板初始化）"
     else
-        echo "⚠️  警告: templates/tasks-init/ 不存在，无法初始化 tasks/"
+        echo "⚠️  警告: system/templates/tasks-init/ 不存在，无法初始化 tasks/"
         mkdir -p tasks
         echo "✅ 创建 tasks/ - 任务追踪（空目录）"
     fi
@@ -81,13 +81,13 @@ fi
 # 验证模板目录
 echo ""
 echo "🔍 验证依赖..."
-if [ -d "templates" ]; then
+if [ -d "system/templates" ]; then
     echo "✓ templates/ 目录存在"
 else
     echo "⚠️  警告: templates/ 目录不存在"
 fi
 
-if [ -d "soul" ]; then
+if [ -d "system/soul" ]; then
     echo "✓ soul/ 目录存在"
 else
     echo "⚠️  警告: soul/ 目录不存在"
@@ -101,8 +101,8 @@ echo "  - projects/    项目管理文档"
 echo "  - notes/       笔记管理"
 echo "  - tasks/       任务追踪"
 echo "  - memory/      会话记忆"
-echo "  - templates/   可复用模板"
-echo "  - soul/        模块化上下文"
+echo "  - system/templates/ 可复用模板"
+echo "  - system/soul/       模块化上下文"
 echo ""
 echo "🎯 下一步："
 echo "  1. 启动 Claude Code: claude"

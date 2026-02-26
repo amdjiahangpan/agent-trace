@@ -1,41 +1,66 @@
 # Personal Assistant (claude-assistant)
 
-> 🤖 AI 助手的管理空间 - 记录、组织、追踪您的开发工作
+> 🤖 面向办公的 AI 个人助理框架
 >
-> 基于 Everything Claude Code 的智能助手工作流系统
+> 在 Everything Claude Code（ECC）之上，叠加角色人格、项目管理、多 Agent 编排和跨会话记忆
 
 ---
 
 ## 📖 这是什么？
 
-**claude-assistant** 是 AI 助手 Claude 的**管理空间**，不是代码仓库！
+**claude-assistant** 是一个 **AI 助手框架**，设计目标是：
+
+> 以 claude-code + ECC 作为**默认执行层**，但执行层本身是**可替换的**。
+> 本项目的核心差异点在上层：角色人格、办公 PM 能力、多 Agent 编排协议和记忆系统。
+
+### 架构分层
+
+```
+┌─────────────────────────────────────────┐
+│  Layer 4：办公 PM 层                      │  ← 本项目核心差异点
+│  projects/ tasks/ notes/ memory/         │     ECC 没有这些
+├─────────────────────────────────────────┤
+│  Layer 3：角色人格层                      │  ← system/soul/ 目录
+│  IDENTITY / SOUL / WORKSPACE / PLAYBOOK  │     ECC 没有身份和人格
+├─────────────────────────────────────────┤
+│  Layer 2：编排层                          │  ← scripts/ 目录
+│  task queue / message routing / monitor  │     ECC 没有 Agent 间通信
+├─────────────────────────────────────────┤
+│  Layer 1：执行层（默认 claude-code + ECC）  │  ← 可替换
+│  CA_AGENT_RUNNER=claude-code             │
+└─────────────────────────────────────────┘
+```
+
+**Layer 1 可替换**：通过 `CA_AGENT_RUNNER` 环境变量切换执行引擎，Layer 2-4 完全不变。详见[执行层替换指南](#-执行层替换指南)。
 
 ### 核心概念
 
 ```
 $WORKSPACE_ROOT/              # 您的工作区（实际项目都在这里）
-├── claude-assistant/         # ← 这个项目（AI的管理空间）
-│   ├── projects/      # AI记录项目计划、决策、进度
-│   ├── notes/         # AI整理笔记和知识
-│   ├── tasks/         # AI追踪跨项目任务
-│   └── memory/        # AI自动记忆工作日志
+├── claude-assistant/         # ← 这个项目（AI 的管理空间 + 编排层）
+│   ├── projects/      # AI 记录项目计划、决策、进度
+│   ├── notes/         # AI 整理笔记和知识
+│   ├── tasks/         # AI 追踪跨项目任务
+│   ├── memory/        # AI 自动记忆工作日志
+│   ├── scripts/       # 编排脚本（spawn/monitor/message/kill）
+│   └── system/        # AI 系统内部（soul/ agents/ templates/）
 │
-├── my-blog/                  # 实际项目（AI在这里写代码）
-├── user-auth/                # 实际项目（AI在这里写代码）
+├── my-blog/                  # 实际项目（AI 在这里写代码）
+├── user-auth/                # 实际项目（AI 在这里写代码）
 └── ...                       # 其他项目
 ```
 
 **关键理解**：
-- ❌ **不是**：代码仓库、项目模板
-- ✅ **而是**：AI 的"记事本" + "工作日志" + "项目管理看板"
-- 🎯 **作用**：AI 在实际项目中干活，在这里记录和组织
+- ❌ **不是**：ECC 的替代品或竞品
+- ✅ **而是**：在 ECC 之上的增强层（角色 + PM + 编排 + 记忆）
+- 🎯 **作用**：AI 在实际项目中干活，在这里记录、组织和协调多 Agent
 
 ### 工作方式
 
 1. 您说："开发 my-blog 的新功能"
-2. AI 在 `$WORKSPACE_ROOT/my-blog/` 写代码（实际干活）
+2. AI 在 `$WORKSPACE_ROOT/my-blog/` 写代码（实际干活，ECC 提供工具）
 3. AI 在 `claude-assistant/projects/my-blog/` 记录规划（管理记录）
-4. AI 在 `claude-assistant/memory/` 记录工作日志（AI 记忆）
+4. AI 在 `claude-assistant/memory/` 记录工作日志（跨会话记忆）
 
 ---
 
@@ -59,7 +84,40 @@ $WORKSPACE_ROOT/              # 您的工作区（实际项目都在这里）
 | **[QUICKSTART.md](./QUICKSTART.md)** | 3分钟快速上手 | 立即开始 |
 | **[REFERENCE.md](./REFERENCE.md)** | 命令速查手册 | 日常查询 |
 | **[CLAUDE.md](./CLAUDE.md)** | Claude 上下文 | AI 助手参考（自动加载） |
-| **[soul/](./soul/)** | 模块化上下文 | 深入了解各个方面 |
+| **[system/soul/](./system/soul/)** | 模块化上下文 | 深入了解各个方面 |
+
+---
+
+## 💡 设计哲学：文件系统即上下文
+
+> **File System as Context** — 文件既是存储，也是检索单元，也是 AI 直接消费的上下文格式。
+
+传统 AI 记忆/编排系统把三件事分开做：
+```
+持久化层（数据库）→ 检索层（向量搜索/MCP）→ 上下文注入层（prompt 构造）
+```
+
+本项目把三者合并为一层：
+```
+文件（Markdown/JSONL）= 存储 + 检索 + 上下文
+```
+
+Claude 读 `memory/2026-02-26.md` 的方式，和它工作的方式是**同一件事**。不需要向量数据库，不需要 MCP server，不需要嵌入模型。这个选择来自一个第一原则：**AI 的最佳上下文格式，就是 AI 原生理解的格式。**
+
+### 具体含义
+
+| 传统方式 | 文件系统即上下文 |
+|---------|---------------|
+| 记忆存数据库，检索时转 embedding | 记忆写 Markdown，Claude 直接读 |
+| Agent 通信走 API / 消息队列服务 | Agent 通信写 JSONL，`tail -f` 即可调试 |
+| 状态在进程内存里，重启即丢 | 状态在文件里，`git log` 看历史 |
+| 调试需要数据库客户端 | 调试只需要 `cat` |
+
+### 权衡（诚实说明）
+
+- **不适合大规模**：数万条记忆时，需要手动归档，没有自动向量检索
+- **上下文窗口是硬上限**：不能无限量读取文件
+- **对个人助理场景**：这两个限制都在合理范围内，且换来了零运行时依赖和完全透明的状态
 
 ---
 
@@ -79,9 +137,9 @@ $WORKSPACE_ROOT/                        # Boss的工作区（AI实际干活的�
 │   ├── projects/                # 项目管理文档（对项目的记录，不含代码）
 │   ├── notes/                   # 笔记（daily/learning/meetings/ideas）
 │   ├── tasks/                   # 跨项目任务池
-│   ├── templates/               # 可复用模板
-│   ├── soul/                    # 模块化上下文（AI配置）
-│   └── memory/                  # AI会话记忆（自动）
+│   ├── memory/                  # AI会话记忆（自动）
+│   ├── scripts/                 # 操作脚本（status/spawn/monitor/message）
+│   └── system/                  # AI系统内部（soul/ agents/ templates/）
 │
 ├── my-blog/                            # 实际项目（AI在这里干活）
 │   ├── .git/                    # ← AI在这里执行git
@@ -219,7 +277,7 @@ claude
 
 Claude 会自动：
 1. 读取 CLAUDE.md（AI 助手配置）
-2. 理解 soul/ 目录的所有规则
+2. 理解 system/soul/ 目录的所有规则
 3. 准备好管理空间（projects/, notes/, tasks/, memory/）
 
 **首次启动后即可直接使用**，无需每次重新初始化
@@ -279,6 +337,63 @@ bash scripts/cleanup-archive.sh --dry-run
 ```
 
 详见：`_archive/README.md`
+
+---
+
+## 🔄 执行层替换指南
+
+Layer 1（执行层）通过 `CA_AGENT_RUNNER` 环境变量控制，**Layer 2-4 完全不需要修改**。
+
+### 默认执行层（claude-code + ECC）
+
+```bash
+# 默认，无需设置
+CA_AGENT_RUNNER=claude-code ./scripts/agent-spawn.sh --role developer --task-id $TASK_ID
+```
+
+### 调试模式（不实际运行，仅打印命令）
+
+```bash
+CA_AGENT_RUNNER=echo ./scripts/agent-spawn.sh --role developer --task-id $TASK_ID
+# 输出：[DRY-RUN] CA_AGENT_RUNNER=echo; system-prompt: ...; user-msg: ...
+```
+
+### 自定义执行层
+
+```bash
+# 自定义 runner 接收两个参数：
+#   --system-prompt-file <path>   角色定义（Markdown 文件）
+#   --message <string>            用户消息（读 inbox，写 outbox 的指令）
+CA_AGENT_RUNNER=/path/to/my-runner ./scripts/agent-spawn.sh --role developer --task-id $TASK_ID
+```
+
+### 替换时：哪些保留，哪些修改
+
+| 组件 | 替换时 | 说明 |
+|------|--------|------|
+| `system/soul/` 角色人格层 | **保留** | 与执行层无关 |
+| `projects/` `notes/` `tasks/` `memory/` | **保留** | PM 层与执行层无关 |
+| `system/agents/roles/*.md` 角色定义 | **保留内容，按需调整格式** | 内容不变；若新 runner 的 system-prompt 格式不同，需调整 Markdown 结构 |
+| `system/agents/queue/` JSONL 消息协议 | **保留** | message/v1 schema 是编排协议，与执行层无关 |
+| `scripts/` 编排脚本（除 agent-spawn） | **保留** | queue-init / monitor / message / kill / status 均与执行层无关 |
+| `scripts/agent-spawn.sh` | **只加 case 分支** | 在 `case "$CA_AGENT_RUNNER"` 中添加新分支 |
+| `scripts/lib/config.sh` | **只改默认值** | 修改 `CA_AGENT_RUNNER` 的默认值 |
+| `.gitignore` | **按需追加** | 如新 runner 产生新的运行时目录 |
+
+### Runner 接口契约
+
+替换执行层时，新 runner 必须遵守以下约定：
+
+```
+输入（由 agent-spawn.sh 传入）：
+  --system-prompt-file <path>   角色定义 Markdown 文件（含任务元信息）
+  --message <string>            "Read your inbox at <inbox> and begin executing..."
+
+输出（新 runner 必须产生）：
+  写入文件：system/agents/queue/routing/<agent-id>/outbox.jsonl
+  格式：{"schema":"message/v1", "type":"task_complete"|"blocked"|"progress_update", ...}
+  方式：append-only，每条消息一行 JSON
+```
 
 ---
 

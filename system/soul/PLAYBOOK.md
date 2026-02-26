@@ -23,8 +23,8 @@
 
 **脚本会自动**：
 - 创建 ./projects/, ./notes/, ./tasks/, ./memory/ 等核心目录
-- 从 ./templates/tasks-init/ 初始化 ./tasks/ 目录
-- 验证 ./templates/ 和 soul/ 存在
+- 从 ./system/templates/tasks-init/ 初始化 ./tasks/ 目录
+- 验证 ./system/templates/ 和 soul/ 存在
 
 ### 初始化响应模板
 
@@ -67,6 +67,12 @@
 | "清理临时文件" | `./scripts/clean.sh` | 清理 .tmp, .log 等 |
 | "创建今天的笔记" | `./scripts/daily-note.sh` | 创建每日笔记 |
 | "查看工作区状态" | `./scripts/stats.sh` | 显示统计信息 |
+| "查看 Agent 全局状态" | `./scripts/status.sh` | Dashboard（推荐入口） |
+| "创建后台任务" | `./scripts/queue-init.sh --title "..." --role developer --project myapp` | 创建并注册任务 |
+| "生成 Agent" | `./scripts/agent-spawn.sh --role developer --task-id $TASK_ID` | 启动 tmux Agent |
+| "监控 Agent" | `./scripts/agent-monitor.sh [--watch]` | 实时监控状态 |
+| "查看未读消息" | `./scripts/agent-message.sh list-unread` | 读取 Agent 汇报 |
+| "终止 Agent" | `./scripts/agent-kill.sh $AGENT_ID` | 优雅终止 |
 
 ### 使用原则
 
@@ -76,6 +82,63 @@
 4. **友好错误** - 脚本失败时提供友好提示
 
 **详细说明**: 参考 [scripts/README.md](../scripts/README.md)
+
+---
+
+## 🌱 Skill → 脚本沉淀指南
+
+> 当 AI 反复完成同一类操作，就该把它固化为脚本，供下次直接调用。
+
+### 沉淀时机：满足任意一条即触发
+
+| 条件 | 示例 |
+|------|------|
+| **重复 3 次以上**：同一类操作在不同会话/任务中重复出现 | 每次都手写 Agent 状态检测逻辑 |
+| **多步骤、易出错**：超过 5 个步骤且步骤间有依赖 | 创建任务 → 注册 → 分配 → 监控 |
+| **有参数模板**：每次只改少数参数，其余固定 | `--role developer --project $NAME` |
+| **跨脚本共享**：两个以上脚本有相同的内联逻辑 | tmux 存活检测在 monitor 和 status 中重复 |
+
+### 判断类型：脚本 vs Python 模块
+
+| 适合封装为 Shell 脚本 | 适合封装为 Python 模块（`scripts/lib/`） |
+|----------------------|----------------------------------------|
+| 面向用户的操作入口（用户直接运行） | 纯逻辑，供多个脚本调用 |
+| 需要调用外部命令（tmux, git, claude） | 文件读写、JSON 处理、状态计算 |
+| 参数简单（`--role`, `--task-id`） | 需要数据结构、循环、异常处理 |
+| 示例：`queue-init.sh`, `agent-spawn.sh` | 示例：`lib/messages.py`, `lib/agent_status.py` |
+
+### 沉淀步骤
+
+```
+1. 识别重复模式
+   观察到"我刚才写的这段代码/命令，上次也写过" → 记录下来
+
+2. 提取公共部分
+   找出每次变化的参数（→ 脚本参数）和不变的骨架（→ 脚本主体）
+
+3. 选择封装形式
+   用户操作入口 → scripts/*.sh
+   共享逻辑 → scripts/lib/*.py（提供 CLI 接口供 shell 调用）
+
+4. 添加到 PLAYBOOK 的"可用脚本"表
+   | 用户请求 | 调用脚本 | 示例 |
+   更新上方的 Scripts 使用指南，让 AI 知道何时自动调用
+
+5. 验证方式
+   - 单独运行新脚本，确认输出符合预期
+   - 在原使用场景中替换内联代码，确认功能不变
+```
+
+### 已沉淀的模式（参考示例）
+
+| 原始重复模式 | 沉淀结果 | 消除了什么 |
+|-------------|---------|-----------|
+| tmux has-session + returncode 检查 | `lib/agent_status.py:is_agent_alive()` | agent-monitor.sh + status.sh 中各一份 |
+| outbox 文件 mtime 超时判断 | `lib/agent_status.py:is_agent_stalled()` | 同上 |
+| JSONL 逐行读取 + json.loads + read 字段过滤 | `lib/messages.py:read_messages()` | agent-monitor.sh, status.sh, agent-message.sh |
+| 写 JSONL 后 rename 原子操作 | `lib/messages.py:mark_all_read()` | 崩溃安全写入 |
+| random hex suffix 生成 | `lib/config.sh:generate_id_suffix()` | queue-init.sh, agent-spawn.sh |
+| fcntl.flock 包裹 JSON 注册表写操作 | `lib/registry.py` | agent-spawn.sh, agent-kill.sh |
 
 ---
 

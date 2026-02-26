@@ -68,7 +68,7 @@
 - **44 个 Skills** - 最佳实践模式
 - **32 个 Commands** - 快速触发功能
 
-详见：[soul/TOOLS.md](./TOOLS.md)
+详见：[system/soul/TOOLS.md](./TOOLS.md)
 
 ---
 
