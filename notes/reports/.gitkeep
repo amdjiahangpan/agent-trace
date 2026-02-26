@@ -1,0 +1,14 @@
+# 报告
+
+主动或被动生成的报告存放位置。
+
+命名：
+- 临时报告：YYYY-MM-DD-<描述>.md
+- 周报：weekly/YYYY-WNN.md
+- 月报：monthly/YYYY-MM.md
+- 年报：yearly/YYYY.md
+
+示例：
+- 2026-02-26-项目进度报告.md
+- weekly/2026-W09.md
+- monthly/2026-02.md

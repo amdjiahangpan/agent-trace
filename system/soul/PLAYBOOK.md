@@ -67,6 +67,7 @@
 | "清理临时文件" | `./scripts/clean.sh` | 清理 .tmp, .log 等 |
 | "创建今天的笔记" | `./scripts/daily-note.sh` | 创建每日笔记 |
 | "查看工作区状态" | `./scripts/stats.sh` | 显示统计信息 |
+| "生成报告" / "写报告" | 直接生成到 `./notes/reports/` | 见下方报告规则 |
 | "查看 Agent 全局状态" | `./scripts/status.sh` | Dashboard（推荐入口） |
 | "创建后台任务" | `./scripts/queue-init.sh --title "..." --role developer --project myapp` | 创建并注册任务 |
 | "生成 Agent" | `./scripts/agent-spawn.sh --role developer --task-id $TASK_ID` | 启动 tmux Agent |
@@ -300,6 +301,46 @@ chore: 更新依赖包
 | "创建笔记" | 新建笔记 | 在 ./notes/ 相应分类创建 |
 | "更新进度" | 更新项目进度 | 编辑 progress.md |
 | "记录想法" | 想法收集 | ./notes/ideas/ |
+| "生成报告" / "写报告" / "总结报告" | 生成报告 | 见下方报告规则 |
+| "周报" / "月报" / "定时报告" | 定期报告 | 按用户指定存入归档子目录 |
+
+---
+
+## 📊 Reports 模块规则
+
+### 存放规则
+
+| 场景 | 存放路径 | 文件命名 |
+|------|---------|---------|
+| 用户未指定类型（临时报告） | `./notes/reports/` | `YYYY-MM-DD-<描述>.md` |
+| 用户指定周报 | `./notes/reports/weekly/` | `YYYY-WNN.md`（如 `2026-W09.md`） |
+| 用户指定月报 | `./notes/reports/monthly/` | `YYYY-MM.md` |
+| 用户指定年报 | `./notes/reports/yearly/` | `YYYY.md` |
+| 用户指定自定义类型 | `./notes/reports/<类型>/` | 按用户要求命名 |
+
+### 生成时机
+
+- **主动生成**：AI 判断当前工作值得汇总时（如项目里程碑完成）
+- **被动生成**：用户显式要求（"帮我写本周的工作总结"）
+- **定期生成**：用户配置定时报告后，AI 在对应时间节点自动生成
+
+### 报告内容标准结构
+
+```markdown
+# [报告类型] YYYY-MM-DD
+
+## 概述
+<1-3 句话核心摘要>
+
+## 主要内容
+<具体内容，按上下文决定>
+
+## 关键指标 / 数据（如适用）
+
+## 问题与风险（如有）
+
+## 下一步计划（如适用）
+```
 
 ---
 

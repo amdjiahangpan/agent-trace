@@ -23,7 +23,8 @@ claude-assistant/
 │   ├── daily/         ← 每日笔记（YYYY-MM-DD.md）
 │   ├── learning/      ← 学习笔记
 │   ├── meetings/      ← 会议记录
-│   └── ideas/         ← 想法收集
+│   ├── ideas/         ← 想法收集
+│   └── reports/       ← 报告（主动/被动生成，按类型归档）
 ├── projects/          ← 项目管理文档（plan/tasks/decisions/progress）
 ├── tasks/             ← 快速任务追踪（todo/in-progress/done/backlog）
 ├── _archive/          ← 回收站（删除文件自动备份，保留 30 天）

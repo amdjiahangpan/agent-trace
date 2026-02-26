@@ -136,6 +136,7 @@ $WORKSPACE_ROOT/                        # Boss的工作区（AI实际干活的�
 ├── claude-assistant/                   # AI的管理空间（AI记录组织的地方）
 │   ├── projects/                # 项目管理文档（对项目的记录，不含代码）
 │   ├── notes/                   # 笔记（daily/learning/meetings/ideas）
+│   │   └── reports/             # 报告（临时直放，周报/月报按子目录归档）
 │   ├── tasks/                   # 跨项目任务池
 │   ├── memory/                  # AI会话记忆（自动）
 │   ├── scripts/                 # 操作脚本（status/spawn/monitor/message）
@@ -173,6 +174,7 @@ $WORKSPACE_ROOT/                        # Boss的工作区（AI实际干活的�
 | `claude-assistant/projects/` | 管理文档 | AI记录项目计划、决策、进度 |
 | `claude-assistant/tasks/` | 任务清单 | 跨项目快速任务 |
 | `claude-assistant/notes/` | 笔记 | 工作日志、学习笔记 |
+| `claude-assistant/notes/reports/` | 报告 | 临时报告直放根目录；周报/月报等按子目录归档 |
 | `claude-assistant/memory/` | AI记忆 | AI自动记录工作 |
 | `claude-assistant/_archive/` | 回收站 | 删除文件的30天备份 |
 
