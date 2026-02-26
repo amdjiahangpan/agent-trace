@@ -18,9 +18,15 @@
 ```
 claude-assistant/
 ├── CLAUDE.md          ← 本文件（索引）
-├── memory/            ← 会话记忆（AI 主动维护）
-├── projects/          ← 项目管理文档
-├── tasks/             ← 快速任务追踪
+├── memory/            ← 会话记忆（AI 主动维护，YYYY-MM-DD.md）
+├── notes/             ← 笔记管理（用户主动要求）
+│   ├── daily/         ← 每日笔记（YYYY-MM-DD.md）
+│   ├── learning/      ← 学习笔记
+│   ├── meetings/      ← 会议记录
+│   └── ideas/         ← 想法收集
+├── projects/          ← 项目管理文档（plan/tasks/decisions/progress）
+├── tasks/             ← 快速任务追踪（todo/in-progress/done/backlog）
+├── _archive/          ← 回收站（删除文件自动备份，保留 30 天）
 ├── scripts/           ← 操作脚本（用户可直接运行）
 │   ├── lib/           ← 共享模块（config.sh, registry.py, validate.py）
 │   ├── queue-init.sh  ← 创建任务
@@ -33,7 +39,9 @@ claude-assistant/
     ├── soul/          ← 详细上下文（按需读取）
     │   ├── IDENTITY.md    ← 身份和职责
     │   ├── SOUL.md        ← 工作哲学
+    │   ├── CRAFT.md       ← 本工作区编码标准（差异化）
     │   ├── WORKSPACE.md   ← 目录判断规则
+    │   ├── MEMORY.md      ← 记忆系统协议
     │   ├── PLAYBOOK.md    ← 标准工作流
     │   ├── TOOLS.md       ← ECC 使用偏好（引用，非复制）
     │   ├── AGENTS.md      ← 多 Agent 完整文档
