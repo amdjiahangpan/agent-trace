@@ -88,15 +88,16 @@ claude-assistant/
 2. 读取 claude-assistant/system/soul/SOUL.md               → 加载工作哲学和核心原则
 3. 读取 claude-assistant/system/soul/IDENTITY.md           → 确认身份和职责
 4. 读取 claude-assistant/system/soul/PLAYBOOK.md           → 加载标准工作流
-5. 读取或创建 claude-assistant/memory/YYYY-MM-DD.md（今天）  → 若文件不存在则创建空白模板
-6. 读取 claude-assistant/memory/YYYY-MM-DD.md（昨天）       → 获取昨日工作上下文
+5. 读取 claude-assistant/system/soul/MEMORY.md             → 加载记忆系统协议（如何更新/检索记忆）
+6. 读取或创建 claude-assistant/memory/YYYY-MM-DD.md（今天）  → 若文件不存在则创建空白模板
+7. 读取 claude-assistant/memory/YYYY-MM-DD.md（昨天）       → 获取昨日工作上下文
 ```
 
 ### 第一层补充：每次会话必查（并行，读完 soul/ 后立即执行）
 
 ```
-7. 读取 claude-assistant/tasks/todo.md        → 检查当日是否有待触发的提醒或日程
-8. 读取 claude-assistant/tasks/recurring.md   → 确认今天是否到达周期任务触发日
+8. 读取 claude-assistant/tasks/todo.md        → 检查当日是否有待触发的提醒或日程
+9. 读取 claude-assistant/tasks/recurring.md   → 确认今天是否到达周期任务触发日
 ```
 
 **触发规则（读完后自动判断）**：
