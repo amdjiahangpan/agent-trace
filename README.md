@@ -204,12 +204,7 @@ git clone https://github.com/affaan-m/everything-claude-code.git
 # 3. 克隆 AI 管理空间（claude-assistant）
 git clone https://github.com/amdjiahangpan/claude-assistant.git
 
-# 4. 创建 CLAUDE.md 软链接到根目录（⚠️ 关键步骤）
-ln -sf claude-assistant/CLAUDE.md CLAUDE.md
-# Windows 用户如果软链接失败，可以复制文件：
-# cp claude-assistant/CLAUDE.md CLAUDE.md
-
-# 5. 安装 rules（必须在启动 Claude 之前）
+# 4. 安装 rules（必须在启动 Claude 之前）
 # 选项 A：用户级规则（推荐，应用于所有项目）
 cp -r everything-claude-code/rules/* ~/.claude/rules/
 
@@ -217,16 +212,11 @@ cp -r everything-claude-code/rules/* ~/.claude/rules/
 # cp -r everything-claude-code/rules/* claude-assistant/.claude/rules/
 ```
 
-> **⚠️ 重要**：必须创建软链接（或复制）`CLAUDE.md` 到 workspace 根目录！
-> - Claude Code 只自动加载**根目录或父目录**的 `CLAUDE.md`
-> - 子目录的 `CLAUDE.md` 不会自动加载
-> - 软链接可以保持文件同步（修改 `claude-assistant/CLAUDE.md` 自动生效）
-
 > **注意**：Claude Code 插件系统不支持通过插件分发 `rules`（[上游限制](https://code.claude.com/docs/en/plugins-reference)）。你需要手动安装规则。
 
 > **关键设计**：
 > - Claude 在 workspace root 启动（您的工作区，包含所有实际项目）
-> - 通过根目录的 `CLAUDE.md` 自动加载 AI 助手配置
+> - `CLAUDE.md` 通过 Step 3 的 SessionStart Hook 自动注入，无需软链接
 > - `claude-assistant/` 是 AI 管理空间，其他目录是实际项目
 
 ---
@@ -260,14 +250,47 @@ claude
 
 ---
 
-### Step 3: 初始化 AI 助手
+### Step 3: 配置 SessionStart Hook（一次性，永久生效）
 
-**如果已创建软链接（Step 1）**：
-- ✅ Claude 会在启动时**自动读取** 根目录的 `CLAUDE.md`
-- ✅ 无需手动初始化命令
+Hook 让每次 Claude Code 会话启动时**自动注入** `CLAUDE.md`，无需手动说"初始化"。
+
+**找到你的 `~/.claude/settings.json`**，在最外层 JSON 对象中加入 `hooks` 字段：
+
+```json
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "cat /path/to/your/workspace/claude-assistant/CLAUDE.md"
+          }
+        ]
+      }
+    ]
+  },
+  "permissions": { ... }
+}
+```
+
+> **⚠️ 替换路径**：把 `/path/to/your/workspace` 改为你的实际 workspace 路径。
+>
+> 示例：
+> - Linux/macOS：`/Users/you/workspace/claude-assistant/CLAUDE.md`
+> - Windows WSL：`/mnt/c/Users/you/Documents/workspace/claude-assistant/CLAUDE.md`
+
+**验证方式**：重新启动 Claude Code，第一条消息前 hook 会自动执行（无界面提示，在后台注入上下文）。
+
+---
+
+### Step 4: 验证安装
+
+**配置了 SessionStart Hook（Step 3）**：
+- ✅ 重新启动 Claude Code，无需任何操作，上下文已自动注入
 - ✅ 直接开始使用即可
 
-**如果使用复制方式或想手动触发初始化**：
+**未配置 Hook / 手动触发**：
 
 在 Claude Code 中输入：
 
@@ -275,12 +298,7 @@ claude
 请读取 CLAUDE.md 初始化 AI 助手
 ```
 
-Claude 会自动：
-1. 读取 CLAUDE.md（AI 助手配置）
-2. 理解 system/soul/ 目录的所有规则
-3. 准备好管理空间（projects/, notes/, tasks/, memory/）
-
-**首次启动后即可直接使用**，无需每次重新初始化
+**配置完成后，之后每次启动均自动生效，无需重复操作。**
 
 ---
 

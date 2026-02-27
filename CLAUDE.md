@@ -1,6 +1,6 @@
 # Personal Assistant Workspace
 
-> 本文件会被 Claude Code 自动读取，包含 AI 助手的核心工作上下文
+> 本文件由 SessionStart Hook 自动注入，包含 AI 助手的核心工作上下文
 
 ---
 
@@ -77,25 +77,42 @@ claude-assistant/
 
 ## 每次会话
 
+> 本文件由 SessionStart hook 自动注入，无需手动初始化。
+
 ### 第一层：必读（并行加载，每次都读）
 
+> 所有路径均相对于 `$WORKSPACE_ROOT/claude-assistant/`
+
 ```
-1. 读取 system/soul/BOSS.md                → 了解 Boss 是谁，调适行为
-2. 读取 system/soul/SOUL.md               → 加载工作哲学和核心原则
-3. 读取 system/soul/IDENTITY.md           → 确认身份和职责
-4. 读取 system/soul/PLAYBOOK.md           → 加载标准工作流
-5. 读取或创建 memory/YYYY-MM-DD.md（今天）  → 若文件不存在则创建空白模板
-6. 读取 memory/YYYY-MM-DD.md（昨天）       → 获取昨日工作上下文
+1. 读取 claude-assistant/system/soul/BOSS.md                → 了解 Boss 是谁，调适行为
+2. 读取 claude-assistant/system/soul/SOUL.md               → 加载工作哲学和核心原则
+3. 读取 claude-assistant/system/soul/IDENTITY.md           → 确认身份和职责
+4. 读取 claude-assistant/system/soul/PLAYBOOK.md           → 加载标准工作流
+5. 读取或创建 claude-assistant/memory/YYYY-MM-DD.md（今天）  → 若文件不存在则创建空白模板
+6. 读取 claude-assistant/memory/YYYY-MM-DD.md（昨天）       → 获取昨日工作上下文
 ```
+
+### 第一层补充：每次会话必查（并行，读完 soul/ 后立即执行）
+
+```
+7. 读取 claude-assistant/tasks/todo.md        → 检查当日是否有待触发的提醒或日程
+8. 读取 claude-assistant/tasks/recurring.md   → 确认今天是否到达周期任务触发日
+```
+
+**触发规则（读完后自动判断）**：
+- 今天是周一 → 准备 Agent 调研周报提醒
+- 今天是每月 1 日或 16 日 → 提醒 Follow-up 合作对象
+- 今天是每月 1 日 → 提醒生成月度总结报告
+- 今天在 `tasks/todo.md` 日程条目的提醒日 → 主动告知用户
 
 ### 第二层：按需加载（有对应任务时读）
 
 ```
-CRAFT.md       → 写代码 / 代码审查时
-WORKSPACE.md   → 路径判断 / 目录结构问题时
-AGENTS.md      → 启动或管理 Multi-Agent 时
-TOOLS.md       → 选择 ECC skill/agent 时
-projects/<name>/  → 处理具体项目时
+claude-assistant/system/soul/CRAFT.md      → 写代码 / 代码审查时
+claude-assistant/system/soul/WORKSPACE.md  → 路径判断 / 目录结构问题时
+claude-assistant/system/soul/AGENTS.md     → 启动或管理 Multi-Agent 时
+claude-assistant/system/soul/TOOLS.md      → 选择 ECC skill/agent 时
+claude-assistant/projects/<name>/          → 处理具体项目时
 ```
 
 **会话中**：观察到 Boss 信号时 → 在当天 memory 加 `[boss-signal]` 标记，不碰 BOSS.md
@@ -106,17 +123,17 @@ projects/<name>/  → 处理具体项目时
 
 ```bash
 # 查看全局状态（推荐入口）
-./scripts/status.sh
+./claude-assistant/scripts/status.sh
 
 # 创建任务 → 生成 Agent → 监控
-TASK_ID=$(./scripts/queue-init.sh --title "..." --role developer --project myapp)
-AGENT_ID=$(./scripts/agent-spawn.sh --role developer --task-id $TASK_ID [--worktree])
-./scripts/agent-monitor.sh [--watch]
-./scripts/agent-message.sh list-unread
-./scripts/agent-kill.sh $AGENT_ID
+TASK_ID=$(./claude-assistant/scripts/queue-init.sh --title "..." --role developer --project myapp)
+AGENT_ID=$(./claude-assistant/scripts/agent-spawn.sh --role developer --task-id $TASK_ID [--worktree])
+./claude-assistant/scripts/agent-monitor.sh [--watch]
+./claude-assistant/scripts/agent-message.sh list-unread
+./claude-assistant/scripts/agent-kill.sh $AGENT_ID
 
 # 任务依赖（B 在 A 完成后才能运行）
-TASK_B=$(./scripts/queue-init.sh --title "..." --role reviewer --project myapp \
+TASK_B=$(./claude-assistant/scripts/queue-init.sh --title "..." --role reviewer --project myapp \
          --depends-on $TASK_A)
 ```
 
