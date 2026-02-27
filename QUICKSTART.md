@@ -24,10 +24,12 @@ claude
 
 ### Step 2: AI 助手自动加载
 
-**如果已创建软链接（安装时的 Step 1）**：
-- ✅ Claude 启动时会**自动读取** 根目录的 `CLAUDE.md`
+**如果已完成安装中的 Step 3（配置了 SessionStart Hook）**：
+- ✅ Claude 启动时会**自动注入** `claude-assistant/CLAUDE.md`
 - ✅ 无需手动初始化
 - ✅ 直接开始使用
+
+> **没有配置 Hook？** 请先完成 [README.md](./README.md) 中的 Step 3，在启动 Claude 之前手动创建 `$WORKSPACE_ROOT/.claude/settings.local.json`。
 
 **验证是否自动加载**：
 ```

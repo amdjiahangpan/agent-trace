@@ -252,11 +252,22 @@ claude
 
 ### Step 3: 配置 SessionStart Hook（一次性，永久生效）
 
-Hook 让每次 Claude Code 会话启动时**自动注入** `CLAUDE.md`，无需手动说"初始化"。
+Hook 让每次 Claude Code 在 **此工作区** 启动时**自动注入** `CLAUDE.md`，无需手动说"初始化"。
 
-**找到你的 `~/.claude/settings.json`**，在最外层 JSON 对象中加入 `hooks` 字段：
+> **为什么不写到全局 `~/.claude/settings.json`？**
+> 全局 hook 会在你打开任何项目时执行，包括无关项目。
+> 工作区级 hook 只在 `$WORKSPACE_ROOT` 下启动 Claude 时才生效。
 
-```json
+**在启动 Claude 之前**，手动执行以下命令（替换为你的实际路径）：
+
+```bash
+# 1. 在 workspace root 下创建 .claude 目录（若不存在）
+mkdir -p ~/workspace/.claude   # Linux/macOS
+# 或
+mkdir -p /mnt/c/Users/YourName/Documents/workspace/.claude   # Windows WSL
+
+# 2. 创建工作区级配置文件（包含 SessionStart hook）
+cat > ~/workspace/.claude/settings.local.json << 'EOF'
 {
   "hooks": {
     "SessionStart": [
@@ -269,18 +280,21 @@ Hook 让每次 Claude Code 会话启动时**自动注入** `CLAUDE.md`，无需�
         ]
       }
     ]
-  },
-  "permissions": { ... }
+  }
 }
+EOF
 ```
 
-> **⚠️ 替换路径**：把 `/path/to/your/workspace` 改为你的实际 workspace 路径。
->
-> 示例：
+> **⚠️ 替换路径**：把 `command` 中的路径改为你的实际 workspace 路径：
 > - Linux/macOS：`/Users/you/workspace/claude-assistant/CLAUDE.md`
 > - Windows WSL：`/mnt/c/Users/you/Documents/workspace/claude-assistant/CLAUDE.md`
 
+> **为什么用 `settings.local.json` 而不是 `settings.json`？**
+> `settings.local.json` 不会被 git 追踪（建议加入 `.gitignore`），适合存放本机路径等个人配置。
+
 **验证方式**：重新启动 Claude Code，第一条消息前 hook 会自动执行（无界面提示，在后台注入上下文）。
+
+> **注意**：`.claude/` 目录必须在**启动 Claude 之前**手动创建，Claude 不会自动创建它。
 
 ---
 
