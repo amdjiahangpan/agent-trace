@@ -18,13 +18,13 @@
 ```
 ┌─────────────────────────────────────────┐
 │  Layer 4：办公 PM 层                      │  ← 本项目核心差异点
-│  projects/ tasks/ notes/ memory/         │     ECC 没有这些
+│  projects/ tasks/ notes/ memory/         │     
 ├─────────────────────────────────────────┤
 │  Layer 3：角色人格层                      │  ← system/soul/ 目录
-│  IDENTITY / SOUL / WORKSPACE / PLAYBOOK  │     ECC 没有身份和人格
+│  IDENTITY / SOUL / WORKSPACE / PLAYBOOK  │     
 ├─────────────────────────────────────────┤
 │  Layer 2：编排层                          │  ← scripts/ 目录
-│  task queue / message routing / monitor  │     ECC 没有 Agent 间通信
+│  task queue / message routing / monitor  │     
 ├─────────────────────────────────────────┤
 │  Layer 1：执行层（默认 claude-code + ECC）  │  ← 可替换
 │  CA_AGENT_RUNNER=claude-code             │
@@ -186,133 +186,105 @@ $WORKSPACE_ROOT/                        # Boss的工作区（AI实际干活的�
 
 确保已安装 [Claude Code CLI](https://claude.ai/download)
 
----
+> **工作区设计**：
+> - Claude 在 `workspace/` 根目录启动
+> - `claude-assistant/` 是 workspace 下的 AI 管理子目录
+> - Claude Code 自动读取 workspace 根目录的 `CLAUDE.md`（内置行为）
+> - `/claude-assistant` 是本项目的初始化命令，通过 workspace 级 `.claude/commands/` 配置
 
-### Step 1: 克隆仓库（准备阶段）
-
-在命令行执行以下操作，**不需要启动 Claude**：
-
-```bash
-# 1. 创建工作区目录（示例路径，可自定义）
-mkdir -p ~/workspace  # Linux/macOS
-# 或 mkdir -p /mnt/c/Users/YourName/Documents/workspace  # Windows WSL
-cd ~/workspace
-
-# 2. 克隆 Everything Claude Code（获取 rules）
-git clone https://github.com/affaan-m/everything-claude-code.git
-
-# 3. 克隆 AI 管理空间（claude-assistant）
-git clone https://github.com/amdjiahangpan/claude-assistant.git
-
-# 4. 安装 rules（必须在启动 Claude 之前）
-# 选项 A：用户级规则（推荐，应用于所有项目）
-cp -r everything-claude-code/rules/* ~/.claude/rules/
-
-# 选项 B：项目级规则（仅应用于当前项目）
-# cp -r everything-claude-code/rules/* claude-assistant/.claude/rules/
+```
+workspace/                          ← claude 启动目录
+├── CLAUDE.md → claude-assistant/CLAUDE.md   ← 软链接（Step 3）
+├── .claude/
+│   └── commands/
+│       └── claude-assistant.md    ← copy 自仓库模板（Step 4）
+├── claude-assistant/               ← AI 管理空间（本仓库）
+│   ├── CLAUDE.md                  ← 真实文件
+│   ├── system/templates/
+│   │   └── claude-assistant.md   ← 命令模板（仓库内维护）
+│   ├── memory/
+│   └── tasks/
+└── your-project/                   ← 实际项目
 ```
 
-> **注意**：Claude Code 插件系统不支持通过插件分发 `rules`（[上游限制](https://code.claude.com/docs/en/plugins-reference)）。你需要手动安装规则。
+---
 
-> **关键设计**：
-> - Claude 在 workspace root 启动（您的工作区，包含所有实际项目）
-> - `CLAUDE.md` 通过 Step 3 的 SessionStart Hook 自动注入，无需软链接
-> - `claude-assistant/` 是 AI 管理空间，其他目录是实际项目
+### Step 1: 克隆仓库，建立软链接
+
+```bash
+# 1. 创建并进入工作区
+mkdir -p ~/workspace && cd ~/workspace
+# Windows WSL: mkdir -p /mnt/c/Users/YourName/Documents/workspace && cd $_
+
+# 2. 克隆本仓库
+git clone https://github.com/amdjiahangpan/claude-assistant.git
+
+# 3. 软链接 CLAUDE.md 到 workspace 根目录（Claude Code 自动读取）
+ln -s claude-assistant/CLAUDE.md CLAUDE.md
+
+# 4. 复制 /claude-assistant 命令到 workspace 级 .claude/commands/
+mkdir -p .claude/commands
+cp claude-assistant/system/templates/claude-assistant.md .claude/commands/claude-assistant.md
+
+# 5. 验证
+ls -la CLAUDE.md && ls .claude/commands/
+```
+
+> **为什么用 cp 而非软链接？**
+> `claude-assistant/` 是普通子目录，不是 Claude Code 启动目录，不需要 `.claude/`。
+> 命令文件 copy 到 `workspace/.claude/commands/` 一次即可，后续若仓库更新命令定义，重新 copy 一次。
+>
+> **为什么是 workspace 级而非全局？**
+> 全局 `~/.claude/commands/` 会在所有项目中注册 `/claude-assistant`，造成干扰。
+> workspace 级 `.claude/commands/` 只在此工作区生效。
 
 ---
 
-### Step 2: 启动 Claude 并安装插件
+### Step 2: 安装 ECC 插件（可选，获取 /plan /tdd 等命令）
 
 ```bash
-# 在 workspace 根目录启动 Claude（使用你创建的目录）
-cd ~/workspace  # 或你的自定义路径
-
-# 启动 Claude Code
-claude
+cd ~/workspace && claude
 ```
 
 在 Claude Code 中执行：
 
-```bash
-# 1. 添加 marketplace
+```
 /plugin marketplace add affaan-m/everything-claude-code
-
-# 2. 安装插件
 /plugin install everything-claude-code@everything-claude-code
-
-# 3. 验证插件安装
-/plugin list
 ```
 
-**验证成功标志**：
-- 看到 `everything-claude-code@everything-claude-code` 已安装
-- 可以使用 `/plan`, `/tdd`, `/code-review` 等命令
+> `rules` 需手动安装（Claude Code 插件不支持分发 rules）：
+> ```bash
+> git clone https://github.com/affaan-m/everything-claude-code.git
+> cp -r everything-claude-code/rules/common ~/.claude/rules/
+> ```
 
 ---
 
-### Step 3: 配置 SessionStart Hook（一次性，永久生效）
-
-Hook 让每次 Claude Code 在 **此工作区** 启动时**自动注入** `CLAUDE.md`，无需手动说"初始化"。
-
-> **为什么不写到全局 `~/.claude/settings.json`？**
-> 全局 hook 会在你打开任何项目时执行，包括无关项目。
-> 工作区级 hook 只在 `$WORKSPACE_ROOT` 下启动 Claude 时才生效。
-
-**在启动 Claude 之前**，手动执行以下命令（替换为你的实际路径）：
+### Step 3: 首次启动，运行 /claude-assistant 初始化
 
 ```bash
-# 1. 在 workspace root 下创建 .claude 目录（若不存在）
-mkdir -p ~/workspace/.claude   # Linux/macOS
-# 或
-mkdir -p /mnt/c/Users/YourName/Documents/workspace/.claude   # Windows WSL
-
-# 2. 创建工作区级配置文件（包含 SessionStart hook）
-cat > ~/workspace/.claude/settings.local.json << 'EOF'
-{
-  "hooks": {
-    "SessionStart": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "cat /path/to/your/workspace/claude-assistant/CLAUDE.md"
-          }
-        ]
-      }
-    ]
-  }
-}
-EOF
+cd ~/workspace && claude
 ```
 
-> **⚠️ 替换路径**：把 `command` 中的路径改为你的实际 workspace 路径：
-> - Linux/macOS：`/Users/you/workspace/claude-assistant/CLAUDE.md`
-> - Windows WSL：`/mnt/c/Users/you/Documents/workspace/claude-assistant/CLAUDE.md`
+启动后输入：
 
-> **为什么用 `settings.local.json` 而不是 `settings.json`？**
-> `settings.local.json` 不会被 git 追踪（建议加入 `.gitignore`），适合存放本机路径等个人配置。
+```
+/claude-assistant
+```
 
-**验证方式**：重新启动 Claude Code，第一条消息前 hook 会自动执行（无界面提示，在后台注入上下文）。
-
-> **注意**：`.claude/` 目录必须在**启动 Claude 之前**手动创建，Claude 不会自动创建它。
+Claude 会自动执行初始化流程：加载今日记忆、检查待办事项、判断周期任务触发，并输出当日上下文摘要。
 
 ---
 
-### Step 4: 验证安装
+### 日常使用：何时再次运行 /claude-assistant
 
-**配置了 SessionStart Hook（Step 3）**：
-- ✅ 重新启动 Claude Code，无需任何操作，上下文已自动注入
-- ✅ 直接开始使用即可
-
-**未配置 Hook / 手动触发**：
-
-在 Claude Code 中输入：
-
-```
-请读取 CLAUDE.md 初始化 AI 助手
-```
-
-**配置完成后，之后每次启动均自动生效，无需重复操作。**
+| 场景 | 操作 |
+|------|------|
+| 每次新开会话 | 运行 `/claude-assistant`，确认上下文已加载 |
+| 发现 Claude 没有提醒当日日程 | 运行 `/claude-assistant` |
+| 发现 Claude 遗忘之前的记忆 | 运行 `/claude-assistant`（常见于 Compaction 后）|
+| 手动更新记忆/任务后想刷新 | 运行 `/claude-assistant` |
 
 ---
 
