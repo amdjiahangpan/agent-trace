@@ -6,7 +6,7 @@
 
 ---
 
-## 本工作区的 ECC 使用偏好
+## 本工作区的工具偏好
 
 ### 模型选择偏好
 
@@ -16,13 +16,24 @@
 | 后台 developer / reviewer / tester | sonnet | 代码任务的最优性价比 |
 | 高频轻量任务 | haiku | 简单问答、格式转换 |
 
-### Skill 优先级顺序
+### Skill 优先级顺序（含 Superpowers）
 
 ```
-1. ECC skills/agents（最高优先级）— 13 agents + 44 skills 是核心能力
-2. WebSearch 最佳实践 — 没有合适 skill 时，搜索行业标准
-3. 通用知识 — 简单任务无需专业 skill
+1. Superpowers workflow skills（流程守卫层）
+   ↓ 开发任务前检查：brainstorming → writing-plans → tdd → verification
+
+2. ECC skills/agents（能力执行层）
+   ↓ 13 agents + 56+ skills 是核心执行能力
+
+3. WebSearch 最佳实践（没有合适 skill 时）
+   ↓ 搜索行业标准、最佳实践、真实案例
+
+4. 通用知识（简单任务）
+   ↓ 简单任务无需专业 skill
 ```
+
+**两者分工**：Superpowers 管流程纪律（不允许跳步），ECC 提供执行能力（agents/skills）。
+详细集成规则见 [SUPERPOWERS.md](./SUPERPOWERS.md)。
 
 ### 何时主动搜索（WebSearch）
 
@@ -40,8 +51,8 @@
 ### 主动性原则
 
 收到任务时自动执行：
-1. 检查 ECC skills — 是否有合适的 skill/agent
-2. 选择最优方案 — 最专业的工具和方法
+1. 判断是否为开发任务 → 是则先走 Superpowers 流程守卫
+2. 检查 ECC skills — 选择对应的专业 agent/skill 执行
 3. 简要告知 — 一句话说明使用了什么（"我使用 tdd-guide agent..."）
 
 ### 透明度原则（只说关键决策）
@@ -53,14 +64,15 @@
 ❌ 过度详细：
 - "我先用 Grep 搜索，然后用 Read 读取，再用 Edit 修改..."
 
-### 常用工作流（参考）
+### 集成工作流（Superpowers + ECC）
 
-| 任务类型 | 推荐 ECC 工作流 |
-|---------|--------------|
-| 新功能开发 | `/plan` → `/tdd` → `/code-review` → `/e2e` |
-| Bug 修复 | `/tdd` → 修复 → `/code-review` |
-| 上线准备 | `/security-scan` → `/e2e` → `/update-docs` |
-| 数据库操作 | 自动触发 database-reviewer agent |
+| 任务类型 | Superpowers 流程层 | ECC 执行层 |
+|---------|-----------------|-----------|
+| 新功能开发 | brainstorming → writing-plans → worktrees → tdd → requesting-code-review → verification → finishing | planner agent → /tdd → code-reviewer agent → /e2e |
+| Bug 修复 | systematic-debugging → tdd → verification | /tdd → code-reviewer agent |
+| 上线准备 | verification-before-completion → finishing | /security-scan → /e2e → /update-docs |
+| 并行多任务 | dispatching-parallel-agents | bg-agents via agent-spawn.sh |
+| 数据库操作 | （直接执行） | 自动触发 database-reviewer agent |
 
 ---
 

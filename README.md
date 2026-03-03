@@ -2,7 +2,7 @@
 
 > 🤖 面向办公的 AI 个人助理框架
 >
-> 在 Everything Claude Code（ECC）之上，叠加角色人格、项目管理、多 Agent 编排和跨会话记忆
+> 以 **ECC**（能力执行层）+ **Superpowers**（流程守卫层）为双引擎，叠加角色人格、项目管理、多 Agent 编排和跨会话记忆
 
 ---
 
@@ -16,20 +16,26 @@
 ### 架构分层
 
 ```
-┌─────────────────────────────────────────┐
-│  Layer 4：办公 PM 层                      │  ← 本项目核心差异点
-│  projects/ tasks/ notes/ memory/         │     
-├─────────────────────────────────────────┤
-│  Layer 3：角色人格层                      │  ← system/soul/ 目录
-│  IDENTITY / SOUL / WORKSPACE / PLAYBOOK  │     
-├─────────────────────────────────────────┤
-│  Layer 2：编排层                          │  ← scripts/ 目录
-│  task queue / message routing / monitor  │     
-├─────────────────────────────────────────┤
-│  Layer 1：执行层（默认 claude-code + ECC）  │  ← 可替换
-│  CA_AGENT_RUNNER=claude-code             │
-└─────────────────────────────────────────┘
+┌─────────────────────────────────────────────────────────┐
+│  Layer 4：办公 PM 层                                      │  ← 本项目核心差异点
+│  projects/ tasks/ notes/ memory/                         │
+├─────────────────────────────────────────────────────────┤
+│  Layer 3：角色人格层                                      │  ← system/soul/ 目录
+│  IDENTITY / SOUL / PLAYBOOK / SUPERPOWERS                │
+├─────────────────────────────────────────────────────────┤
+│  Layer 2：编排层                                          │  ← scripts/ 目录
+│  task queue / message routing / monitor                  │
+├─────────────────────────────────────────────────────────┤
+│  Layer 1：执行层（可替换）                                 │
+│  ┌──────────────────────┐  ┌───────────────────────┐    │
+│  │ ECC（能力执行层）      │  │ Superpowers（流程守卫）│    │
+│  │ 13 agents + 56 skills│  │ 14 skills，7 阶段强制  │    │
+│  └──────────────────────┘  └───────────────────────┘    │
+│  CA_AGENT_RUNNER=claude-code                             │
+└─────────────────────────────────────────────────────────┘
 ```
+
+**ECC + Superpowers 双引擎**：ECC 提供专业执行能力（agents/skills），Superpowers 提供强制流程守卫（防止 AI 跳步走捷径）。两者分层互补，不冲突。详见 [system/soul/SUPERPOWERS.md](./system/soul/SUPERPOWERS.md)。
 
 **Layer 1 可替换**：通过 `CA_AGENT_RUNNER` 环境变量切换执行引擎，Layer 2-4 完全不变。详见[执行层替换指南](#-执行层替换指南)。
 
@@ -66,13 +72,14 @@ $WORKSPACE_ROOT/              # 您的工作区（实际项目都在这里）
 
 ## ✨ 核心功能
 
-基于 [Everything Claude Code](https://github.com/affaan-m/everything-claude-code)，AI 助手可以：
+基于 [Everything Claude Code](https://github.com/affaan-m/everything-claude-code) + [Superpowers](https://github.com/obra/superpowers-marketplace)，AI 助手可以：
 
 - 📦 **统一管理多个项目** - 在一个地方追踪所有项目的计划、任务、决策和进度
 - 📝 **组织知识和笔记** - 结构化记录每日工作、学习笔记、会议记录和想法
 - ✅ **追踪任务状态** - 跨项目的任务池，清晰的工作流（todo → in-progress → done）
 - 🧠 **AI 会话记忆** - 自动记录每次会话的工作内容，构建长期知识库
-- 🎯 **Everything Claude Code 集成** - 13 个专业 Agents + 44 个 Skills 的完整开发工作流
+- 🎯 **ECC 集成** - 13 个专业 Agents + 56+ Skills 的完整开发工作流
+- 🛡️ **Superpowers 集成** - 14 个强制流程 skills，7 阶段工作流守卫（brainstorming → plan → tdd → verify → finish），防止 AI 跳步走捷径
 
 ---
 
@@ -261,6 +268,24 @@ cd ~/workspace && claude
 
 ---
 
+### Step 2.5: 安装 Superpowers 插件（推荐，获取流程守卫能力）
+
+在 Claude Code 中执行（与 ECC 不冲突，可同时安装）：
+
+```
+/plugin marketplace add obra/superpowers-marketplace
+/plugin install superpowers@superpowers-marketplace
+```
+
+重启 Claude Code 生效。
+
+> **Superpowers 做什么？**
+> 为开发任务添加 7 阶段强制工作流守卫：需求精化（brainstorming）→ 计划拆解 → worktree 隔离 → TDD → 代码审查 → 验收 → 收尾合并。防止 AI 跳步直接写代码。
+>
+> **与 ECC 的分工**：Superpowers 管流程纪律，ECC 提供执行能力，两者叠加无冲突。详见 [system/soul/SUPERPOWERS.md](./system/soul/SUPERPOWERS.md)
+
+---
+
 ### Step 3: 首次启动，运行 /claude-assistant 初始化
 
 ```bash
@@ -288,20 +313,34 @@ Claude 会自动执行初始化流程：加载今日记忆、检查待办事项�
 
 ---
 
-## 🎯 常用命令（Top 10）
+## 🎯 常用命令
 
-| 命令 | 用途 | 示例 |
-|------|------|------|
-| `/plan` | 规划功能 | `/plan "添加用户登录"` |
-| `/tdd` | 测试驱动开发 | `/tdd` |
-| `/code-review` | 代码审查 | `/code-review` |
-| `/build-fix` | 修复构建 | `/build-fix` |
-| `/e2e` | E2E测试 | `/e2e` |
-| `/learn-eval` | 学习模式 | `/learn-eval` |
-| `/skill-create` | 生成技能 | `/skill-create` |
-| `/refactor-clean` | 清理代码 | `/refactor-clean` |
-| `/update-docs` | 更新文档 | `/update-docs` |
-| `/orchestrate` | 多Agent | `/orchestrate` |
+### ECC 命令（执行能力）
+
+| 命令 | 用途 |
+|------|------|
+| `/plan` | 规划功能实现方案 |
+| `/tdd` | 测试驱动开发 |
+| `/code-review` | 代码审查 |
+| `/build-fix` | 修复构建错误 |
+| `/e2e` | E2E 测试 |
+| `/security-scan` | 安全扫描 |
+| `/learn-eval` | 提取会话模式 |
+| `/skill-create` | 从 Git 历史生成技能 |
+| `/update-docs` | 更新文档 |
+
+### Superpowers Skills（流程守卫）
+
+| Skill | 触发时机 |
+|-------|---------|
+| `superpowers:brainstorming` | **任何功能开发前**（必须，精化需求） |
+| `superpowers:writing-plans` | 动代码前，拆解计划 |
+| `superpowers:test-driven-development` | 写实现代码前 |
+| `superpowers:systematic-debugging` | 遇到 bug / 测试失败 |
+| `superpowers:requesting-code-review` | 完成实现后 |
+| `superpowers:verification-before-completion` | 声称"完成"前（必须展示命令输出） |
+| `superpowers:finishing-a-development-branch` | 测试全过，准备合并 |
+| `superpowers:dispatching-parallel-agents` | 2+ 独立任务并行 |
 
 **查看所有命令**: [REFERENCE.md](./REFERENCE.md)
 
@@ -436,14 +475,21 @@ rsync -av claude-assistant/ backup/assistant-$(date +%Y%m%d)/
 
 ## 📖 相关资源
 
-### Everything Claude Code 官方文档
+### Everything Claude Code（ECC）
 
-- **插件文档**: `everything-claude-code/README.md`
-- **示例**: `everything-claude-code/examples/`
+- **GitHub**: https://github.com/affaan-m/everything-claude-code
 - **Shorthand Guide**: [X/Twitter Guide](https://x.com/affaanmustafa/status/2012378465664745795)
 - **Longform Guide**: [X/Twitter Longform](https://x.com/affaanmustafa/status/2014040193557471352)
+- **安装命令**: `/plugin install everything-claude-code@everything-claude-code`
 
-### Claude Code 文档
+### Superpowers
+
+- **GitHub**: https://github.com/obra/superpowers-marketplace
+- **定位**: 7 阶段强制工作流守卫，配合 ECC 使用效果最佳
+- **安装命令**: `/plugin install superpowers@superpowers-marketplace`
+- **集成说明**: [system/soul/SUPERPOWERS.md](./system/soul/SUPERPOWERS.md)
+
+### Claude Code
 
 - **官方网站**: https://claude.ai/download
 - **GitHub**: https://github.com/anthropics/claude-code

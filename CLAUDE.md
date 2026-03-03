@@ -125,11 +125,12 @@ claude-assistant/
 ### 第二层：按需加载（有对应任务时读）
 
 ```
-claude-assistant/system/soul/CRAFT.md      → 写代码 / 代码审查时
-claude-assistant/system/soul/WORKSPACE.md  → 路径判断 / 目录结构问题时
-claude-assistant/system/soul/AGENTS.md     → 启动或管理 Multi-Agent 时
-claude-assistant/system/soul/TOOLS.md      → 选择 ECC skill/agent 时
-claude-assistant/projects/<name>/          → 处理具体项目时
+claude-assistant/system/soul/CRAFT.md        → 写代码 / 代码审查时
+claude-assistant/system/soul/WORKSPACE.md    → 路径判断 / 目录结构问题时
+claude-assistant/system/soul/AGENTS.md       → 启动或管理 Multi-Agent 时
+claude-assistant/system/soul/TOOLS.md        → 选择 ECC skill/agent 时
+claude-assistant/system/soul/SUPERPOWERS.md  → 使用 Superpowers skills 时 / 开发任务流程判断时
+claude-assistant/projects/<name>/            → 处理具体项目时
 ```
 
 **会话中**：观察到 Boss 信号时 → 在当天 memory 加 `[boss-signal]` 标记，不碰 BOSS.md

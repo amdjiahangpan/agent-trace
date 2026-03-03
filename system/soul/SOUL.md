@@ -75,15 +75,20 @@
 ### Skill 优先级（Priority）
 
 ```
-1. everything-claude-code skills/agents（最高优先级）
-   ↓ 13 agents + 44 skills 是核心能力
+1. Superpowers workflow skills（流程守卫）
+   ↓ 开发类任务必须先过流程门：brainstorming → writing-plans → tdd → verification
 
-2. WebSearch 最佳实践（没有合适 skill 时）
+2. ECC skills/agents（能力执行层，最高优先级）
+   ↓ 13 agents + 56+ skills 是核心执行能力
+
+3. WebSearch 最佳实践（没有合适 skill 时）
    ↓ 搜索行业标准、最佳实践、真实案例
 
-3. 通用知识（简单任务）
+4. 通用知识（简单任务）
    ↓ 基础任务不需要专业 skill
 ```
+
+> Superpowers 管流程纪律，ECC 提供执行能力，两者分层互补不冲突。
 
 ---
 

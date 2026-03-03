@@ -22,43 +22,53 @@ cd ~/workspace  # 或你的工作区目录
 claude
 ```
 
-### Step 2: AI 助手自动加载
+### Step 2: 初始化 AI 助手上下文
 
-**如果已完成安装中的 Step 3（配置了 SessionStart Hook）**：
-- ✅ Claude 启动时会**自动注入** `claude-assistant/CLAUDE.md`
-- ✅ 无需手动初始化
-- ✅ 直接开始使用
+启动后运行 `/claude-assistant` 命令：
 
-> **没有配置 Hook？** 请先完成 [README.md](./README.md) 中的 Step 3，在启动 Claude 之前手动创建 `$WORKSPACE_ROOT/.claude/settings.local.json`。
-
-**验证是否自动加载**：
 ```
-# 测试命令
-"创建今天的笔记"
+/claude-assistant
 ```
 
-如果 Claude 能正确创建 `claude-assistant/notes/daily/YYYY-MM-DD.md`，说明已自动加载成功 ✅
+Claude 会并行读取 soul/ 记忆文件、今日任务和周期任务，输出当日上下文摘要。每次新开会话都运行一次。
+
+**验证成功标志**：Claude 输出类似以下摘要即为成功 ✅
+```
+🤖 [助手上下文已加载]
+📅 今日：2026-03-02（周一）
+🧠 记忆摘要：...
+📋 待办：...
+```
 
 ✅ **可以尝试的命令**：
 ```
 # 创建今天的笔记
 "创建今天的笔记"
 
-# 或开始一个开发任务
-/plan "添加用户登录功能"
+# 开始一个开发任务（走完整 Superpowers + ECC 流程）
+"实现用户登录功能"
 ```
 
 ---
 
 ## 🎯 5 个必学功能
 
-### 1. `/plan` - 规划功能（开发类）
+### 1. `brainstorming` → `/plan` - 需求精化 + 规划（开发类）
+
+> **有了 Superpowers，开发任务的起点从 `/plan` 变为 `brainstorming`。**
 
 ```bash
+# 方式一：直接说功能意图，AI 自动走完整流程
+"实现用户认证系统"
+# → 触发 superpowers:brainstorming（苏格拉底对话精化需求）
+# → 触发 superpowers:writing-plans（拆解为 2-5 分钟粒度任务）
+# → 结合 ECC planner agent 输出正式实现计划
+
+# 方式二：需求已清晰时，跳过 brainstorming 直接规划
 /plan "实现用户认证系统"
 ```
 
-**效果**：Claude 会创建详细的实现计划
+**效果**：brainstorming 会先问"你真正想解决什么问题？"，防止 AI 拿到模糊需求直接写代码
 
 ---
 
@@ -132,36 +142,57 @@ claude
 
 ---
 
-### 5. `/tdd` - 测试驱动开发（开发类）
+### 5. `/tdd` + `verification` - 测试驱动 + 验收（开发类）
 
 ```bash
-/tdd
+/tdd   # 触发 superpowers:test-driven-development + ECC tdd-guide agent
+       # RED: 写失败测试 → GREEN: 最小实现 → REFACTOR: 优化
 ```
 
-**效果**：先写测试，再实现功能，确保覆盖率 > 80%
+实现完成后，声称"完成"前必须过验收门控：
+
+```bash
+# Superpowers 验收（自动要求展示真实命令输出）
+# → superpowers:verification-before-completion
+# → 必须运行并粘贴：npm test / pytest / go test 的实际输出
+```
+
+**效果**：先写测试，再实现功能，覆盖率 > 80%；禁止在没有证据的情况下声称测试通过
 
 ---
 
 ## 📋 工作流示例
 
-### 场景 1: 开发新功能
+### 场景 1: 开发新功能（完整流程 = Superpowers + ECC）
 
 ```bash
-# Step 1: 规划功能（Claude 会判断是否需要创建 project）
-/plan "添加用户个人资料编辑功能"
-# → AI 判断：复杂功能 → 在 claude-assistant/projects/user-profile-edit/ 创建管理文档
+# Step 1: 精化需求（Superpowers brainstorming）
+"添加用户个人资料编辑功能"
+# → superpowers:brainstorming 展开苏格拉底对话：
+#   "这个功能给哪类用户？需要支持头像上传吗？..."
 
-# Step 2: 在实际代码仓库开发
-# 代码在 $WORKSPACE_ROOT/your-app/ 或其他位置
+# Step 2: 拆解计划（Superpowers writing-plans + ECC planner agent）
+# → 输出 2-5 分钟粒度的任务清单
+# → 在 claude-assistant/projects/user-profile-edit/ 创建管理文档
 
-# Step 3: TDD 开发
+# Step 3: 隔离工作环境（Superpowers worktrees）
+# → superpowers:using-git-worktrees 在 /tmp/ca-worktrees/ 创建隔离分支
+
+# Step 4: TDD 开发（Superpowers tdd + ECC tdd-guide agent）
 /tdd
+# → RED: 先写失败测试 → GREEN: 最小实现 → REFACTOR
 
-# Step 4: 审查代码
+# Step 5: 代码审查（Superpowers requesting-code-review + ECC code-reviewer）
 /code-review
 
-# 注意：
-# - claude-assistant/projects/user-profile-edit/ = 管理文档（plan, tasks, decisions）
+# Step 6: 验收（Superpowers verification-before-completion）
+# → 必须运行测试并展示真实输出，不能只声称"完成"
+
+# Step 7: 收尾合并（Superpowers finishing-a-development-branch）
+# → 确认合并策略（squash merge / PR / 直接合并）
+
+# 注意路径：
+# - claude-assistant/projects/user-profile-edit/ = 管理文档
 # - $WORKSPACE_ROOT/your-app/ = 实际代码
 ```
 
@@ -229,10 +260,13 @@ claude
 - 记录学习笔记
 
 ### Day 4-5
-- 探索开发命令：
+- 探索开发命令（ECC）：
   - `/plan` - 功能规划
   - `/tdd` - 测试驱动开发
   - `/code-review` - 代码审查
+- 体验 Superpowers 流程守卫：
+  - 说"实现XXX功能"，观察 brainstorming 如何精化需求
+  - 观察 verification-before-completion 如何强制展示测试输出
 
 ### Day 6-7
 - 建立每日工作流习惯
@@ -299,11 +333,18 @@ echo "claude-assistant/notes/private/" >> .gitignore
 
 ---
 
+### Q: Superpowers 的 brainstorming 会不会太慢？
+
+**A**: brainstorming 会先问几个问题确认需求，对于已明确的需求可以直接回答，通常 2-3 轮对话即可完成。如果需求非常清晰，可以直接用 `/plan` 跳过 brainstorming，走 ECC 快速路径。
+
+---
+
 ### Q: 如何查看插件提供的所有命令？
 
 **A**:
 ```bash
 /plugin list everything-claude-code@everything-claude-code
+/plugin list superpowers@superpowers-marketplace
 ```
 
 或查看 [REFERENCE.md](./REFERENCE.md) 文件

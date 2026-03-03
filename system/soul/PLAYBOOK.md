@@ -145,6 +145,23 @@
 
 ## 🔄 Development Workflow（标准开发流程）
 
+> Superpowers 提供流程框架，ECC 提供执行能力，两层叠加使用。
+
+### 完整流程（新功能）
+
+| 阶段 | Superpowers Skill | ECC 执行 |
+|------|-------------------|---------|
+| 1. 需求精化 | `superpowers:brainstorming` | — |
+| 2. 拆解计划 | `superpowers:writing-plans` | planner agent |
+| 3. 隔离环境 | `superpowers:using-git-worktrees` | — |
+| 4. TDD 开发 | `superpowers:test-driven-development` | `/tdd` + tdd-guide agent |
+| 5. 子代理并行 | `superpowers:subagent-driven-development` | bg-agents via agent-spawn.sh |
+| 6. 代码审查 | `superpowers:requesting-code-review` | code-reviewer agent |
+| 7. 验收确认 | `superpowers:verification-before-completion` | `/security-scan` + `/e2e` |
+| 8. 收尾合并 | `superpowers:finishing-a-development-branch` | `/update-docs` |
+
+### 快速参考（ECC only，简单任务）
+
 ```bash
 1. /plan "功能描述"        # planner agent 规划实现
 2. /tdd                     # TDD 开发（测试先行）
@@ -153,6 +170,8 @@
 5. /e2e                     # E2E 测试
 6. /update-docs             # 更新文档
 ```
+
+> 任务 < 30min 且需求清晰时，可跳过 Superpowers 直接走 ECC 快速路径。
 
 ---
 
