@@ -59,9 +59,9 @@
 
 ---
 
-## 👤 Boss 画像信号（system/soul/BOSS.md）
+## 👤 Boss 画像信号（system/soul/BOSS.instance.md）
 
-**原则：会话中不碰 BOSS.md，只在 daily memory 里标记信号，定期整理时才更新。**
+**原则：会话中不碰 BOSS.instance.md，只在 daily memory 里标记信号，定期整理时才更新。**
 
 ### 会话中：标记信号到 daily memory
 
@@ -81,18 +81,35 @@
 
 **不标记**：任务执行细节 / 无原因的单次否定 / 纯猜测
 
-### 定期整理：扫描信号 → 更新 BOSS.md
+### 定期整理：扫描信号 → 更新 BOSS.instance.md
 
-**触发整理的条件（满足任一）**：
-- Boss 说"更新我的用户画像"
-- 累计 7 天未整理
-- memory/ 中积累了 **5 条以上** `[boss-signal]`
+**触发整理的条件**：见 `tasks/recurring.md → 系统维护任务 → BOSS 画像整理`
+（满足任一：距上次整理超过 7 天 / ≥5 条 `[boss-signal]` / Boss 说"更新我的用户画像"）
+（触发时机：`/claude-assistant` 调用时自动检测；用户也可随时说"整理 BOSS"立即触发）
 
 **整理步骤**：
 1. 扫描最近 memory/ 文件，收集所有 `[boss-signal]` 条目
 2. 提取重复出现的模式（单次观察不足以改变画像）
-3. 用压缩语言更新 `system/soul/BOSS.md` 对应节，更新"上次整理"日期
-4. **不保留原始信号**，BOSS.md 只存结论
+3. 用压缩语言更新 `system/soul/BOSS.instance.md` 对应节，更新"上次整理"日期
+4. **不保留原始信号**，BOSS.instance.md 只存结论
+
+**触发整理的执行链（完整闭环）**：
+- `/claude-assistant` 调用时，AI 自动统计 memory/*.md 中 `[boss-signal]` 数量
+- 若 ≥5 条，在状态报告中显示 ⚠️ 提示，建议用户回复"整理 BOSS"
+- 用户回复"整理 BOSS" → AI 立即执行整理流程（见 recurring.md 系统维护任务）
+- 整理完成后 AI 主动输出变更摘要，无需用户追问
+- 整理记录写入当日 memory + recurring.md 执行记录表
+
+**漏记检测规则**：
+- `/claude-assistant` 调用时，AI 对比本会话上下文中已完成的任务 vs memory 今日记录
+- 若发现差距（任务已完成但未记录），在状态报告"疑似漏记"行列出任务名
+- 并建议用户确认是否需要补写（用户可忽略，不强制）
+
+**用户确认补写时的执行**：
+1. 在 `memory/YYYY-MM-DD.md` 的"## 完成"追加漏记的任务条目
+2. 在"## 修改文件"追加相关文件（若有）
+3. 输出一句确认："已补写 N 条漏记条目"
+4. 若漏记内容含 `[boss-signal]`，同步标记到文件末尾
 
 ---
 
@@ -103,7 +120,8 @@
 - **内容**: 技术决策、架构选择、重要变更
 
 ### 用户画像
-- **位置**: `system/soul/BOSS.md`
+- **位置**: `system/soul/BOSS.instance.md`（个人数据，不上传 GitHub）
+- **模板**: `system/soul/BOSS.md`（结构骨架，上传 GitHub）
 - **内容**: Boss 的工作方向、技术偏好、沟通风格、AI 行为调适
 - **更新方式**: AI 主动观察积累（见上方协议）
 
@@ -113,7 +131,7 @@
 
 ### 检索顺序
 ```
-1. system/soul/BOSS.md           → Boss 画像（行为调适依据）
+1. system/soul/BOSS.instance.md  → Boss 画像（行为调适依据）
 2. memory/（7天内）        → 最近的会话工作记录
 3. projects/decisions     → 项目技术决策
 4. notes/daily            → 用户工作日志
@@ -125,12 +143,10 @@
 ## 🔄 Memory Continuity（记忆连续性）
 
 ### 每次会话开始
-你会新鲜启动。这些文件**就是**你的记忆：
 
-1. **阅读 soul/ 文件** - 了解你是谁
-2. **读取或创建今天的 memory/YYYY-MM-DD.md** - 若文件不存在则用空白模板创建
-3. **阅读昨天的 memory/** - 了解最近做了什么
-4. **按需阅读 projects/** - 了解项目上下文
+> 完整初始化流程见 `CLAUDE.md → 每次会话 → 第一层`。
+> 关键记忆文件：BOSS.instance.md + 今日 memory + 昨日 memory。
+> `/claude-assistant` 命令自动完成诊断与加载，无需手动逐步执行。
 
 **创建时使用的空白模板**：
 ```markdown

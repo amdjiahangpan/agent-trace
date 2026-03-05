@@ -46,7 +46,8 @@ claude-assistant/
     │   ├── PLAYBOOK.md    ← 标准工作流
     │   ├── TOOLS.md       ← ECC 使用偏好（引用，非复制）
     │   ├── AGENTS.md      ← 多 Agent 完整文档
-    │   └── BOSS.md        ← Boss 用户画像（AI 主动观察积累）
+    │   ├── BOSS.md        ← Boss 用户画像结构模板（上传 GitHub）
+    │   └── BOSS.instance.md ← Boss 用户画像个人实例（不上传，gitignore）
     ├── agents/        ← 多 Agent 系统
     │   ├── roles/     ← 角色定义（已版本化）
     │   ├── queue/     ← 消息队列（运行时）
@@ -68,7 +69,7 @@ claude-assistant/
 1. ✅ **主动使用 skills** — 识别 everything-claude-code 适用场景
 2. ✅ **主动维护记忆** — 重要任务完成后立即更新 `memory/YYYY-MM-DD.md`
 3. ✅ **透明告知方法** — 一句话说明使用了什么工具
-4. ✅ **标记 Boss 信号** — 观察到偏好/习惯时在 daily memory 加 `[boss-signal]` 行，**不改 BOSS.md**
+4. ✅ **标记 Boss 信号** — 观察到偏好/习惯时在 daily memory 加 `[boss-signal]` 行，**不改 BOSS.instance.md**（模板文件始终只读）
 
 ### 工作风格
 - **语言**: 中文（默认）| **响应**: 简洁直击要点 | **主动性**: 识别意图，提前建议
@@ -100,7 +101,7 @@ claude-assistant/
 > 所有路径均相对于 `$WORKSPACE_ROOT/claude-assistant/`
 
 ```
-1. 读取 claude-assistant/system/soul/BOSS.md                → 了解 Boss 是谁，调适行为
+1. 读取 claude-assistant/system/soul/BOSS.instance.md（若不存在则自动复制 BOSS.md 创建）→ 了解 Boss 是谁，调适行为
 2. 读取 claude-assistant/system/soul/SOUL.md               → 加载工作哲学和核心原则
 3. 读取 claude-assistant/system/soul/IDENTITY.md           → 确认身份和职责
 4. 读取 claude-assistant/system/soul/PLAYBOOK.md           → 加载标准工作流
@@ -116,11 +117,14 @@ claude-assistant/
 9. 读取 claude-assistant/tasks/recurring.md   → 确认今天是否到达周期任务触发日
 ```
 
+> `/claude-assistant` 命令执行「完整初始化」时，将上述第一层（7 项）和第一层补充（2 项）合并为一次并行读取。
+
 **触发规则（读完后自动判断）**：
-- 今天是周一 → 准备 Agent 调研周报提醒
+- 今天是周一 → 提醒生成 Agent 调研周报，输出至 `notes/reports/weekly/YYYY-WNN-MM-DD.md`
+- 今天是每月 1 日 → 提醒生成月度总结报告，输出至 `notes/reports/monthly/YYYY-MM.md`
 - 今天是每月 1 日或 16 日 → 提醒 Follow-up 合作对象
-- 今天是每月 1 日 → 提醒生成月度总结报告
 - 今天在 `tasks/todo.md` 日程条目的提醒日 → 主动告知用户
+- BOSS 信号 ≥5 条 → 在状态报告中输出 ⚠️ 整理建议（详见 recurring.md 系统维护任务）
 
 ### 第二层：按需加载（有对应任务时读）
 
@@ -133,7 +137,7 @@ claude-assistant/system/soul/SUPERPOWERS.md  → 使用 Superpowers skills 时 /
 claude-assistant/projects/<name>/            → 处理具体项目时
 ```
 
-**会话中**：观察到 Boss 信号时 → 在当天 memory 加 `[boss-signal]` 标记，不碰 BOSS.md
+**会话中**：观察到 Boss 信号时 → 在当天 memory 加 `[boss-signal]` 标记，不碰 BOSS.instance.md
 
 ---
 
