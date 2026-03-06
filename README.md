@@ -87,8 +87,9 @@ $WORKSPACE_ROOT/              # 您的工作区（实际项目都在这里）
 
 | 文档 | 用途 | 适合 |
 |------|------|------|
+| **[TUTORIAL.md](./TUTORIAL.md)** | 场景导向操作教程 | 找到你的场景，跟着做 |
 | **README.md** | 项目概览和安装配置 | 首次了解 |
-| **[QUICKSTART.md](./QUICKSTART.md)** | 3分钟快速上手 | 立即开始 |
+| **[QUICKSTART.md](./QUICKSTART.md)** | 5分钟快速上手 | 立即开始 |
 | **[REFERENCE.md](./REFERENCE.md)** | 命令速查手册 | 日常查询 |
 | **[CLAUDE.md](./CLAUDE.md)** | Claude 上下文 | AI 助手参考（自动加载） |
 | **[system/soul/](./system/soul/)** | 模块化上下文 | 深入了解各个方面 |
