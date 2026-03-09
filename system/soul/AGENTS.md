@@ -10,8 +10,8 @@
 主 Claude（编排层）
     │
     ├─ 读取 system/soul/AGENTS.md（本文件，编排规则）
-    ├─ 调用 scripts/queue-init.sh（注册任务）
-    ├─ 调用 scripts/agent-spawn.sh（生成后台 Agent）
+    ├─ 调用 tools/scripts/queue-init.sh（注册任务）
+    ├─ 调用 tools/scripts/agent-spawn.sh（生成后台 Agent）
     │
     └─ 后台 tmux 会话（ca- 前缀）
            │
@@ -88,7 +88,7 @@
 
 ```bash
 # 1. 注册任务到队列
-TASK_ID=$(./scripts/queue-init.sh \
+TASK_ID=$(./tools/scripts/queue-init.sh \
   --title "实现用户认证 API" \
   --description "需要 JWT token 验证，包含 login/logout/refresh 端点" \
   --role developer \
@@ -96,22 +96,22 @@ TASK_ID=$(./scripts/queue-init.sh \
   --acceptance-criteria "所有测试通过,覆盖率>80%,API文档更新")
 
 # 2. 生成 Agent（可选 --worktree 为代码任务创建隔离环境）
-AGENT_ID=$(./scripts/agent-spawn.sh \
+AGENT_ID=$(./tools/scripts/agent-spawn.sh \
   --role developer \
   --task-id $TASK_ID \
   --worktree)
 
 # 3. 监控进度
-./scripts/agent-monitor.sh
+./tools/scripts/agent-monitor.sh
 
 # 4. 实时查看日志
 tail -f system/agents/logs/${AGENT_ID}/session.log
 
 # 5. 检查完成消息
-./scripts/agent-message.sh list-unread
+./tools/scripts/agent-message.sh list-unread
 
 # 6. 终止 Agent（如需要）
-./scripts/agent-kill.sh $AGENT_ID
+./tools/scripts/agent-kill.sh $AGENT_ID
 ```
 
 ---
@@ -235,14 +235,14 @@ system/agents/
 
 ```bash
 # 1. 初始化任务
-TASK_ID=$(./scripts/queue-init.sh \
+TASK_ID=$(./tools/scripts/queue-init.sh \
   --title "Add hello endpoint" \
   --description "Add GET /hello returning {msg:'hello'}" \
   --role developer \
   --project test-project)
 
 # 2. 生成 developer agent
-AGENT_ID=$(./scripts/agent-spawn.sh --role developer --task-id $TASK_ID)
+AGENT_ID=$(./tools/scripts/agent-spawn.sh --role developer --task-id $TASK_ID)
 
 # 3. 验证 tmux session 创建
 tmux list-sessions | grep "ca-${AGENT_ID}"
@@ -251,11 +251,11 @@ tmux list-sessions | grep "ca-${AGENT_ID}"
 tail -f system/agents/logs/${AGENT_ID}/session.log
 
 # 5. 检查完成消息
-./scripts/agent-monitor.sh
-./scripts/agent-message.sh list-unread
+./tools/scripts/agent-monitor.sh
+./tools/scripts/agent-message.sh list-unread
 
 # 6. 清理
-./scripts/agent-kill.sh $AGENT_ID
+./tools/scripts/agent-kill.sh $AGENT_ID
 ```
 
 ---

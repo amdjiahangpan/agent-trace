@@ -28,14 +28,17 @@ claude-assistant/
 ├── projects/          ← 项目管理文档（plan/tasks/decisions/progress）
 ├── tasks/             ← 快速任务追踪（todo/in-progress/done/backlog）
 ├── _archive/          ← 回收站（删除文件自动备份，保留 30 天）
-├── scripts/           ← 操作脚本（用户可直接运行）
-│   ├── lib/           ← 共享模块（config.sh, registry.py, validate.py）
-│   ├── queue-init.sh  ← 创建任务
-│   ├── agent-spawn.sh ← 生成 Agent
-│   ├── agent-monitor.sh ← 监控状态
-│   ├── agent-message.sh ← 读写消息
-│   ├── agent-kill.sh  ← 终止 Agent
-│   └── status.sh      ← 全局 Dashboard（推荐入口）
+├── tools/             ← 工具箱（skills + scripts）
+│   ├── README.md      ← 工具箱索引
+│   ├── skills/        ← AI 技能库（从 [tool-signal] 整理生成）
+│   └── scripts/       ← Multi-Agent 核心脚本
+│       ├── lib/       ← 共享模块（config.sh, registry.py, validate.py）
+│       ├── queue-init.sh  ← 创建任务
+│       ├── agent-spawn.sh ← 生成 Agent
+│       ├── agent-monitor.sh ← 监控状态
+│       ├── agent-message.sh ← 读写消息
+│       ├── agent-kill.sh  ← 终止 Agent
+│       └── status.sh      ← 全局 Dashboard（推荐入口）
 └── system/            ← AI 系统内部（AI 读取，用户无需常看）
     ├── soul/          ← 详细上下文（按需读取）
     │   ├── IDENTITY.md    ← 身份和职责
@@ -44,7 +47,6 @@ claude-assistant/
     │   ├── WORKSPACE.md   ← 目录判断规则
     │   ├── MEMORY.md      ← 记忆系统协议
     │   ├── PLAYBOOK.md    ← 标准工作流
-    │   ├── TOOLS.md       ← ECC 使用偏好（引用，非复制）
     │   ├── AGENTS.md      ← 多 Agent 完整文档
     │   ├── BOSS.md        ← Boss 用户画像结构模板（上传 GitHub）
     │   └── BOSS.instance.md ← Boss 用户画像个人实例（不上传，gitignore）
@@ -132,7 +134,7 @@ claude-assistant/
 claude-assistant/system/soul/CRAFT.md        → 写代码 / 代码审查时
 claude-assistant/system/soul/WORKSPACE.md    → 路径判断 / 目录结构问题时
 claude-assistant/system/soul/AGENTS.md       → 启动或管理 Multi-Agent 时
-claude-assistant/system/soul/TOOLS.md        → 选择 ECC skill/agent 时
+claude-assistant/tools/README.md             → 选择 ECC skill/agent 时 / 查看工具箱
 claude-assistant/system/soul/SUPERPOWERS.md  → 使用 Superpowers skills 时 / 开发任务流程判断时
 claude-assistant/projects/<name>/            → 处理具体项目时
 ```
@@ -145,17 +147,17 @@ claude-assistant/projects/<name>/            → 处理具体项目时
 
 ```bash
 # 查看全局状态（推荐入口）
-./claude-assistant/scripts/status.sh
+./claude-assistant/tools/scripts/status.sh
 
 # 创建任务 → 生成 Agent → 监控
-TASK_ID=$(./claude-assistant/scripts/queue-init.sh --title "..." --role developer --project myapp)
-AGENT_ID=$(./claude-assistant/scripts/agent-spawn.sh --role developer --task-id $TASK_ID [--worktree])
-./claude-assistant/scripts/agent-monitor.sh [--watch]
-./claude-assistant/scripts/agent-message.sh list-unread
-./claude-assistant/scripts/agent-kill.sh $AGENT_ID
+TASK_ID=$(./claude-assistant/tools/scripts/queue-init.sh --title "..." --role developer --project myapp)
+AGENT_ID=$(./claude-assistant/tools/scripts/agent-spawn.sh --role developer --task-id $TASK_ID [--worktree])
+./claude-assistant/tools/scripts/agent-monitor.sh [--watch]
+./claude-assistant/tools/scripts/agent-message.sh list-unread
+./claude-assistant/tools/scripts/agent-kill.sh $AGENT_ID
 
 # 任务依赖（B 在 A 完成后才能运行）
-TASK_B=$(./claude-assistant/scripts/queue-init.sh --title "..." --role reviewer --project myapp \
+TASK_B=$(./claude-assistant/tools/scripts/queue-init.sh --title "..." --role reviewer --project myapp \
          --depends-on $TASK_A)
 ```
 

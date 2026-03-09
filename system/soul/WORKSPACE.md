@@ -74,7 +74,7 @@ $WORKSPACE_ROOT/                   # Boss的工作区（AI帮你实际干活的�
 │   │   └── backlog.md
 │   │
 │   ├── memory/            # 🧠 会话记忆（YYYY-MM-DD.md）
-│   ├── scripts/           # 🛠️ 操作脚本（用户可直接运行）
+│   ├── tools/             # 🛠️ 工具箱（skills/ + scripts/）
 │   └── system/            # ⚙️ AI 系统内部（soul/ agents/ templates/）
 │
 ├── my-blog/               # 💻 实际项目（AI在这里干活：写代码、git操作）

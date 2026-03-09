@@ -23,7 +23,7 @@
 │  Layer 3：角色人格层                                      │  ← system/soul/ 目录
 │  IDENTITY / SOUL / PLAYBOOK / SUPERPOWERS                │
 ├─────────────────────────────────────────────────────────┤
-│  Layer 2：编排层                                          │  ← scripts/ 目录
+│  Layer 2：编排层                                          │  ← tools/scripts/ 目录
 │  task queue / message routing / monitor                  │
 ├─────────────────────────────────────────────────────────┤
 │  Layer 1：执行层（可替换）                                 │
@@ -48,7 +48,7 @@ $WORKSPACE_ROOT/              # 您的工作区（实际项目都在这里）
 │   ├── notes/         # AI 整理笔记和知识
 │   ├── tasks/         # AI 追踪跨项目任务
 │   ├── memory/        # AI 自动记忆工作日志
-│   ├── scripts/       # 编排脚本（spawn/monitor/message/kill）
+│   ├── tools/         # 工具箱（skills/ + scripts/）
 │   └── system/        # AI 系统内部（soul/ agents/ templates/）
 │
 ├── my-blog/                  # 实际项目（AI 在这里写代码）
@@ -146,7 +146,7 @@ $WORKSPACE_ROOT/                        # Boss的工作区（AI实际干活的�
 │   ├── notes/                   # 笔记（daily/learning/meetings/ideas/reports）
 │   ├── tasks/                   # 跨项目任务池
 │   ├── memory/                  # AI会话记忆（自动）
-│   ├── scripts/                 # 操作脚本（status/spawn/monitor/message）
+│   ├── tools/                   # 工具箱（skills/ + scripts/）
 │   └── system/                  # AI系统内部（soul/ agents/ templates/）
 │
 ├── my-blog/                            # 实际项目（AI在这里干活）
@@ -374,10 +374,10 @@ AI: 从 _archive/ 恢复到原位置
 
 ```bash
 # 手动清理 30 天前的备份
-bash scripts/cleanup-archive.sh
+bash tools/scripts/cleanup-archive.sh
 
 # 预览模式（不实际删除）
-bash scripts/cleanup-archive.sh --dry-run
+bash tools/scripts/cleanup-archive.sh --dry-run
 ```
 
 详见：`_archive/README.md`
@@ -392,13 +392,13 @@ Layer 1（执行层）通过 `CA_AGENT_RUNNER` 环境变量控制，**Layer 2-4 
 
 ```bash
 # 默认，无需设置
-CA_AGENT_RUNNER=claude-code ./scripts/agent-spawn.sh --role developer --task-id $TASK_ID
+CA_AGENT_RUNNER=claude-code ./tools/scripts/agent-spawn.sh --role developer --task-id $TASK_ID
 ```
 
 ### 调试模式（不实际运行，仅打印命令）
 
 ```bash
-CA_AGENT_RUNNER=echo ./scripts/agent-spawn.sh --role developer --task-id $TASK_ID
+CA_AGENT_RUNNER=echo ./tools/scripts/agent-spawn.sh --role developer --task-id $TASK_ID
 # 输出：[DRY-RUN] CA_AGENT_RUNNER=echo; system-prompt: ...; user-msg: ...
 ```
 
@@ -408,7 +408,7 @@ CA_AGENT_RUNNER=echo ./scripts/agent-spawn.sh --role developer --task-id $TASK_I
 # 自定义 runner 接收两个参数：
 #   --system-prompt-file <path>   角色定义（Markdown 文件）
 #   --message <string>            用户消息（读 inbox，写 outbox 的指令）
-CA_AGENT_RUNNER=/path/to/my-runner ./scripts/agent-spawn.sh --role developer --task-id $TASK_ID
+CA_AGENT_RUNNER=/path/to/my-runner ./tools/scripts/agent-spawn.sh --role developer --task-id $TASK_ID
 ```
 
 ### 替换时：哪些保留，哪些修改
@@ -419,9 +419,9 @@ CA_AGENT_RUNNER=/path/to/my-runner ./scripts/agent-spawn.sh --role developer --t
 | `projects/` `notes/` `tasks/` `memory/` | **保留** | PM 层与执行层无关 |
 | `system/agents/roles/*.md` 角色定义 | **保留内容，按需调整格式** | 内容不变；若新 runner 的 system-prompt 格式不同，需调整 Markdown 结构 |
 | `system/agents/queue/` JSONL 消息协议 | **保留** | message/v1 schema 是编排协议，与执行层无关 |
-| `scripts/` 编排脚本（除 agent-spawn） | **保留** | queue-init / monitor / message / kill / status 均与执行层无关 |
-| `scripts/agent-spawn.sh` | **只加 case 分支** | 在 `case "$CA_AGENT_RUNNER"` 中添加新分支 |
-| `scripts/lib/config.sh` | **只改默认值** | 修改 `CA_AGENT_RUNNER` 的默认值 |
+| `tools/scripts/` 编排脚本（除 agent-spawn） | **保留** | queue-init / monitor / message / kill / status 均与执行层无关 |
+| `tools/scripts/agent-spawn.sh` | **只加 case 分支** | 在 `case "$CA_AGENT_RUNNER"` 中添加新分支 |
+| `tools/scripts/lib/config.sh` | **只改默认值** | 修改 `CA_AGENT_RUNNER` 的默认值 |
 | `.gitignore` | **按需追加** | 如新 runner 产生新的运行时目录 |
 
 ### Runner 接口契约

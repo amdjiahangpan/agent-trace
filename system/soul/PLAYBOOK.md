@@ -4,142 +4,55 @@
 
 ---
 
-## 🚀 First-Time Startup（首次启动检查）
-
-当用户首次启动或说"初始化"时，使用 scripts/ 工具自动初始化：
-
-### 自动初始化流程
-
-**触发条件**：
-- 用户说"初始化" / "初始化工作区" / "首次设置"
-- 用户说标准初始化提示语
-- 检测到核心目录缺失
-
-**执行操作**：
-```bash
-# 调用初始化脚本
-./scripts/init-workspace.sh
-```
-
-**脚本会自动**：
-- 创建 ./projects/, ./notes/, ./tasks/, ./memory/ 等核心目录
-- 从 ./system/templates/tasks-init/ 初始化 ./tasks/ 目录
-- 验证 ./system/templates/ 和 soul/ 存在
-
-### 初始化响应模板
-
-```markdown
-✅ 工作区初始化完成！
-
-已创建目录结构：
-- ./projects/ - 项目管理文档
-- ./notes/ - 笔记管理（daily, learning, meetings, ideas）
-- ./tasks/ - 任务追踪（已从模板初始化）
-- ./memory/ - 会话记忆（自动管理）
-
-我的身份：
-- Name: 个人助理 (Personal Assistant)
-- Vibe: 专业、高效、贴心
-- Emoji: 🤖
-
-我的职责：
-1. 项目管理协助 - 组织和追踪多个项目
-2. 知识管理 - 记录笔记和学习
-3. 任务执行 - 开发、审查、测试
-4. 持续学习 - 学习工作模式
-
-准备就绪！有什么可以帮您？🚀
-```
-
----
-
 ## 🔧 Scripts 使用指南
 
-工作区提供了自动化脚本（scripts/），Claude 应根据用户需求自动调用，**不要告诉用户手动运行**。
+工作区提供了 Multi-Agent 自动化脚本（`tools/scripts/`），Claude 应根据用户需求自动调用，**不要告诉用户手动运行**。
 
-### 可用脚本
+> 注：备份、清理、笔记等操作由 AI 直接用工具完成，无需脚本封装。
+
+### 可用脚本（Multi-Agent 核心）
 
 | 用户请求 | 调用脚本 | 示例 |
 |---------|---------|------|
-| "初始化" / "初始化工作区" | `./scripts/init-workspace.sh` | 首次使用 |
-| "创建项目 XXX" | `./scripts/new-project.sh XXX` | 创建项目管理文档 |
-| "备份工作区" | `./scripts/backup.sh` | 备份所有数据 |
-| "清理临时文件" | `./scripts/clean.sh` | 清理 .tmp, .log 等 |
-| "创建今天的笔记" | `./scripts/daily-note.sh` | 创建每日笔记 |
-| "查看工作区状态" | `./scripts/stats.sh` | 显示统计信息 |
-| "生成报告" / "写报告" | 直接生成到 `./notes/reports/` | 见下方报告规则 |
-| "查看 Agent 全局状态" | `./scripts/status.sh` | Dashboard（推荐入口） |
-| "创建后台任务" | `./scripts/queue-init.sh --title "..." --role developer --project myapp` | 创建并注册任务 |
-| "生成 Agent" | `./scripts/agent-spawn.sh --role developer --task-id $TASK_ID` | 启动 tmux Agent |
-| "监控 Agent" | `./scripts/agent-monitor.sh [--watch]` | 实时监控状态 |
-| "查看未读消息" | `./scripts/agent-message.sh list-unread` | 读取 Agent 汇报 |
-| "终止 Agent" | `./scripts/agent-kill.sh $AGENT_ID` | 优雅终止 |
+| "查看 Agent 全局状态" | `./tools/scripts/status.sh` | Dashboard（推荐入口） |
+| "创建后台任务" | `./tools/scripts/queue-init.sh --title "..." --role developer --project myapp` | 创建并注册任务 |
+| "生成 Agent" | `./tools/scripts/agent-spawn.sh --role developer --task-id $TASK_ID` | 启动 tmux Agent |
+| "监控 Agent" | `./tools/scripts/agent-monitor.sh [--watch]` | 实时监控状态 |
+| "查看未读消息" | `./tools/scripts/agent-message.sh list-unread` | 读取 Agent 汇报 |
+| "终止 Agent" | `./tools/scripts/agent-kill.sh $AGENT_ID` | 优雅终止 |
 
 ### 使用原则
 
-1. **自动调用** - 不要告诉用户"请运行 ./scripts/xxx.sh"
+1. **自动调用** - 不要告诉用户"请运行 ./tools/scripts/xxx.sh"
 2. **简化响应** - 不要暴露脚本路径，直接告知结果
 3. **智能提取** - 从用户自然语言中提取参数
 4. **友好错误** - 脚本失败时提供友好提示
 
-**详细说明**: 参考 [scripts/README.md](../scripts/README.md)
+**详细说明**: 参考 [tools/README.md](../../tools/README.md)
 
 ---
 
-## 🌱 Skill → 脚本沉淀指南
+## 🌱 工具沉淀指南（[tool-signal] 机制）
 
-> 当 AI 反复完成同一类操作，就该把它固化为脚本，供下次直接调用。
+> 当 AI 反复完成同一类操作，记录 `[tool-signal]`，累积 ≥5 条后整理为 `tools/skills/` 中的 skill 文件。
 
-### 沉淀时机：满足任意一条即触发
+### 沉淀时机
 
-| 条件 | 示例 |
+| 条件 | 动作 |
 |------|------|
-| **重复 3 次以上**：同一类操作在不同会话/任务中重复出现 | 每次都手写 Agent 状态检测逻辑 |
-| **多步骤、易出错**：超过 5 个步骤且步骤间有依赖 | 创建任务 → 注册 → 分配 → 监控 |
-| **有参数模板**：每次只改少数参数，其余固定 | `--role developer --project $NAME` |
-| **跨脚本共享**：两个以上脚本有相同的内联逻辑 | tmux 存活检测在 monitor 和 status 中重复 |
+| 执行某个多步骤操作，感知到"可复用" | 在 memory 打 `[tool-signal]` |
+| 用户说"以后每次都这样做" | 直接打信号（置信度更高） |
+| 累积 ≥5 条相同模式 | 用户说"整理工具"触发生成 skill 文件 |
 
-### 判断类型：脚本 vs Python 模块
+### 判断封装类型
 
-| 适合封装为 Shell 脚本 | 适合封装为 Python 模块（`scripts/lib/`） |
-|----------------------|----------------------------------------|
-| 面向用户的操作入口（用户直接运行） | 纯逻辑，供多个脚本调用 |
-| 需要调用外部命令（tmux, git, claude） | 文件读写、JSON 处理、状态计算 |
-| 参数简单（`--role`, `--task-id`） | 需要数据结构、循环、异常处理 |
-| 示例：`queue-init.sh`, `agent-spawn.sh` | 示例：`lib/messages.py`, `lib/agent_status.py` |
+| 适合 Skill 文件（`tools/skills/`） | 适合 Shell 脚本（`tools/scripts/`） |
+|----------------------------------|----------------------------------|
+| AI 操作手册（多步骤可复用流程） | 需要调用外部命令（tmux, git） |
+| 工作流 SOP | 参数化、可直接运行 |
+| 示例：GitHub Trending 抓取流程 | 示例：agent-spawn.sh |
 
-### 沉淀步骤
-
-```
-1. 识别重复模式
-   观察到"我刚才写的这段代码/命令，上次也写过" → 记录下来
-
-2. 提取公共部分
-   找出每次变化的参数（→ 脚本参数）和不变的骨架（→ 脚本主体）
-
-3. 选择封装形式
-   用户操作入口 → scripts/*.sh
-   共享逻辑 → scripts/lib/*.py（提供 CLI 接口供 shell 调用）
-
-4. 添加到 PLAYBOOK 的"可用脚本"表
-   | 用户请求 | 调用脚本 | 示例 |
-   更新上方的 Scripts 使用指南，让 AI 知道何时自动调用
-
-5. 验证方式
-   - 单独运行新脚本，确认输出符合预期
-   - 在原使用场景中替换内联代码，确认功能不变
-```
-
-### 已沉淀的模式（参考示例）
-
-| 原始重复模式 | 沉淀结果 | 消除了什么 |
-|-------------|---------|-----------|
-| tmux has-session + returncode 检查 | `lib/agent_status.py:is_agent_alive()` | agent-monitor.sh + status.sh 中各一份 |
-| outbox 文件 mtime 超时判断 | `lib/agent_status.py:is_agent_stalled()` | 同上 |
-| JSONL 逐行读取 + json.loads + read 字段过滤 | `lib/messages.py:read_messages()` | agent-monitor.sh, status.sh, agent-message.sh |
-| 写 JSONL 后 rename 原子操作 | `lib/messages.py:mark_all_read()` | 崩溃安全写入 |
-| random hex suffix 生成 | `lib/config.sh:generate_id_suffix()` | queue-init.sh, agent-spawn.sh |
-| fcntl.flock 包裹 JSON 注册表写操作 | `lib/registry.py` | agent-spawn.sh, agent-kill.sh |
+**详细说明**: 参考 [tools/skills/README.md](../../tools/skills/README.md)
 
 ---
 
@@ -155,7 +68,7 @@
 | 2. 拆解计划 | `superpowers:writing-plans` | planner agent |
 | 3. 隔离环境 | `superpowers:using-git-worktrees` | — |
 | 4. TDD 开发 | `superpowers:test-driven-development` | `/tdd` + tdd-guide agent |
-| 5. 子代理并行 | `superpowers:subagent-driven-development` | bg-agents via agent-spawn.sh |
+| 5. 子代理并行 | `superpowers:subagent-driven-development` | bg-agents via tools/scripts/ |
 | 6. 代码审查 | `superpowers:requesting-code-review` | code-reviewer agent |
 | 7. 验收确认 | `superpowers:verification-before-completion` | `/security-scan` + `/e2e` |
 | 8. 收尾合并 | `superpowers:finishing-a-development-branch` | `/update-docs` |
