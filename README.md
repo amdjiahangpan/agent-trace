@@ -45,7 +45,7 @@
 $WORKSPACE_ROOT/              # 您的工作区（实际项目都在这里）
 ├── claude-assistant/         # ← 这个项目（AI 的管理空间 + 编排层）
 │   ├── projects/      # AI 记录项目计划、决策、进度
-│   ├── notes/         # AI 整理笔记和知识
+│   ├── notes/         # AI 整理笔记和知识（daily/learning/meetings/ideas/reports/activities）
 │   ├── tasks/         # AI 追踪跨项目任务
 │   ├── memory/        # AI 自动记忆工作日志
 │   ├── tools/         # 工具箱（skills/ + scripts/）
@@ -143,7 +143,13 @@ Claude 读 `memory/2026-02-26.md` 的方式，和它工作的方式是**同一�
 $WORKSPACE_ROOT/                        # Boss的工作区（AI实际干活的地方）
 ├── claude-assistant/                   # AI的管理空间（AI记录组织的地方）
 │   ├── projects/                # 项目管理文档（对项目的记录，不含代码）
-│   ├── notes/                   # 笔记（daily/learning/meetings/ideas/reports）
+│   ├── notes/                   # 笔记管理
+│   │   ├── daily/               # 每日笔记（YYYY-MM-DD.md）
+│   │   ├── learning/            # 学习笔记
+│   │   ├── meetings/            # 会议记录
+│   │   ├── ideas/               # 想法收集
+│   │   ├── reports/             # 报告（周报/月报/分析）
+│   │   └── activities/          # 活动文档（策划方案、参会记录、反馈复盘）
 │   ├── tasks/                   # 跨项目任务池
 │   ├── memory/                  # AI会话记忆（自动）
 │   ├── tools/                   # 工具箱（skills/ + scripts/）
@@ -180,7 +186,7 @@ $WORKSPACE_ROOT/                        # Boss的工作区（AI实际干活的�
 | `<project>/` | **实际项目** | AI在这里写代码、git操作 |
 | `claude-assistant/projects/` | 管理文档 | AI记录项目计划、决策、进度 |
 | `claude-assistant/tasks/` | 任务清单 | 跨项目快速任务 |
-| `claude-assistant/notes/` | 笔记 | 工作日志、学习笔记、报告 |
+| `claude-assistant/notes/` | 笔记 | 工作日志、学习笔记、报告、活动策划与复盘 |
 | `claude-assistant/memory/` | AI记忆 | AI自动记录工作 |
 | `claude-assistant/_archive/` | 回收站 | 删除文件的30天备份 |
 

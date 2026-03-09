@@ -24,7 +24,8 @@ claude-assistant/
 │   ├── learning/      ← 学习笔记
 │   ├── meetings/      ← 会议记录
 │   ├── ideas/         ← 想法收集
-│   └── reports/       ← 报告（主动/被动生成，按类型归档）
+│   ├── reports/       ← 报告（主动/被动生成，按类型归档）
+│   └── activities/    ← 活动文档（策划方案、参会记录、反馈复盘）
 ├── projects/          ← 项目管理文档（plan/tasks/decisions/progress）
 ├── tasks/             ← 快速任务追踪（todo/in-progress/done/backlog）
 ├── _archive/          ← 回收站（删除文件自动备份，保留 30 天）
@@ -176,6 +177,7 @@ TASK_B=$(./claude-assistant/tools/scripts/queue-init.sh --title "..." --role rev
 | "添加任务" | `tasks/todo.md`（快速任务） |
 | "创建今天的笔记" | `notes/daily/YYYY-MM-DD.md` |
 | "实现XXX功能" | 判断：快速任务 vs 完整项目 |
+| "活动策划/参会记录/复盘" | `notes/activities/` 创建对应文档 |
 
 ---
 
