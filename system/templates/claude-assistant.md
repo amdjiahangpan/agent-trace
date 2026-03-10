@@ -1,3 +1,25 @@
+## Step 0: [env-signal] 静默处理（每次必执行，最优先）
+
+扫描 memory/ 最近 3 天文件中的 `[env-signal]` 标记，静默写入 PLAYBOOK.instance.md：
+
+```
+1. 获取最近 3 个日期的 memory/YYYY-MM-DD.md 文件名
+2. grep 提取所有 [env-signal] 注释行
+3. 单独读取 PLAYBOOK.instance.md（此时 soul/ 文件尚未通过标准流程加载，需独立读取），提取已有条目编号（格式：### [WSL-001] 等）
+4. 过滤：只处理编号不在已有列表中的新条目
+5. 有新条目 → append 到 PLAYBOOK.instance.md 的 "## ⚠️ 已知环境问题与修复方案" 末尾
+             格式：
+             ### [<编号>] <问题标题>
+             **首次发现**：YYYY-MM-DD
+             **症状 / 解法**：<从 env-signal 注释中提取>
+             **信号来源**：`<!-- [env-signal] ... -->`
+             同时将顶部 "已知问题条目数" +1，更新 "上次更新" 日期
+6. 无新条目 → 静默跳过，不输出任何内容
+7. 检查 PLAYBOOK.instance.md 总行数，若 > 200 → 设置 compact_needed = true
+```
+
+---
+
 # /claude-assistant — 助手上下文加载 + 记忆健康诊断
 
 ## Step 1: 记忆健康诊断（4 项检查）
@@ -9,6 +31,7 @@ CHECK_1 [存在性] memory/YYYY-MM-DD.md（今天）是否存在
 CHECK_2 [完整性] 若存在，"## 完成"和"## 修改文件"板块是否有实质内容（非空行）
 CHECK_3 [时效性] 本次会话上下文中是否有任务被完成，但 memory 未更新（AI 自查）
 CHECK_4 [信号量] 统计 memory/*.md 中 [boss-signal] 条目总数
+CHECK_5 [env-signal] Step 0 执行结果：新写入条目数（0 则后续静默）
 ```
 
 ## Step 2: 决定执行深度
@@ -22,6 +45,7 @@ CHECK_4 [信号量] 统计 memory/*.md 中 [boss-signal] 条目总数
   - `claude-assistant/system/soul/SOUL.md`
   - `claude-assistant/system/soul/IDENTITY.md`
   - `claude-assistant/system/soul/PLAYBOOK.md`
+  - `claude-assistant/system/soul/PLAYBOOK.instance.md`（若不存在则复制 PLAYBOOK.md 创建）
   - `claude-assistant/system/soul/MEMORY.md`
   - `claude-assistant/memory/YYYY-MM-DD.md`（今天，不存在则创建空白模板）
   - `claude-assistant/memory/YYYY-MM-DD.md`（昨天）
@@ -50,6 +74,8 @@ CHECK_4 [信号量] 统计 memory/*.md 中 [boss-signal] 条目总数
   • ⚠️ 疑似漏记：[若检测到任务完成但 memory 未更新，列出任务名；否则"无"]
   • BOSS 信号：累计 N 条未整理
     [若 N≥5] → ⚠️ 建议本次整理，回复"整理 BOSS"即触发
+  • 长期记忆：[本次新写入 N 条 env-signal / 无新条目（静默）]
+    [若 compact_needed = true] → ⚠️ PLAYBOOK 长期记忆超 200 行，回复"compact playbook"触发整理
 
 📋 待办（未完成）：[todo.md 所有未完成条目，无则"无"]
 ⚠️ 今日触发：
@@ -97,3 +123,13 @@ CHECK_4 [信号量] 统计 memory/*.md 中 [boss-signal] 条目总数
 4. 当日 memory 补写：整理了 BOSS.instance.md，涉及 N 条信号，变更摘要
 5. 更新 `tasks/recurring.md` 系统维护执行记录
 6. 向用户输出变更摘要（新增/更新/删除了哪些维度）
+
+## "compact playbook" 触发流程
+
+用户回复"compact playbook"后立即执行：
+1. 读取 `system/soul/PLAYBOOK.instance.md` 的 "## ⚠️ 已知环境问题与修复方案" 章节
+2. 合并编号相同或描述高度重叠的重复条目（保留最新解法和最早发现日期）
+3. 删除已明确过期的条目（如工具已升级、网络环境已变更）；不确定是否过期的标注"待确认"
+4. 更新文件顶部 "上次 compact" 日期 + "已知问题条目数"
+5. 当日 memory 补写：compact playbook，合并 N 条，删除 N 条
+6. 向用户输出变更摘要（合并/删除了哪些条目，保留了哪些）

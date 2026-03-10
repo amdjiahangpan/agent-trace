@@ -21,7 +21,9 @@
 │  projects/ tasks/ notes/ memory/                         │
 ├─────────────────────────────────────────────────────────┤
 │  Layer 3：角色人格层                                      │  ← system/soul/ 目录
-│  IDENTITY / SOUL / PLAYBOOK / SUPERPOWERS                │
+│  IDENTITY / SOUL / PLAYBOOK(.md + .instance.md) /        │
+│  BOSS(.md + .instance.md) / SUPERPOWERS                  │
+│  ↑ *.instance.md = AI 长期记忆（不上传 GitHub）            │
 ├─────────────────────────────────────────────────────────┤
 │  Layer 2：编排层                                          │  ← tools/scripts/ 目录
 │  task queue / message routing / monitor                  │
@@ -93,6 +95,21 @@ $WORKSPACE_ROOT/              # 您的工作区（实际项目都在这里）
 | **[REFERENCE.md](./REFERENCE.md)** | 命令速查手册 | 日常查询 |
 | **[CLAUDE.md](./CLAUDE.md)** | Claude 上下文 | AI 助手参考（自动加载） |
 | **[system/soul/](./system/soul/)** | 模块化上下文 | 深入了解各个方面 |
+| **[system/soul/PLAYBOOK.instance.md](./system/soul/PLAYBOOK.instance.md)** | **AI 长期记忆** ⭐ | 由 `[env-signal]` 等信号量自动采集；记录环境坑、SOP、既定约束等跨会话必知知识；不止于环境问题，随使用持续扩展 |
+
+---
+
+## 🧠 AI 长期记忆系统
+
+claude-assistant 有两类长期记忆，形成完整的知识积累闭环：
+
+| 文件 | 记录内容 | 信号来源 | 处理方式 |
+|------|---------|---------|---------|
+| `system/soul/BOSS.instance.md` | **关于人**：用户画像、偏好、沟通风格 | `[boss-signal]` | 累积 ≥5 条后用户触发整理 |
+| `system/soul/PLAYBOOK.instance.md` | **关于环境**：已知问题、SOP、既定约束 | `[env-signal]` 等 | 每次初始化**全自动**静默写入 |
+
+> PLAYBOOK.instance.md 定位为通用长期记忆容器，当前实现 `[env-signal]`（环境问题），
+> 未来可扩展 `[workflow-signal]`（个人 SOP）、`[constraint-signal]`（既定约束）等类型。
 
 ---
 

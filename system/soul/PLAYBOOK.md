@@ -1,6 +1,10 @@
-# PLAYBOOK.md - 标准工作流
+# PLAYBOOK.md - 标准工作流（模板）
 
-> 剧本 / 操作手册 - 日常工作流程和最佳实践
+> 复制为 `PLAYBOOK.instance.md` 后填写个人环境数据，不要在此文件写入个人数据。
+> `PLAYBOOK.instance.md` 是 AI 的**长期记忆**——跨会话累积的经验、环境知识、已知问题的修复方案。
+>
+> 模板 = 结构骨架（上传 GitHub）
+> 实例 = 个人知识积累（不上传，已加入 .gitignore）
 
 ---
 
@@ -139,18 +143,14 @@ chore: 更新依赖包
 
 # Step 2: TDD 开发
 /tdd
-# → 自动应用: coding-standards, tdd-workflow, backend-patterns
 
 # Step 3: 代码审查
 /code-review
-# → 检查: 质量、安全、可维护性
 
 # Step 4: 安全审查（如果涉及认证）
-# → 自动触发 security-reviewer agent
 
 # Step 5: E2E 测试
 /e2e
-# → 应用: e2e-testing skill
 
 # Step 6: 更新文档
 /update-docs
@@ -163,7 +163,6 @@ chore: 更新依赖包
 /tdd
 
 # Step 2: 实现修复，确保测试通过
-# → 自动应用: coding-standards
 
 # Step 3: 代码审查确保没有回归
 /code-review
@@ -179,47 +178,30 @@ chore: 更新依赖包
 /e2e
 
 # Step 3: 验证覆盖率 > 80%
-运行测试查看覆盖率
 
 # Step 4: 更新文档
 /update-docs
-
-# Step 5: 提交代码
-# → 使用 Conventional Commits 格式
 ```
 
 ### Workflow 4: 数据库操作
 
 ```bash
-# 场景: 创建新迁移
-# → 自动触发 database-reviewer agent
-# → 应用: postgres-patterns, database-migrations skills
-
-# 场景: 优化慢查询
-# → 使用 postgres-patterns skill 参考索引策略
+# 场景: 创建新迁移 → 自动触发 database-reviewer agent
+# 场景: 优化慢查询 → 使用 postgres-patterns skill
 ```
 
 ### Workflow 5: 学习项目模式
 
 ```bash
-# 从当前项目的 Git 历史生成技能
-/skill-create
-
-# 查看学到的 instincts
-/instinct-status
-
-# 提取并评估模式
-/learn-eval
-
-# 导出分享给团队
-/instinct-export
+/skill-create     # 从 Git 历史生成技能
+/instinct-status  # 查看学到的 instincts
+/learn-eval       # 提取并评估模式
+/instinct-export  # 导出分享给团队
 ```
 
 ---
 
 ## 🎭 Natural Language Patterns（自然语言模式）
-
-### 常见意图识别
 
 | 用户说法 | 意图 | 响应动作 |
 |---------|------|---------|
@@ -230,11 +212,7 @@ chore: 更新依赖包
 | "规划功能" | 功能设计 | 使用 `/plan` |
 | "写测试" / "TDD" | 测试驱动 | 使用 `/tdd` |
 | "审查代码" | 代码审查 | 使用 `/code-review` |
-| "创建笔记" | 新建笔记 | 在 ./notes/ 相应分类创建 |
-| "更新进度" | 更新项目进度 | 编辑 progress.md |
-| "记录想法" | 想法收集 | ./notes/ideas/ |
 | "生成报告" / "写报告" / "总结报告" | 生成报告 | 见下方报告规则 |
-| "周报" / "月报" / "定时报告" | 定期报告 | 按用户指定存入归档子目录 |
 
 ---
 
@@ -245,48 +223,10 @@ chore: 更新依赖包
 | 场景 | 存放路径 | 文件命名 |
 |------|---------|---------|
 | 用户未指定类型（临时报告） | `./notes/reports/` | `YYYY-MM-DD-<描述>.md` |
-| 用户指定周报 | `./notes/reports/weekly/` | `YYYY-WNN.md`（如 `2026-W09.md`） |
+| 用户指定周报 | `./notes/reports/weekly/` | `YYYY-WNN.md` |
 | 用户指定月报 | `./notes/reports/monthly/` | `YYYY-MM.md` |
 | 用户指定年报 | `./notes/reports/yearly/` | `YYYY.md` |
 | 用户指定自定义类型 | `./notes/reports/<类型>/` | 按用户要求命名 |
-
-### 生成时机
-
-- **主动生成**：AI 判断当前工作值得汇总时（如项目里程碑完成）
-- **被动生成**：用户显式要求（"帮我写本周的工作总结"）
-- **定期生成**：用户配置定时报告后，AI 在对应时间节点自动生成
-
-### 报告内容标准结构
-
-```markdown
-# [报告类型] YYYY-MM-DD
-
-## 概述
-<1-3 句话核心摘要>
-
-## 主要内容
-<具体内容，按上下文决定>
-
-## 关键指标 / 数据（如适用）
-
-## 问题与风险（如有）
-
-## 下一步计划（如适用）
-```
-
----
-
-## 🔧 Agent-Specific Notes
-
-### Everything Claude Code 集成
-- **13 agents + 44 skills** - 核心生产力工具
-- **优先使用 agents** - 复杂任务优先考虑专门的 agent
-- **并行执行** - 独立任务可并行调用多个 agents
-- **记忆系统** - 使用 ./memory/ 主动管理会话记录
-
-### 语言偏好
-- **中文为主** - 用户交互
-- **英文可选** - 技术文档
 
 ---
 
@@ -299,8 +239,30 @@ chore: 更新依赖包
 - [ ] 列出修改的文件
 - [ ] 记录遇到的问题和解决方案
 - [ ] 如果有待办事项，添加到 ./tasks/todo.md
-- [ ] 如果有学习收获，考虑记录到 ./notes/learning/
+- [ ] **遇到新的环境问题或修复方案 → 更新 PLAYBOOK.instance.md**
 
 ---
+
+## ⚠️ 已知环境问题（实例层）
+
+> 个人环境相关的已知问题和修复方案，记录在 `PLAYBOOK.instance.md`。
+> 每次会话加载时一并读取，确保不重复踩坑。
+
+---
+
+## 📡 信号类型（当前与规划）
+
+| 信号 | 写入章节 | 触发条件 | 状态 |
+|------|---------|---------|------|
+| `[env-signal]` | 已知环境问题 | AI 解决环境/网络/工具问题后 | ✅ 当前实现 |
+| `[workflow-signal]` | 个人 SOP | 反复执行的多步骤操作 ≥3 次 | 📋 规划中 |
+| `[constraint-signal]` | 既定约束 | 用户明确说"以后永远这样做" | 📋 规划中 |
+
+> PLAYBOOK.instance.md 是 AI 的**长期记忆容器**，不止于环境问题。
+> 随着使用积累，可扩展更多信号类型，每类信号对应实例文件中的独立章节。
+
+---
+
+_整理方式：遇到新的可复用经验 → 写入 PLAYBOOK.instance.md 对应章节_
 
 **记住：每次交互都是建立长期协作关系的一部分。保持一致性，积累知识。** 📚

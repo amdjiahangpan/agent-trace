@@ -113,6 +113,43 @@
 
 ---
 
+## 🔧 环境问题信号（system/soul/PLAYBOOK.instance.md）
+
+**原则：AI 解决环境特异性问题后，立即在 daily memory 的 `## 问题` 末尾打标记。**
+
+### 打标格式
+
+```
+<!-- [env-signal] <编号> | <问题一句话> → <解法关键词> -->
+```
+
+示例：
+```
+<!-- [env-signal] WSL-001 | 公司 CA MITM 导致 SSL/HTTPS 失败 → NODE_EXTRA_CA_CERTS -->
+```
+
+### 编号前缀规范
+
+| 前缀 | 适用场景 |
+|------|---------|
+| `WSL-NNN` | WSL/Linux 环境问题 |
+| `NET-NNN` | 网络/代理/证书问题 |
+| `TOOL-NNN` | 工具链/依赖版本问题 |
+| `SYS-NNN` | 系统配置问题 |
+
+### AI 打标判断标准
+
+- ✅ 与用户特定环境强绑定（公司网络、WSL、特定工具版本）
+- ✅ 下次遇到同类问题能节省 >5 分钟
+- ❌ 项目级问题（某 API 返回格式不对）
+- ❌ 一次性偶发（手误、短暂网络抖动）
+
+### 自动处理时机
+
+`/claude-assistant` 初始化时自动扫描最近 3 天 memory，静默写入 PLAYBOOK.instance.md，无需用户介入。
+
+---
+
 ## 📁 Long-term Memory（长期记忆）
 
 ### 项目记忆

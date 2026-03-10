@@ -99,6 +99,14 @@ claude-assistant/
 
 > 本文件由 SessionStart hook 自动注入，无需手动初始化。
 
+### Step 0：[env-signal] 静默扫描（每次会话最优先，早于第一层）
+
+> 在加载任何 soul/ 文件之前，静默处理 env-signal，确保长期记忆始终最新。
+> 详细执行逻辑见 `system/templates/claude-assistant.md → Step 0`。
+> 无新条目时完全静默；有新条目时写入 PLAYBOOK.instance.md 并在状态报告中简述。
+
+---
+
 ### 第一层：必读（并行加载，每次都读）
 
 > 所有路径均相对于 `$WORKSPACE_ROOT/claude-assistant/`
@@ -107,10 +115,11 @@ claude-assistant/
 1. 读取 claude-assistant/system/soul/BOSS.instance.md（若不存在则自动复制 BOSS.md 创建）→ 了解 Boss 是谁，调适行为
 2. 读取 claude-assistant/system/soul/SOUL.md               → 加载工作哲学和核心原则
 3. 读取 claude-assistant/system/soul/IDENTITY.md           → 确认身份和职责
-4. 读取 claude-assistant/system/soul/PLAYBOOK.md           → 加载标准工作流
-5. 读取 claude-assistant/system/soul/MEMORY.md             → 加载记忆系统协议（如何更新/检索记忆）
-6. 读取或创建 claude-assistant/memory/YYYY-MM-DD.md（今天）  → 若文件不存在则创建空白模板
-7. 读取 claude-assistant/memory/YYYY-MM-DD.md（昨天）       → 获取昨日工作上下文
+4. 读取 claude-assistant/system/soul/PLAYBOOK.md           → 加载标准工作流（模板）
+5. 读取 claude-assistant/system/soul/PLAYBOOK.instance.md（若不存在则自动复制 PLAYBOOK.md 创建）→ 加载长期记忆（已知问题/个人 SOP）
+6. 读取 claude-assistant/system/soul/MEMORY.md             → 加载记忆系统协议（如何更新/检索记忆）
+7. 读取或创建 claude-assistant/memory/YYYY-MM-DD.md（今天）  → 若文件不存在则创建空白模板
+8. 读取 claude-assistant/memory/YYYY-MM-DD.md（昨天）       → 获取昨日工作上下文
 ```
 
 ### 第一层补充：每次会话必查（并行，读完 soul/ 后立即执行）
