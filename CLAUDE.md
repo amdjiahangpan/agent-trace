@@ -99,11 +99,21 @@ claude-assistant/
 
 > 本文件由 SessionStart hook 自动注入，无需手动初始化。
 
-### Step 0：[env-signal] 静默扫描（每次会话最优先，早于第一层）
+### Step -1：Skills 同步（最优先，早于 env-signal）
+
+> 确保 `~/.claude/skills/` 与 `tools/skills/` 同步，让所有项目 skill 对 Claude 可见。
+>
+> 执行：`bash claude-assistant/tools/scripts/sync-skills.sh`
+> - 仅同步新增或有更新的 skill，已是最新则静默跳过
+> - 同步失败不阻断后续初始化，仅输出警告
+
+### Step 0：[env-signal] 静默扫描（早于第一层）
 
 > 在加载任何 soul/ 文件之前，静默处理 env-signal，确保长期记忆始终最新。
 > 详细执行逻辑见 `system/templates/claude-assistant.md → Step 0`。
 > 无新条目时完全静默；有新条目时写入 PLAYBOOK.instance.md 并在状态报告中简述。
+>
+> **完整初始化流程（Step 0-3）**：见 `tools/skills/session-initialization.md`
 
 ---
 
@@ -150,6 +160,50 @@ claude-assistant/projects/<name>/            → 处理具体项目时
 ```
 
 **会话中**：观察到 Boss 信号时 → 在当天 memory 加 `[boss-signal]` 标记，不碰 BOSS.instance.md
+（完整协议见 `tools/skills/boss-signal-protocol.md`）
+
+---
+
+## Skill 管理
+
+### 架构
+
+```
+claude-assistant/tools/skills/<name>.md    ← 唯一来源（git 追踪，可分享）
+        ↓ sync-skills.sh
+<workspace>/.claude/skills/<name>/
+    SKILL.md                               ← Claude 自动发现（workspace 级，gitignore）
+```
+
+### 创建新 Skill
+
+```
+用户说"给我做一个 skill for X" 或 [tool-signal] × ≥5
+  ↓
+AI 创建 tools/skills/<name>.md（含 YAML frontmatter）
+  ↓
+bash claude-assistant/tools/scripts/sync-skills.sh
+  ↓
+更新 tools/skills/README.md 索引
+  ↓
+sub-agent 测试（见 tools/skills/README.md → 测试流程）
+```
+
+使用 skill-creator 创建骨架：
+```bash
+~/.claude/skills/skill-creator/scripts/init_skill.py \
+  --name "my-skill" --category "workflow" \
+  --description "Use when..." \
+  --output-dir claude-assistant/tools/skills/
+```
+
+### 同步命令
+
+```bash
+bash claude-assistant/tools/scripts/sync-skills.sh          # 同步新增/更新
+bash claude-assistant/tools/scripts/sync-skills.sh --check  # 预览
+bash claude-assistant/tools/scripts/sync-skills.sh --force  # 强制全量同步
+```
 
 ---
 

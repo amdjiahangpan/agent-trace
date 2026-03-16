@@ -1,91 +1,165 @@
-# tools/skills/ — AI 技能库
+# tools/skills/ — AI 技能库（项目模板）
 
-> 从 `[tool-signal]` 累积整理生成的可复用操作手册和工作流 SOP。
-> 由 AI 在任务过程中主动维护，用户说"整理工具"时触发整理。
-
----
-
-## 生成规范（5 条）
-
-1. 每个 skill 解决**一个**复用模式，不合并多个无关操作
-2. 必须有 **"触发条件"** 和 **"执行步骤"** 两节
-3. 文件名格式：`YYYY-MM-DD-<kebab-name>.md`（生成日期前缀）
-4. **≥5 条相同 `[tool-signal]`** 才生成，单次观察不生成
-5. 过时 skill 定期审查删除（无信号强化 → 删）
+> **这是项目的技能模板目录**，用于留档和分享。
+> 运行时副本位于 `~/.claude/skills/`（本地自动生成，不进入 git）。
 
 ---
 
-## Skill 文件模板
+## 架构：模板 → 运行时
 
-### 类型 1：AI 操作手册（最常见）
+```
+claude-assistant/tools/skills/<name>.md    ← 唯一来源（committed to git，可分享）
+        │
+        │  sync-skills.sh 自动同步
+        ▼
+<workspace-root>/.claude/skills/<name>/
+    SKILL.md                               ← Claude 自动发现（workspace 级，gitignore）
+```
+
+**原则**：
+- `tools/skills/` 写在这里，别处不维护
+- `.claude/skills/` 只读，由 `sync-skills.sh` 生成，删了可以重新同步
+- skill 作用域是这个 workspace，不污染全局 `~/.claude/skills/`
+- skill 文件带 YAML frontmatter，同时满足「可读文档」和「Claude 自动注入」两个需求
+
+---
+
+## Skill 文件格式
+
+每个 skill 文件 = YAML frontmatter（Claude 发现用）+ Markdown 正文（人读）
 
 ```markdown
-# skill: <kebab-name>
+---
+name: my-skill-name
+description: Use when [触发条件，Claude 用此字段决定何时注入此 skill]
+metadata:
+  author: <ntid 或 project 名>
+  version: "1.0.0"
+  category: workflow | development | reference
+  tags: ["tag1", "tag2"]
+compatibility:
+  universal: true
+---
 
-> 生成日期：YYYY-MM-DD | 信号数：N 条
+# skill: my-skill-name
+
+> 版本：1.0.0 | 来源：<origin>
 
 ## 触发条件
-用户说"..."，或任务涉及...
+用户说"..."，或检测到...
 
 ## 执行步骤
 1. ...
 2. ...
-3. ...
-
-## 输出格式
-...
 
 ## 注意
 - 常见错误 → 解决方法
-- 边界情况
 ```
 
-### 类型 2：工作流 SOP
+**description 字段规则**（决定 Claude 是否自动加载）：
+- 以 `Use when...` 开头，描述**触发场景**，不描述执行过程
+- 包含用户可能说的关键词（中英文均可）
+- 上限 1024 字符，尽量 200 字符内
 
-```markdown
-# skill: <kebab-name>
+---
 
-> 生成日期：YYYY-MM-DD | 信号数：N 条
+## 同步命令
 
-## 触发条件
-用户要求...，或检测到...
+```bash
+# 从 claude-assistant/ 目录运行
 
-## 执行步骤
-1. ...
-2. ...
+# 预览（不修改）
+./tools/scripts/sync-skills.sh --check
 
-## 常见错误
-- 错误现象 → 原因 → 解决
+# 同步新增/更新的 skill
+./tools/scripts/sync-skills.sh
+
+# 强制重新同步所有 skill
+./tools/scripts/sync-skills.sh --force
+```
+
+会话初始化时 CLAUDE.md 会提示执行同步（见 `tools/skills/session-initialization.md`）。
+
+---
+
+## 创建新 Skill 的流程
+
+### 方式 A：用 skill-creator（推荐）
+
+```bash
+# 在 claude-assistant/ 目录运行
+# skill-creator 已安装在 ~/.claude/skills/skill-creator/
+
+# 创建 skill 骨架（--output-dir 指定到项目模板目录）
+~/.claude/skills/skill-creator/scripts/init_skill.py \
+  --name "my-skill" \
+  --category "workflow" \
+  --description "Use when..." \
+  --output-dir tools/skills/
+
+# 生成后：编辑 tools/skills/my-skill.md 填写执行步骤
+# 然后同步到运行时
+./tools/scripts/sync-skills.sh
+```
+
+### 方式 B：信号累积（自动）
+
+```
+[tool-signal] × ≥5 条相同模式
+  → 用户说"整理工具"
+  → AI 生成 tools/skills/<name>.md
+  → 自动执行 sync-skills.sh
+```
+
+### 方式 C：用户直接请求
+
+```
+用户说"给我做一个 skill for X"
+  → AI 直接创建 tools/skills/<name>.md
+  → 自动执行 sync-skills.sh
+  → 更新此 README 的索引表
 ```
 
 ---
 
-## [tool-signal] 记录格式
+## 测试新 Skill
 
-在 `memory/YYYY-MM-DD.md` 中用注释记录：
+创建后必须测试（TDD 三阶段）：
 
-```markdown
-<!-- [tool-signal] 观察 | 操作模式描述 → 建议工具类型（skill/script） -->
+```
+RED   先禁用 skill，确认 AI 在没有指引时行为不符合预期
+        mv ~/.claude/skills/<name> ~/.claude/skills/_disabled_<name>
+
+GREEN 恢复 skill，让 sub-agent 面对触发场景（不告知 skill 存在）
+        mv ~/.claude/skills/_disabled_<name> ~/.claude/skills/<name>
+        验证：AI 是否自动发现并正确执行 skill？
+
+REFACTOR 根据测试结果改进 description 或执行步骤，循环直到可靠
 ```
 
-**示例：**
-```markdown
-<!-- [tool-signal] 观察 | 用户多次要求生成周报并上传 Confluence → skill: confluence-weekly-upload -->
-<!-- [tool-signal] 观察 | 用户多次用 WebSearch 抓 GitHub Trending 数据 → skill: github-trending-fetch -->
+测试用 sub-agent prompt 模板：
 ```
-
----
-
-## 整理流程（"整理工具"触发）
-
-1. 扫描所有 `memory/*.md`，收集 `[tool-signal]` 条目
-2. 按操作模式分组，≥5 条的生成对应 skill 文件
-3. 写入 `tools/skills/YYYY-MM-DD-<name>.md`
-4. 当日 memory 补写整理记录
-5. 向用户输出：新增了哪些 skill，涉及多少信号
+你是 claude-assistant 工作区的 AI 助手。
+今日日期：{date}，工作区：{path}
+场景：{触发场景}
+要求：先读 CLAUDE.md，按规则执行，报告读了哪些文件、是否发现了 skill。
+```
 
 ---
 
 ## 现有 Skills
 
-（空 — 等 `[tool-signal]` 累积后自动生成）
+| 文件 | description（触发场景） | 版本 |
+|------|------------------------|------|
+| `session-initialization.md` | Use when running /claude-assistant or starting a new session | 1.0.0 |
+| `boss-signal-protocol.md` | Use when observing user preferences/habits or "整理 BOSS" requested | 1.0.0 |
+
+---
+
+## [tool-signal] 记录格式
+
+在 `memory/YYYY-MM-DD.md` 中用注释记录，累积 ≥5 条相同模式后整理为 skill：
+
+```markdown
+<!-- [tool-signal] 观察 | 操作模式描述 → 建议 skill 名称 -->
+```
