@@ -48,7 +48,7 @@
 
 ```
 $WORKSPACE_ROOT/              # 您的工作区（实际项目都在这里）
-├── claude-assistant/         # ← 这个项目（AI 的管理空间 + 编排层）
+├── agent-trace/         # ← 这个项目（AI 的管理空间 + 编排层）
 │   ├── projects/      # AI 记录项目计划、决策、进度
 │   ├── notes/         # AI 整理笔记和知识（daily/learning/meetings/ideas/reports/activities）
 │   ├── tasks/         # AI 追踪跨项目任务
@@ -70,8 +70,8 @@ $WORKSPACE_ROOT/              # 您的工作区（实际项目都在这里）
 
 1. 您说："开发 my-blog 的新功能"
 2. AI 在 `$WORKSPACE_ROOT/my-blog/` 写代码（实际干活，ECC 提供工具）
-3. AI 在 `claude-assistant/projects/my-blog/` 记录规划（管理记录）
-4. AI 在 `claude-assistant/memory/` 记录工作日志（跨会话记忆）
+3. AI 在 `agent-trace/projects/my-blog/` 记录规划（管理记录）
+4. AI 在 `agent-trace/memory/` 记录工作日志（跨会话记忆）
 
 ---
 
@@ -161,7 +161,7 @@ Claude 读 `memory/2026-02-26.md` 的方式，和它工作的方式是**同一�
 
 ```
 $WORKSPACE_ROOT/                        # Boss的工作区（AI实际干活的地方）
-├── claude-assistant/                   # AI的管理空间（AI记录组织的地方）
+├── agent-trace/                   # AI的管理空间（AI记录组织的地方）
 │   ├── projects/                # 项目管理文档（对项目的记录，不含代码）
 │   ├── notes/                   # 笔记管理
 │   │   ├── daily/               # 每日笔记（YYYY-MM-DD.md）
@@ -184,9 +184,9 @@ $WORKSPACE_ROOT/                        # Boss的工作区（AI实际干活的�
 
 **关键理解**：
 - `$WORKSPACE_ROOT/` = **Boss的工作区**（AI帮你实际干活的地方）
-- `claude-assistant/` = **AI的管理空间**（AI记录和组织工作的地方）
+- `agent-trace/` = **AI的管理空间**（AI记录和组织工作的地方）
 - `<project>/` = **实际项目**（AI在这里写代码、git操作）
-- `claude-assistant/projects/<project>/` = **项目管理文档**（AI记录计划、决策、进度）
+- `agent-trace/projects/<project>/` = **项目管理文档**（AI记录计划、决策、进度）
 
 **路径说明**：
 - `$WORKSPACE_ROOT` = Claude 启动时的当前工作目录
@@ -196,19 +196,19 @@ $WORKSPACE_ROOT/                        # Boss的工作区（AI实际干活的�
 
 1. Boss说："开发 my-blog 的新功能"
 2. AI 在 `$WORKSPACE_ROOT/my-blog/` 写代码（实际干活）
-3. AI 在 `claude-assistant/projects/my-blog/plan.md` 记录规划
-4. AI 在 `claude-assistant/memory/` 记录工作日志
+3. AI 在 `agent-trace/projects/my-blog/plan.md` 记录规划
+4. AI 在 `agent-trace/memory/` 记录工作日志
 
 ### 目录用途
 
 | 目录 | 性质 | 用途 |
 |------|------|------|
 | `<project>/` | **实际项目** | AI在这里写代码、git操作 |
-| `claude-assistant/projects/` | 管理文档 | AI记录项目计划、决策、进度 |
-| `claude-assistant/tasks/` | 任务清单 | 跨项目快速任务 |
-| `claude-assistant/notes/` | 笔记 | 工作日志、学习笔记、报告、活动策划与复盘 |
-| `claude-assistant/memory/` | AI记忆 | AI自动记录工作 |
-| `claude-assistant/_archive/` | 回收站 | 删除文件的30天备份 |
+| `agent-trace/projects/` | 管理文档 | AI记录项目计划、决策、进度 |
+| `agent-trace/tasks/` | 任务清单 | 跨项目快速任务 |
+| `agent-trace/notes/` | 笔记 | 工作日志、学习笔记、报告、活动策划与复盘 |
+| `agent-trace/memory/` | AI记忆 | AI自动记录工作 |
+| `agent-trace/_archive/` | 回收站 | 删除文件的30天备份 |
 
 **设计优势**：清晰区分"实际工作"和"管理记录"、避免Git嵌套、多项目共享管理空间
 
@@ -222,20 +222,20 @@ $WORKSPACE_ROOT/                        # Boss的工作区（AI实际干活的�
 
 > **工作区设计**：
 > - Claude 在 `workspace/` 根目录启动
-> - `claude-assistant/` 是 workspace 下的 AI 管理子目录
+> - `agent-trace/` 是 workspace 下的 AI 管理子目录
 > - Claude Code 自动读取 workspace 根目录的 `CLAUDE.md`（内置行为）
-> - `/claude-assistant` 是本项目的初始化命令，通过 workspace 级 `.claude/commands/` 配置
+> - `/agent-trace` 是本项目的初始化命令，通过 workspace 级 `.claude/commands/` 配置
 
 ```
 workspace/                          ← claude 启动目录
-├── CLAUDE.md → claude-assistant/CLAUDE.md   ← 软链接（Step 3）
+├── CLAUDE.md → agent-trace/CLAUDE.md   ← 软链接（Step 3）
 ├── .claude/
 │   └── commands/
-│       └── claude-assistant.md    ← copy 自仓库模板（Step 4）
-├── claude-assistant/               ← AI 管理空间（本仓库）
+│       └── agent-trace.md    ← copy 自仓库模板（Step 4）
+├── agent-trace/               ← AI 管理空间（本仓库）
 │   ├── CLAUDE.md                  ← 真实文件
 │   ├── system/templates/
-│   │   └── claude-assistant.md   ← 命令模板（仓库内维护）
+│   │   └── agent-trace.md   ← 命令模板（仓库内维护）
 │   ├── memory/
 │   └── tasks/
 └── your-project/                   ← 实际项目
@@ -251,25 +251,25 @@ mkdir -p ~/workspace && cd ~/workspace
 # Windows WSL: mkdir -p /mnt/c/Users/YourName/Documents/workspace && cd $_
 
 # 2. 克隆本仓库
-git clone https://github.com/amdjiahangpan/claude-assistant.git
+git clone https://github.com/amdjiahangpan/agent-trace.git
 
 # 3. 软链接 CLAUDE.md 到 workspace 根目录（Claude Code 自动读取）
-ln -s claude-assistant/CLAUDE.md CLAUDE.md
+ln -s agent-trace/CLAUDE.md CLAUDE.md
 
-# 4. 复制 /claude-assistant 命令到 workspace 级 .claude/commands/
+# 4. 复制 /agent-trace 命令到 workspace 级 .claude/commands/
 mkdir -p .claude/commands
-cp claude-assistant/system/templates/claude-assistant.md .claude/commands/claude-assistant.md
+cp agent-trace/system/templates/agent-trace.md .claude/commands/agent-trace.md
 
 # 5. 验证
 ls -la CLAUDE.md && ls .claude/commands/
 ```
 
 > **为什么用 cp 而非软链接？**
-> `claude-assistant/` 是普通子目录，不是 Claude Code 启动目录，不需要 `.claude/`。
+> `agent-trace/` 是普通子目录，不是 Claude Code 启动目录，不需要 `.claude/`。
 > 命令文件 copy 到 `workspace/.claude/commands/` 一次即可，后续若仓库更新命令定义，重新 copy 一次。
 >
 > **为什么是 workspace 级而非全局？**
-> 全局 `~/.claude/commands/` 会在所有项目中注册 `/claude-assistant`，造成干扰。
+> 全局 `~/.claude/commands/` 会在所有项目中注册 `/agent-trace`，造成干扰。
 > workspace 级 `.claude/commands/` 只在此工作区生效。
 
 ---
@@ -313,7 +313,7 @@ cd ~/workspace && claude
 
 ---
 
-### Step 3: 首次启动，运行 /claude-assistant 初始化
+### Step 3: 首次启动，运行 /agent-trace 初始化
 
 ```bash
 cd ~/workspace && claude
@@ -322,21 +322,21 @@ cd ~/workspace && claude
 启动后输入：
 
 ```
-/claude-assistant
+/agent-trace
 ```
 
 Claude 会自动执行初始化流程：加载今日记忆、检查待办事项、判断周期任务触发，并输出当日上下文摘要。
 
 ---
 
-### 日常使用：何时再次运行 /claude-assistant
+### 日常使用：何时再次运行 /agent-trace
 
 | 场景 | 操作 |
 |------|------|
-| 每次新开会话 | 运行 `/claude-assistant`，确认上下文已加载 |
-| 发现 Claude 没有提醒当日日程 | 运行 `/claude-assistant` |
-| 发现 Claude 遗忘之前的记忆 | 运行 `/claude-assistant`（常见于 Compaction 后）|
-| 手动更新记忆/任务后想刷新 | 运行 `/claude-assistant` |
+| 每次新开会话 | 运行 `/agent-trace`，确认上下文已加载 |
+| 发现 Claude 没有提醒当日日程 | 运行 `/agent-trace` |
+| 发现 Claude 遗忘之前的记忆 | 运行 `/agent-trace`（常见于 Compaction 后）|
+| 手动更新记忆/任务后想刷新 | 运行 `/agent-trace` |
 
 ---
 
@@ -414,6 +414,21 @@ bash tools/scripts/cleanup-archive.sh --dry-run
 
 Layer 1（执行层）通过 `CA_AGENT_RUNNER` 环境变量控制，**Layer 2-4 完全不需要修改**。
 
+### 推荐执行层工具
+
+> **系统要求**：以下所有工具均支持 **Linux 原生** 和 **WSL2**，Windows CMD/PowerShell 均不受支持。
+> 星标数据采集于 2026-03-16。
+
+| 工具 | Stars | 运行时 | 一句话定位 | 兼容状态 |
+|------|-------|-------|-----------|---------|
+| [Claude Code](https://github.com/anthropics/claude-code) | —（默认） | Node.js | Anthropic 官方 CLI，ECC + Superpowers 原生引擎 | ✅ 原生支持 |
+| [Gemini CLI](https://github.com/google-gemini/gemini-cli) | ⭐ 97.6k | Node.js 20+ | Google 出品，免费额度慷慨（60次/分），1M 上下文 | 🔧 需 wrapper |
+| [Aider](https://github.com/Aider-AI/aider) | ⭐ 41.6k | Python 3.10+ | 最成熟的开源 pair-programming 代理，强 Git 集成 | 🔧 需 wrapper |
+| [Goose](https://github.com/block/goose) | ⭐ 33.1k | Rust binary | Block 出品，原生 MCP 支持，模型无关，本地自主执行 | 🔧 需 wrapper |
+| [Ripperdoc](https://github.com/quantmew/ripperdoc) | ⭐ 52 | Python 3.10+ | 受 Claude Code 启发，架构最近似，30+ 内置工具 | 🔧 需 wrapper |
+
+> 🔧 **需 wrapper**：在 `tools/scripts/agent-spawn.sh` 的 `case "$CA_AGENT_RUNNER"` 中添加对应分支，适配 `--system-prompt-file / --message` 接口契约。详见下方[自定义执行层](#自定义执行层)。
+
 ### 默认执行层（claude-code + ECC）
 
 ```bash
@@ -475,8 +490,8 @@ CA_AGENT_RUNNER=/path/to/my-runner ./tools/scripts/agent-spawn.sh --role develop
 
 ```
 # 私密项目和笔记
-claude-assistant/projects/private/
-claude-assistant/notes/private/
+agent-trace/projects/private/
+agent-trace/notes/private/
 
 # 环境变量
 .env
@@ -495,7 +510,7 @@ git commit -m "docs: 更新工作记录"
 git push
 
 # 或手动备份
-rsync -av claude-assistant/ backup/assistant-$(date +%Y%m%d)/
+rsync -av agent-trace/ backup/assistant-$(date +%Y%m%d)/
 ```
 
 ---
