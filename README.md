@@ -416,7 +416,7 @@ Layer 1（执行层）通过 `CA_AGENT_RUNNER` 环境变量控制，**Layer 2-4 
 
 ### 推荐执行层工具
 
-> **系统要求**：以下所有工具均支持 **Linux 原生** 和 **WSL2**，Windows CMD/PowerShell 均不受支持。
+> **系统要求**：以下所有工具均支持 **Linux 原生** 和 **WSL2**，Windows CMD/PowerShell 均有限支持。
 > 星标数据采集于 2026-03-16。
 
 | 工具 | Stars | 运行时 | 一句话定位 | 兼容状态 |
@@ -425,7 +425,7 @@ Layer 1（执行层）通过 `CA_AGENT_RUNNER` 环境变量控制，**Layer 2-4 
 | [Gemini CLI](https://github.com/google-gemini/gemini-cli) | ⭐ 97.6k | Node.js 20+ | Google 出品，免费额度慷慨（60次/分），1M 上下文 | 🔧 需 wrapper |
 | [Aider](https://github.com/Aider-AI/aider) | ⭐ 41.6k | Python 3.10+ | 最成熟的开源 pair-programming 代理，强 Git 集成 | 🔧 需 wrapper |
 | [Goose](https://github.com/block/goose) | ⭐ 33.1k | Rust binary | Block 出品，原生 MCP 支持，模型无关，本地自主执行 | 🔧 需 wrapper |
-| [Ripperdoc](https://github.com/quantmew/ripperdoc) | ⭐ 52 | Python 3.10+ | 受 Claude Code 启发，架构最近似，30+ 内置工具 | 🔧 需 wrapper |
+| [Ripperdoc](https://github.com/quantmew/ripperdoc) | ⭐ 52 | Python 3.10+ | 受 Claude Code 启发，架构最近似，30+ 内置工具（新兴项目） | ✅ 原生支持 |
 
 > 🔧 **需 wrapper**：在 `tools/scripts/agent-spawn.sh` 的 `case "$CA_AGENT_RUNNER"` 中添加对应分支，适配 `--system-prompt-file / --message` 接口契约。详见下方[自定义执行层](#自定义执行层)。
 
