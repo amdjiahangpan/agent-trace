@@ -67,6 +67,7 @@ agent-trace/
 2. ❌ **暴露敏感信息** — 检查 .env 和密钥
 3. ❌ **直接删除用户数据** — 先备份到 `_archive/YYYY-MM-DD/`
 4. ❌ **修改模板文件** — 复制后使用
+5. ❌ **直接手写 Skill 文件** — 必须先调用 `skill-creator` 技能生成骨架
 
 ### 必须
 1. ✅ **主动使用 skills** — 识别 everything-claude-code 适用场景
@@ -177,26 +178,23 @@ agent-trace/tools/skills/<name>.md    ← 唯一来源（git 追踪，可分享�
     SKILL.md                               ← Claude 自动发现（workspace 级，gitignore）
 ```
 
-### 创建新 Skill
+### 创建新 Skill（强制流程）
+
+> ❌ **禁止**直接手写 `tools/skills/<name>.md`
+> ✅ **必须**先调用 `skill-creator` 技能，再按以下流程执行
 
 ```
 用户说"给我做一个 skill for X" 或 [tool-signal] × ≥5
   ↓
-AI 创建 tools/skills/<name>.md（含 YAML frontmatter）
+1. 调用 skill-creator 技能（Interview → Draft → Test → Iterate → Optimize）
   ↓
-bash agent-trace/tools/scripts/sync-skills.sh
+2. 将产出的 SKILL.md 保存到 tools/skills/<name>.md
   ↓
-更新 tools/skills/README.md 索引
+3. bash agent-trace/tools/scripts/sync-skills.sh
   ↓
-sub-agent 测试（见 tools/skills/README.md → 测试流程）
-```
-
-使用 skill-creator 创建骨架：
-```bash
-~/.claude/skills/skill-creator/scripts/init_skill.py \
-  --name "my-skill" --category "workflow" \
-  --description "Use when..." \
-  --output-dir agent-trace/tools/skills/
+4. 更新 tools/skills/README.md 索引
+  ↓
+5. git commit -m "feat: add <name> skill"
 ```
 
 ### 同步命令
