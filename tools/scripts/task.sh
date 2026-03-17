@@ -75,7 +75,7 @@ case "$cmd" in
         fi
       fi
     done < "$TODO"
-    [ "$count" -eq 0 ] && echo "（无待办任务）"
+    [ "$count" -eq 0 ] && echo "（无待办任务）" || true
     ;;
 
   suggest-agents)

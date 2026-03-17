@@ -84,6 +84,19 @@ bash agent-trace/tools/scripts/agent-message.sh list-unread
 
 ### Report Output Paths
 
+Choose path using this decision tree:
+
+```
+Was this triggered by session-init on Monday?
+  → Yes: notes/reports/weekly/YYYY-WNN-MM-DD.md
+
+Was this triggered by session-init on the 1st of the month?
+  → Yes: notes/reports/monthly/YYYY-MM.md
+
+All other cases (user request, ad-hoc research, chained from another task):
+  → notes/reports/adhoc/YYYY-MM-DD-<topic>.md
+```
+
 | Report Type | Output Path |
 |------------|-------------|
 | Weekly summary (Monday trigger) | `notes/reports/weekly/YYYY-WNN-MM-DD.md` |

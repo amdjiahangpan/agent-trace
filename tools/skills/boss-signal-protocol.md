@@ -78,10 +78,21 @@ grep -r "\[boss-signal\]" agent-trace/memory/*.md
 
 ### Signal Count Check
 
+"Unprocessed" means `[boss-signal]` entries added **after the last consolidation date**.
+
 ```bash
-# Count unprocessed boss-signal entries across all memory files
+# 1. Find the last consolidation date (recorded in BOSS.instance.md header)
+grep "上次整理" agent-trace/system/soul/BOSS.instance.md
+
+# 2. Count boss-signal entries in memory files dated AFTER that date
+# (task-check.sh does this automatically and reports the count at session start)
 grep -r "\[boss-signal\]" agent-trace/memory/*.md | wc -l
 ```
+
+**How session-init.sh detects the threshold:**
+`task-check.sh` counts all `[boss-signal]` lines across `memory/*.md` and compares against the
+last consolidation date in `BOSS.instance.md`. When count ≥5, it outputs the ⚠️ warning shown
+in the status report. No manual counting needed — the count appears automatically at `/agent-trace`.
 
 ## Examples
 

@@ -101,7 +101,29 @@ The reviewer writes results using this structure:
 
 - All "必须修复" items must be resolved before merging
 - "建议改进" items are tracked but do not block merge
-- If rework is needed, spawn a new developer task with the review result as input
+- If rework is needed, use the fix → re-review pattern:
+
+```bash
+# Reviewer found ❌ must-fix items → spawn a fix task, then re-review
+
+TASK_FIX=$(bash agent-trace/tools/scripts/queue-init.sh \
+  --title "修复：<原任务名> (based on review $TASK_REV)" \
+  --role developer \
+  --project agent-trace \
+  --depends-on $TASK_REV)
+
+TASK_REREV=$(bash agent-trace/tools/scripts/queue-init.sh \
+  --title "重审：<原任务名>" \
+  --role reviewer \
+  --project agent-trace \
+  --depends-on $TASK_FIX)
+
+bash agent-trace/tools/scripts/agent-spawn.sh --role developer --task-id $TASK_FIX
+bash agent-trace/tools/scripts/agent-monitor.sh --watch
+# reviewer spawns automatically after fix completes
+```
+
+Chain pattern: `developer → reviewer → (if ❌) fix-developer → re-reviewer`
 
 ## Examples
 
