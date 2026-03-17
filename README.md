@@ -142,6 +142,20 @@ Claude 读 `memory/2026-02-26.md` 的方式，和它工作的方式是**同一�
 | 状态在进程内存里，重启即丢 | 状态在文件里，`git log` 看历史 |
 | 调试需要数据库客户端 | 调试只需要 `cat` |
 
+### Skill + Script 双轨
+
+> 能力通过 Skill 沉淀，流程通过 Script 固化。两者配对形成可重复、可审计的执行闭环。
+
+- **Skill**（`tools/skills/*.md`）：AI 原生消费的 Markdown，定义「何时触发」「如何决策」「输出什么」
+- **Script**（`tools/scripts/*.sh`）：实际执行逻辑，可手动运行，也被 `session-init.sh` 自动串联
+
+| 层 | 承载形式 | 角色 |
+|----|---------|------|
+| Script（`tools/scripts/`） | Bash 脚本 | 串联步骤、写入文件系统、输出结构化结果 |
+| Skill（`tools/skills/`） | Markdown | 操作逻辑、判断规则、AI 直接消费 |
+
+Skill 随使用持续精化（能力沉淀），Script 保持单一职责（执行固化）。
+
 ### 权衡（诚实说明）
 
 - **不适合大规模**：数万条记忆时，需要手动归档，没有自动向量检索
@@ -415,29 +429,24 @@ bash tools/scripts/cleanup-archive.sh --dry-run
 
 ### 初始化脚本（自动调用，无需手动）
 
-| 脚本 | 触发方式 | 作用 |
-|------|---------|------|
-| `session-init.sh` | `/agent-trace` 自动触发 | 初始化主入口，串联所有子脚本，输出 `/tmp/agent-trace-report.md` |
-| `env-signal-scan.sh` | session-init 自动调用 | 扫描 memory 中 `[env-signal]` 行，写入 PLAYBOOK.instance.md |
-| `task-check.sh` | session-init 自动调用 | 检查待办、`[agent:*]` 标记、周期任务触发 |
-| `archive-memory.sh` | session-init 自动调用 | memory/ 文件按 7/90/365 天三级自动归档 |
-| `sync-skills.sh` | session-init 自动调用 | 同步 tools/skills/ → ~/.claude/skills/ |
+| 脚本 | 触发方式 | 作用 | 对应 Skill |
+|------|---------|------|-----------|
+| `session-init.sh` | `/agent-trace` 自动触发 | 初始化主入口，串联所有子脚本，输出 `/tmp/agent-trace-report.md` | `session-initialization` |
+| `env-signal-scan.sh` | session-init 自动调用 | 扫描 memory 中 `[env-signal]` 行，写入 PLAYBOOK.instance.md | `session-initialization` |
+| `task-check.sh` | session-init 自动调用 | 检查待办、`[agent:*]` 标记、周期任务触发 | `task-management` |
+| `archive-memory.sh` | session-init 自动调用 | memory/ 文件按 7/90/365 天三级自动归档 | `session-initialization` |
+| `sync-skills.sh` | session-init 自动调用 | 同步 tools/skills/ → ~/.claude/skills/ | — |
 
 ### 任务管理（手动调用）
 
-```bash
-# 添加任务
-bash agent-trace/tools/scripts/task.sh add "任务描述"
-bash agent-trace/tools/scripts/task.sh add "需要 Agent 的任务" --agent developer
-
-# 查看 / 完成
-bash agent-trace/tools/scripts/task.sh list
-bash agent-trace/tools/scripts/task.sh done 1
-
-# 查看 Agent 启动建议
-bash agent-trace/tools/scripts/task.sh suggest-agents
-bash agent-trace/tools/scripts/auto-agent.sh
-```
+| 命令 | 作用 | 对应 Skill |
+|------|------|-----------|
+| `bash agent-trace/tools/scripts/task.sh add "任务描述"` | 添加普通任务到 todo.md | `task-management` |
+| `bash agent-trace/tools/scripts/task.sh add "..." --agent developer` | 添加 Agent 标记任务 | `task-management` |
+| `bash agent-trace/tools/scripts/task.sh list` | 查看所有待办 | `task-management` |
+| `bash agent-trace/tools/scripts/task.sh done 1` | 标记任务完成 | `task-management` |
+| `bash agent-trace/tools/scripts/task.sh suggest-agents` | 输出 Agent 启动建议 | `task-management` |
+| `bash agent-trace/tools/scripts/auto-agent.sh` | 扫描 `[agent:*]` 并输出启动命令 | `agent-role-developer` / `agent-role-reviewer` / `agent-role-researcher` |
 
 **`[agent:*]` 标记语法**：在 todo.md 中用 `[agent:developer]`、`[agent:reviewer]`、`[agent:researcher]` 标记需要子 Agent 执行的任务，`suggest-agents` 或 `auto-agent.sh` 自动输出启动命令。
 
