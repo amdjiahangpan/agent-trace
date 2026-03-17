@@ -3,83 +3,125 @@ name: boss-signal-protocol
 description: Use when observing user preferences, habits, or corrections during a session (record as boss-signal in daily memory), or when user says "整理 BOSS" or ≥5 unprocessed signals are detected (consolidate to BOSS.instance.md).
 metadata:
   author: agent-trace-project
-  version: "1.0.0"
+  version: "2.0.0"
   category: workflow
-  tags: ["boss", "user-profile", "signal", "memory"]
+  tags: ["boss", "signal", "memory", "user-profile"]
 compatibility:
   universal: true
 ---
 
-# skill: boss-signal-protocol
+# Boss Signal Protocol
 
-> 版本：1.0.0 | 来源：架构重构（提取自 MEMORY.md + PLAYBOOK.md + templates/agent-trace.md）
+Maintains a living user profile by silently tagging behavioral observations during sessions, then periodically consolidating them into `BOSS.instance.md`. The two-phase design (tag → consolidate) prevents noise from polluting the profile while ensuring real patterns are captured.
 
-## 触发条件
+## When to Use
 
-**会话中（即时触发）**：
-- 观察到 Boss 明确说出偏好、习惯、背景信息
-- Boss 否定 AI 做法并解释原因
-- 同一行为跨 2+ 会话重复出现
+**Phase 1 — Tag (during any session):**
+- Boss explicitly states a preference, habit, or background fact
+- Boss corrects AI behavior and explains the reason
+- Same behavior repeats across 2+ sessions (pattern confirmed)
 
-**定期整理（批量触发）**：
-- 用户说"整理 BOSS"
-- `/agent-trace` 检测到 ≥5 条未整理 boss-signal
-- 距上次整理超过 7 天
+**Phase 2 — Consolidate (batch trigger, any one suffices):**
+- User says "整理 BOSS" / "更新 BOSS 画像" / "整理用户偏好"
+- `/agent-trace` detects ≥5 unprocessed `[boss-signal]` entries
+- More than 7 days since last consolidation
 
-## 执行步骤
+## Instructions
 
-### 会话中：标记信号
+### Phase 1: Tagging a Signal
 
-在当天 `memory/YYYY-MM-DD.md` 末尾追加一行：
-
-```
-[boss-signal] <类型> | <观察内容>
-```
-
-**类型判断**：
-
-| 类型 | 判断标准 | 示例 |
-|------|---------|------|
-| `明确` | Boss 亲口说偏好、习惯、背景 | "我以后都用 TypeScript" |
-| `隐式` | Boss 否定 AI 做法并解释原因 | "太啰嗦了，直接给结论" |
-| `模式` | 同一行为跨 2+ 会话重复出现 | 连续多次在夜间工作 |
-
-**不标记**：任务执行细节 / 无原因的单次否定 / 纯猜测
-
-### 定期整理：更新 BOSS.instance.md
-
-**触发条件满足时执行**（满足任一即触发）：
-- 用户说"整理 BOSS"
-- ≥5 条 `[boss-signal]` 条目
-- 距上次整理 >7 天
-
-**执行流程**：
+Append a single line to today's `memory/YYYY-MM-DD.md`:
 
 ```
-1. 扫描所有 memory/*.md，收集所有 [boss-signal] 条目
-   命令参考：grep -r "[boss-signal]" memory/*.md
-2. 提取跨会话重复出现的模式（单次观察不升格置信度）
-3. 更新 system/soul/BOSS.instance.md 对应维度
-   - 有对应维度 → 追加或修订
-   - 无对应维度 → 在合适章节新增
-   - 更新文件顶部"上次整理"日期
-4. 在当日 memory 补写整理记录：
-   整理了 BOSS.instance.md，涉及 N 条信号，变更：[新增/更新/删除了哪些维度]
-5. 更新 tasks/recurring.md 系统维护执行记录
-6. 向用户输出变更摘要（新增/更新/删除了哪些维度）
+[boss-signal] <type> | <observation>
 ```
 
-## 信号计数
+**Signal type decision table:**
+
+| Type | Criterion | Example |
+|------|-----------|---------|
+| `明确` | Boss directly states a preference or fact | "我以后都用 TypeScript" |
+| `隐式` | Boss corrects AI and explains the reason | "太啰嗦了，直接给结论" |
+| `模式` | Same behavior observed across 2+ separate sessions | Consistently works late at night |
+
+**Do NOT tag:**
+- Task execution details with no personal preference signal
+- Single unexplained rejections (no reason given = no signal)
+- Pure speculation with no observable evidence
+
+### Phase 2: Consolidating Signals
+
+Run when any consolidation trigger is met:
+
+**Step 1 — Collect all signals:**
+```bash
+grep -r "\[boss-signal\]" agent-trace/memory/*.md
+```
+
+**Step 2 — Extract cross-session patterns:**
+- Single-session observations: note for future confirmation, do not elevate to profile
+- Repeated observations (2+ sessions): eligible for profile update
+
+**Step 3 — Update `system/soul/BOSS.instance.md`:**
+- Match each signal to an existing dimension → append or revise
+- No matching dimension found → add to the appropriate section
+- Update the "上次整理" date at the top of the file
+
+**Step 4 — Write consolidation record to today's memory:**
+```
+整理了 BOSS.instance.md，涉及 N 条信号，变更：[新增/更新/删除了哪些维度]
+```
+
+**Step 5 — Update `tasks/recurring.md`** system-maintenance execution log.
+
+**Step 6 — Output change summary to user** (new / updated / removed dimensions).
+
+### Signal Count Check
 
 ```bash
-# 统计当前未整理的 boss-signal 数量
-grep -r "\[boss-signal\]" memory/*.md | wc -l
+# Count unprocessed boss-signal entries across all memory files
+grep -r "\[boss-signal\]" agent-trace/memory/*.md | wc -l
 ```
 
-## 注意
+## Examples
 
-- **会话中不碰 BOSS.instance.md**，只在 daily memory 里标记，定期整理时才更新
-- BOSS.instance.md 只存**结论**，不保留原始信号行
-- 单次观察不足以改变画像，需跨会话重复出现才升格
-- 整理后 AI 主动输出变更摘要，无需用户追问
-- 此 skill 整合了原 MEMORY.md Boss 画像信号节（lines 62-113）+ PLAYBOOK.md 工具沉淀指南 + templates/agent-trace.md 整理 BOSS 流程
+**Tagging during a session:**
+
+User says: "以后写代码先给我架构图，再给实现。"
+
+Append to `memory/2026-03-17.md`:
+```
+[boss-signal] 明确 | 写代码前先给架构图，再给实现步骤
+```
+
+**Tagging a correction:**
+
+User says: "你回复太长了，我只需要结论和关键步骤。"
+
+Append to `memory/2026-03-17.md`:
+```
+[boss-signal] 隐式 | 回复风格：简洁，只给结论和关键步骤，去掉背景铺垫
+```
+
+**Consolidation output (shown to user):**
+
+```
+BOSS.instance.md 整理完成（2026-03-17）
+
+涉及信号：7 条
+变更摘要：
+  新增：工作风格 > 代码交付顺序（先架构图后实现）
+  更新：沟通风格 > 回复长度（简洁，结论优先）
+  无删除
+```
+
+## Paired Script
+
+No dedicated script. AI reads and writes files directly using Read and Edit tools.
+
+**Key files:**
+- Tag target: `agent-trace/memory/YYYY-MM-DD.md` (today's date)
+- Consolidation target: `agent-trace/system/soul/BOSS.instance.md`
+- Signal source: all `agent-trace/memory/*.md` files
+
+**Critical constraint:** `BOSS.instance.md` must NOT be modified during Phase 1 (tagging). Only Phase 2 (consolidation) may write to it.
