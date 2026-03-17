@@ -58,6 +58,28 @@
 
 **详细说明**: 参考 [tools/skills/README.md](../../tools/skills/README.md)
 
+### 创建 Skill 的标准流程（强制使用 skill-creator）
+
+> ❌ 禁止直接手写 SKILL.md。每次创建新 Skill，必须先调用 `skill-creator` 技能。
+
+**触发条件**：[tool-signal] ≥5 条 **或** 用户明确要求创建 Skill
+
+**执行步骤**：
+
+| 步骤 | 操作 | 工具 |
+|------|------|------|
+| 1. 骨架生成 | 调用 `skill-creator` → Interview & Draft | `skill-creator` 技能 |
+| 2. 写入文件 | 保存到 `tools/skills/<name>.md` | Write 工具 |
+| 3. 测试验证 | 运行 2-3 个真实提示场景 | skill-creator Test 阶段 |
+| 4. 同步部署 | `bash tools/scripts/sync-skills.sh` | Bash |
+| 5. 更新索引 | 更新 `tools/skills/README.md` | Edit 工具 |
+| 6. 提交记录 | `git commit -m "feat: add <name> skill"` | Bash |
+
+**Skill + Script 配对原则**：
+- Skill = 决策知识（何时触发、如何判断、输出什么）
+- Script = 执行实现（外部命令、文件操作、参数化运行）
+- 两者配对 → 形成可重复、可审计的执行闭环
+
 ---
 
 ## 🔄 Development Workflow（标准开发流程）
