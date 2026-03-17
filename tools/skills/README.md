@@ -157,6 +157,7 @@ REFACTOR 根据测试结果改进 description 或执行步骤，循环直到可�
 | `agent-role-developer.md` | Use when spawning or guiding a developer agent for implementation tasks | 2.0.0 | skill-creator |
 | `agent-role-reviewer.md` | Use when spawning or guiding a reviewer agent for code review tasks | 2.0.0 | skill-creator |
 | `agent-role-researcher.md` | Use when spawning or guiding a researcher agent for investigation and analysis | 2.0.0 | skill-creator |
+| `slide-export.md` | 使用 Marp CLI 将 .marp.md 转换为 HTML 和 PDF 演示文稿，含截断验证流程 | 1.0.0 | skill-creator |
 
 ---
 
