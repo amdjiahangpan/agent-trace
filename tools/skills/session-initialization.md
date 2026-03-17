@@ -22,6 +22,17 @@ compatibility:
 
 ## 执行步骤
 
+### Step -1：memory 归档检查（最优先，早于 env-signal）
+
+```
+bash agent-trace/tools/scripts/archive-memory.sh --silent
+```
+
+- 自动检测 `memory/` 根目录文件 age，满足阈值则移入对应子目录
+- 有归档动作 → 在最终状态报告「🧠 记忆状态」末尾追加：
+  「📦 已自动归档 N 个记忆文件（X → week / Y → quarter / Z → year）」
+- 无归档动作 → 完全静默
+
 ### Step 0：[env-signal] 静默扫描（最优先，早于任何文件读取）
 
 ```
