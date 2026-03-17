@@ -22,16 +22,20 @@ compatibility:
 
 ## 执行步骤
 
-### Step -2：memory 归档检查（早于 Skills 同步与 env-signal）
+### Step -2：运行 session-init.sh（最优先）
 
-```
-bash agent-trace/tools/scripts/archive-memory.sh --silent
+```bash
+bash agent-trace/tools/scripts/session-init.sh
 ```
 
-- 自动检测 `memory/` 根目录文件 age，满足阈值则移入对应子目录
-- 有归档动作 → 在最终状态报告「🧠 记忆状态」末尾追加：
-  「📦 已自动归档 N 个记忆文件（X → week, Y → quarter, Z → year）」
-- 无归档动作 → 完全静默
+- 脚本串联执行：memory 归档 → skills 同步 → env-signal 扫描 → task 检查
+- 输出结构化报告到 `/tmp/agent-trace-report.md`
+- 脚本内部异常不中断流程（每个子步骤独立容错）
+
+### Step -1：读取并展示初始化报告
+
+读取 `/tmp/agent-trace-report.md`，将内容作为状态报告的前置部分展示给用户。
+直接展示报告内容（Markdown 渲染），不做二次加工。
 
 ### Step 0：[env-signal] 静默扫描（最优先，早于任何文件读取）
 

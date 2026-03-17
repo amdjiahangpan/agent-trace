@@ -99,28 +99,23 @@ agent-trace/
 
 > 本文件由 SessionStart hook 自动注入，无需手动初始化。
 
-### Step -2：memory 归档检查（最优先）
+### Step -2：session-init.sh 初始化（最优先）
 
-> 在 Skills 同步和 env-signal 扫描之前，静默执行 memory 自动归档。
-> 执行：`bash agent-trace/tools/scripts/archive-memory.sh --silent`
-> - 无需归档时完全静默
-> - 有归档时在状态报告「🧠 记忆状态」末尾追加归档摘要
+> 串联执行所有初始化脚本，输出结构化报告。
+> 执行：`bash agent-trace/tools/scripts/session-init.sh`
+> - 依次：memory 归档 → skills 同步 → env-signal 扫描 → task 检查
+> - 输出：`/tmp/agent-trace-report.md`
 
-### Step -1：Skills 同步（早于 env-signal）
+### Step -1：读取初始化报告
 
-> 确保 `~/.claude/skills/` 与 `tools/skills/` 同步，让所有项目 skill 对 Claude 可见。
->
-> 执行：`bash agent-trace/tools/scripts/sync-skills.sh`
-> - 仅同步新增或有更新的 skill，已是最新则静默跳过
-> - 同步失败不阻断后续初始化，仅输出警告
+> 读取 `/tmp/agent-trace-report.md`，展示初始化状态给用户。
 
 ### Step 0：[env-signal] 静默扫描（早于第一层）
 
-> 在加载任何 soul/ 文件之前，静默处理 env-signal，确保长期记忆始终最新。
-> 详细执行逻辑见 `system/templates/agent-trace.md → Step 0`。
-> 无新条目时完全静默；有新条目时写入 PLAYBOOK.instance.md 并在状态报告中简述。
+> env-signal 扫描已集成到 session-init.sh（Step -2），此步骤保留用于手动触发。
+> 详细执行逻辑见 `tools/skills/session-initialization.md`。
 >
-> **完整初始化流程（Step 0-3）**：见 `tools/skills/session-initialization.md`
+> **完整初始化流程（Step -2 至 Step 3）**：见 `tools/skills/session-initialization.md`
 
 ---
 

@@ -1,3 +1,5 @@
+<!-- status: inactive - 此角色暂未激活，保留定义供未来使用 -->
+
 ---
 role: architect
 model: opus
