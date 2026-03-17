@@ -149,10 +149,14 @@ REFACTOR 根据测试结果改进 description 或执行步骤，循环直到可�
 
 ## 现有 Skills
 
-| 文件 | description（触发场景） | 版本 |
-|------|------------------------|------|
-| `session-initialization.md` | Use when running /agent-trace or starting a new session | 1.0.0 |
-| `boss-signal-protocol.md` | Use when observing user preferences/habits or "整理 BOSS" requested | 1.0.0 |
+| 文件 | description（触发场景） | 版本 | 创建方式 |
+|------|------------------------|------|---------|
+| `session-initialization.md` | Use when running /agent-trace or starting a new session | 2.0.0 | skill-creator |
+| `task-management.md` | Use when managing tasks — adding todos, marking done, checking agent-tagged tasks | 2.0.0 | skill-creator |
+| `boss-signal-protocol.md` | Use when observing user preferences/habits or "整理 BOSS" requested | 2.0.0 | skill-creator |
+| `agent-role-developer.md` | Use when spawning or guiding a developer agent for implementation tasks | 2.0.0 | skill-creator |
+| `agent-role-reviewer.md` | Use when spawning or guiding a reviewer agent for code review tasks | 2.0.0 | skill-creator |
+| `agent-role-researcher.md` | Use when spawning or guiding a researcher agent for investigation and analysis | 2.0.0 | skill-creator |
 
 ---
 
