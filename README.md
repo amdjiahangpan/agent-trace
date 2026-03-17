@@ -29,7 +29,7 @@
 │  ↑ *.instance.md = AI 长期记忆（不上传 GitHub）            │
 ├─────────────────────────────────────────────────────────┤
 │  Layer 2：编排层                                          │  ← tools/scripts/ 目录
-│  task queue / message routing / monitor                  │
+│  session-init / task / auto-agent / queue / monitor      │
 ├─────────────────────────────────────────────────────────┤
 │  Layer 1：执行层（可替换）                                 │
 │  ┌──────────────────────┐  ┌───────────────────────┐    │
@@ -81,8 +81,9 @@ $WORKSPACE_ROOT/              # 您的工作区（实际项目都在这里）
 
 - 📦 **统一管理多个项目** - 在一个地方追踪所有项目的计划、任务、决策和进度
 - 📝 **组织知识和笔记** - 结构化记录每日工作、学习笔记、会议记录和想法
-- ✅ **追踪任务状态** - 跨项目的任务池，清晰的工作流（todo → in-progress → done）
-- 🧠 **AI 会话记忆** - 自动记录每次会话的工作内容，构建长期知识库
+- ✅ **统一任务系统** - `task.sh` CLI 管理 todo.md，支持 `[agent:*]` 标记语法，一键获取 Agent 启动建议
+- 🤖 **自动初始化闭环** - `/agent-trace` 触发 `session-init.sh`，串联归档 → skills 同步 → env-signal 扫描 → 任务检查，输出结构化状态报告
+- 🧠 **AI 会话记忆** - 自动记录每次会话的工作内容，7/90/365天三级自动归档
 - 🎯 **ECC 集成** - 13 个专业 Agents + 56+ Skills 的完整开发工作流
 - 🛡️ **Superpowers 集成** - 14 个强制流程 skills，7 阶段工作流守卫（brainstorming → plan → tdd → verify → finish），防止 AI 跳步走捷径
 
@@ -407,6 +408,46 @@ bash tools/scripts/cleanup-archive.sh --dry-run
 ```
 
 详见：`_archive/README.md`
+
+---
+
+## 🛠️ 编排层工具速查
+
+### 初始化脚本（自动调用，无需手动）
+
+| 脚本 | 触发方式 | 作用 |
+|------|---------|------|
+| `session-init.sh` | `/agent-trace` 自动触发 | 初始化主入口，串联所有子脚本，输出 `/tmp/agent-trace-report.md` |
+| `env-signal-scan.sh` | session-init 自动调用 | 扫描 memory 中 `[env-signal]` 行，写入 PLAYBOOK.instance.md |
+| `task-check.sh` | session-init 自动调用 | 检查待办、`[agent:*]` 标记、周期任务触发 |
+| `archive-memory.sh` | session-init 自动调用 | memory/ 文件按 7/90/365 天三级自动归档 |
+| `sync-skills.sh` | session-init 自动调用 | 同步 tools/skills/ → ~/.claude/skills/ |
+
+### 任务管理（手动调用）
+
+```bash
+# 添加任务
+bash agent-trace/tools/scripts/task.sh add "任务描述"
+bash agent-trace/tools/scripts/task.sh add "需要 Agent 的任务" --agent developer
+
+# 查看 / 完成
+bash agent-trace/tools/scripts/task.sh list
+bash agent-trace/tools/scripts/task.sh done 1
+
+# 查看 Agent 启动建议
+bash agent-trace/tools/scripts/task.sh suggest-agents
+bash agent-trace/tools/scripts/auto-agent.sh
+```
+
+**`[agent:*]` 标记语法**：在 todo.md 中用 `[agent:developer]`、`[agent:reviewer]`、`[agent:researcher]` 标记需要子 Agent 执行的任务，`suggest-agents` 或 `auto-agent.sh` 自动输出启动命令。
+
+### Multi-Agent 编排（按需手动）
+
+```bash
+TASK_ID=$(bash agent-trace/tools/scripts/queue-init.sh --title "..." --role developer --project myapp)
+AGENT_ID=$(bash agent-trace/tools/scripts/agent-spawn.sh --role developer --task-id $TASK_ID)
+bash agent-trace/tools/scripts/agent-monitor.sh --watch
+```
 
 ---
 
