@@ -106,7 +106,7 @@ agent-trace/
 > - 无需归档时完全静默
 > - 有归档时在状态报告「🧠 记忆状态」末尾追加归档摘要
 
-### Step -1：Skills 同步（最优先，早于 env-signal）
+### Step -1：Skills 同步（早于 env-signal）
 
 > 确保 `~/.claude/skills/` 与 `tools/skills/` 同步，让所有项目 skill 对 Claude 可见。
 >
