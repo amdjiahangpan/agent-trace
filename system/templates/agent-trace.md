@@ -20,7 +20,7 @@
 
 ---
 
-# /claude-assistant — 助手上下文加载 + 记忆健康诊断
+# /agent-trace — 助手上下文加载 + 记忆健康诊断
 
 ## Step 1: 记忆健康诊断（4 项检查）
 
@@ -41,16 +41,16 @@ CHECK_5 [env-signal] Step 0 执行结果：新写入条目数（0 则后续静�
 - CHECK_2 = "## 完成" 和 "## 修改文件" 均为空白
 
   执行完整初始化时，并行读取：
-  - `claude-assistant/system/soul/BOSS.instance.md`（若不存在则复制 BOSS.md 创建）
-  - `claude-assistant/system/soul/SOUL.md`
-  - `claude-assistant/system/soul/IDENTITY.md`
-  - `claude-assistant/system/soul/PLAYBOOK.md`
-  - `claude-assistant/system/soul/PLAYBOOK.instance.md`（若不存在则复制 PLAYBOOK.md 创建）
-  - `claude-assistant/system/soul/MEMORY.md`
-  - `claude-assistant/memory/YYYY-MM-DD.md`（今天，不存在则创建空白模板）
-  - `claude-assistant/memory/YYYY-MM-DD.md`（昨天）
-  - `claude-assistant/tasks/todo.md`
-  - `claude-assistant/tasks/recurring.md`
+  - `agent-trace/system/soul/BOSS.instance.md`（若不存在则复制 BOSS.md 创建）
+  - `agent-trace/system/soul/SOUL.md`
+  - `agent-trace/system/soul/IDENTITY.md`
+  - `agent-trace/system/soul/PLAYBOOK.md`
+  - `agent-trace/system/soul/PLAYBOOK.instance.md`（若不存在则复制 PLAYBOOK.md 创建）
+  - `agent-trace/system/soul/MEMORY.md`
+  - `agent-trace/memory/YYYY-MM-DD.md`（今天，不存在则创建空白模板）
+  - `agent-trace/memory/YYYY-MM-DD.md`（昨天）
+  - `agent-trace/tasks/todo.md`
+  - `agent-trace/tasks/recurring.md`
 
   > 首次检测到 BOSS.instance.md 不存在时，自动复制 BOSS.md → BOSS.instance.md，
   > 并在状态报告末尾注明："已为你创建个人 BOSS 画像文件，后续我会自动维护它"

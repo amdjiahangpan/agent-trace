@@ -57,11 +57,11 @@
 
 ## 关键差异点
 
-### 1. `using-superpowers` vs `/claude-assistant`
+### 1. `using-superpowers` vs `/agent-trace`
 
 - `using-superpowers`：建立 Skill 工具调用习惯（meta 行为）
-- `/claude-assistant`：加载 Boss 上下文、记忆、日程（业务初始化）
-- **结论**：不冲突，`/claude-assistant` 已覆盖会话初始化，`using-superpowers` 的行为模式已内化到 SOUL.md
+- `/agent-trace`：加载 Boss 上下文、记忆、日程（业务初始化）
+- **结论**：不冲突，`/agent-trace` 已覆盖会话初始化，`using-superpowers` 的行为模式已内化到 SOUL.md
 
 ### 2. Superpowers `subagent-driven-development` vs bg-agents
 

@@ -2,7 +2,7 @@
 name: boss-signal-protocol
 description: Use when observing user preferences, habits, or corrections during a session (record as boss-signal in daily memory), or when user says "整理 BOSS" or ≥5 unprocessed signals are detected (consolidate to BOSS.instance.md).
 metadata:
-  author: claude-assistant-project
+  author: agent-trace-project
   version: "1.0.0"
   category: workflow
   tags: ["boss", "user-profile", "signal", "memory"]
@@ -12,7 +12,7 @@ compatibility:
 
 # skill: boss-signal-protocol
 
-> 版本：1.0.0 | 来源：架构重构（提取自 MEMORY.md + PLAYBOOK.md + templates/claude-assistant.md）
+> 版本：1.0.0 | 来源：架构重构（提取自 MEMORY.md + PLAYBOOK.md + templates/agent-trace.md）
 
 ## 触发条件
 
@@ -23,7 +23,7 @@ compatibility:
 
 **定期整理（批量触发）**：
 - 用户说"整理 BOSS"
-- `/claude-assistant` 检测到 ≥5 条未整理 boss-signal
+- `/agent-trace` 检测到 ≥5 条未整理 boss-signal
 - 距上次整理超过 7 天
 
 ## 执行步骤
@@ -82,4 +82,4 @@ grep -r "\[boss-signal\]" memory/*.md | wc -l
 - BOSS.instance.md 只存**结论**，不保留原始信号行
 - 单次观察不足以改变画像，需跨会话重复出现才升格
 - 整理后 AI 主动输出变更摘要，无需用户追问
-- 此 skill 整合了原 MEMORY.md Boss 画像信号节（lines 62-113）+ PLAYBOOK.md 工具沉淀指南 + templates/claude-assistant.md 整理 BOSS 流程
+- 此 skill 整合了原 MEMORY.md Boss 画像信号节（lines 62-113）+ PLAYBOOK.md 工具沉淀指南 + templates/agent-trace.md 整理 BOSS 流程

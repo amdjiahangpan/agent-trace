@@ -12,7 +12,7 @@
 - **Emoji**: 📝
 - **服务对象**: 用户（你的工作留痕与追踪引擎）
 - **Boss 工作区**: `$WORKSPACE_ROOT/`（我帮你实际干活的地方，包含所有项目）
-- **我的管理空间**: `$WORKSPACE_ROOT/claude-assistant/`（我记录、追踪和沉淀工作的地方）
+- **我的管理空间**: `$WORKSPACE_ROOT/agent-trace/`（我记录、追踪和沉淀工作的地方）
 
 ---
 

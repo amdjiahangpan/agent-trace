@@ -65,7 +65,7 @@
 
 启动 Claude 后，先运行：
 ```
-/claude-assistant
+/agent-trace
 ```
 你会看到今日状态报告（记忆、任务、日程）。
 
@@ -87,7 +87,7 @@
 
 助手生成报告后会告知保存路径。报告自动保存至：
 ```
-claude-assistant/notes/reports/analysis/YYYY-MM-DD-[主题].md
+agent-trace/notes/reports/analysis/YYYY-MM-DD-[主题].md
 ```
 
 你也可以指定位置：
@@ -127,7 +127,7 @@ A: 说："参考 `notes/reports/monthly/2026-02.md` 中的相关内容"，助手
 
 **Step 1：启动助手**
 ```
-/claude-assistant
+/agent-trace
 ```
 
 **Step 2：描述你的功能意图**
@@ -193,13 +193,13 @@ A: 说："参考 `notes/reports/monthly/2026-02.md` 中的相关内容"，助手
 
 ### 完成后你得到什么
 - 可运行的功能代码，已测试
-- `claude-assistant/projects/[项目]/` 下有完整的实现记录
+- `agent-trace/projects/[项目]/` 下有完整的实现记录
 - 代码已合并（或等待你审查的 PR）
 
 ### 注意事项
 
 **Q: 项目代码要在哪里？**
-A: 项目代码在 `$WORKSPACE_ROOT/[项目名]/`，不在 `claude-assistant/` 里。助手会在正确的地方操作。
+A: 项目代码在 `$WORKSPACE_ROOT/[项目名]/`，不在 `agent-trace/` 里。助手会在正确的地方操作。
 
 **Q: 如果助手问我问题，我不知道怎么回答？**
 A: 直接说"你来决定，用最简单的方式"。助手会做出合理选择并告知。
@@ -268,7 +268,7 @@ UserService.getUser() 在用户不存在时返回 null，
 
 ### 完成后你得到什么
 - Bug 已修复，有测试作为保障
-- `claude-assistant/memory/` 记录了今天修复了什么
+- `agent-trace/memory/` 记录了今天修复了什么
 
 ### 注意事项
 
@@ -382,7 +382,7 @@ A: 不适合并行。告诉助手任务的顺序依赖，它会按顺序处理�
 我要开始一个新项目：个人博客，目标是用 Next.js 搭建一个支持 Markdown 的静态博客
 ```
 
-→ 助手会在 `claude-assistant/projects/个人博客/` 下创建：
+→ 助手会在 `agent-trace/projects/个人博客/` 下创建：
 - `plan.md`（项目计划）
 - `tasks.md`（任务清单）
 - `decisions.md`（技术决策记录）
@@ -415,7 +415,7 @@ A: 不适合并行。告诉助手任务的顺序依赖，它会按顺序处理�
 → 助手读取 `projects/[项目名]/` 下的所有文档，给你一个进度摘要。
 
 ### 完成后你得到什么
-- `claude-assistant/projects/[项目名]/` 下有完整的项目管理文档
+- `agent-trace/projects/[项目名]/` 下有完整的项目管理文档
 - 任务状态实时追踪（todo → in-progress → done）
 
 ---
@@ -440,7 +440,7 @@ A: 不适合并行。告诉助手任务的顺序依赖，它会按顺序处理�
 ### 每次新开会话必做
 
 ```
-/claude-assistant
+/agent-trace
 ```
 
 加载今日记忆、待办提醒、日程提醒。每次打开新会话都要运行一次。

@@ -129,8 +129,8 @@ tools/
 
 ## 路径约定
 
-- **claude-assistant 内部**: 使用相对路径（`./tools/`, `./memory/`）
-- **跨工作区引用**: 使用环境变量风格（`$WORKSPACE_ROOT/claude-assistant/`）
+- **agent-trace 内部**: 使用相对路径（`./tools/`, `./memory/`）
+- **跨工作区引用**: 使用环境变量风格（`$WORKSPACE_ROOT/agent-trace/`）
 - **禁止**: 硬编码绝对路径
 
 ---

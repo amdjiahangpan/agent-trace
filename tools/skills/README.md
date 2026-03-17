@@ -8,7 +8,7 @@
 ## 架构：模板 → 运行时
 
 ```
-claude-assistant/tools/skills/<name>.md    ← 唯一来源（committed to git，可分享）
+agent-trace/tools/skills/<name>.md    ← 唯一来源（committed to git，可分享）
         │
         │  sync-skills.sh 自动同步
         ▼
@@ -66,7 +66,7 @@ compatibility:
 ## 同步命令
 
 ```bash
-# 从 claude-assistant/ 目录运行
+# 从 agent-trace/ 目录运行
 
 # 预览（不修改）
 ./tools/scripts/sync-skills.sh --check
@@ -87,7 +87,7 @@ compatibility:
 ### 方式 A：用 skill-creator（推荐）
 
 ```bash
-# 在 claude-assistant/ 目录运行
+# 在 agent-trace/ 目录运行
 # skill-creator 已安装在 ~/.claude/skills/skill-creator/
 
 # 创建 skill 骨架（--output-dir 指定到项目模板目录）
@@ -139,7 +139,7 @@ REFACTOR 根据测试结果改进 description 或执行步骤，循环直到可�
 
 测试用 sub-agent prompt 模板：
 ```
-你是 claude-assistant 工作区的 AI 助手。
+你是 agent-trace 工作区的 AI 助手。
 今日日期：{date}，工作区：{path}
 场景：{触发场景}
 要求：先读 CLAUDE.md，按规则执行，报告读了哪些文件、是否发现了 skill。
@@ -151,7 +151,7 @@ REFACTOR 根据测试结果改进 description 或执行步骤，循环直到可�
 
 | 文件 | description（触发场景） | 版本 |
 |------|------------------------|------|
-| `session-initialization.md` | Use when running /claude-assistant or starting a new session | 1.0.0 |
+| `session-initialization.md` | Use when running /agent-trace or starting a new session | 1.0.0 |
 | `boss-signal-protocol.md` | Use when observing user preferences/habits or "整理 BOSS" requested | 1.0.0 |
 
 ---

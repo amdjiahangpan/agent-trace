@@ -22,10 +22,10 @@ claude
 
 | 上下文 | 表示方式 | 示例 |
 |---------|----------|---------|
-| claude-assistant 内部 | 相对路径 `./` | `./projects/`, `./memory/` |
-| 从 workspace root 引用 | 直接目录名 | `claude-assistant/CLAUDE.md` |
+| agent-trace 内部 | 相对路径 `./` | `./projects/`, `./memory/` |
+| 从 workspace root 引用 | 直接目录名 | `agent-trace/CLAUDE.md` |
 | 引用其他项目 | 直接目录名 | `my-blog/src/` |
-| 跨平台文档说明 | 环境变量风格 | `$WORKSPACE_ROOT/claude-assistant/` |
+| 跨平台文档说明 | 环境变量风格 | `$WORKSPACE_ROOT/agent-trace/` |
 
 ### Cross-Platform Examples（跨平台示例）
 
@@ -45,7 +45,7 @@ claude
 
 ```
 $WORKSPACE_ROOT/                   # Boss的工作区（AI帮你实际干活的地方）
-├── claude-assistant/              # ⚙️ AI的管理空间（AI记录和组织工作的地方）
+├── agent-trace/              # ⚙️ AI的管理空间（AI记录和组织工作的地方）
 │   ├── CLAUDE.md          # AI 上下文和工作规则（本文件）
 │   ├── README.md          # 用户手册和配置说明
 │   ├── QUICKSTART.md      # 快速上手指南
@@ -93,15 +93,15 @@ $WORKSPACE_ROOT/                   # Boss的工作区（AI帮你实际干活的�
 
 **关键理解**：
 - `$WORKSPACE_ROOT/` = **Boss的工作区**（AI帮你实际干活的地方，包含所有项目）
-- `$WORKSPACE_ROOT/claude-assistant/` = **AI的管理空间**（AI记录和组织工作的地方）
+- `$WORKSPACE_ROOT/agent-trace/` = **AI的管理空间**（AI记录和组织工作的地方）
 - `$WORKSPACE_ROOT/<project>/` = **实际项目**（AI在这里写代码、运行命令、git操作）
-- `$WORKSPACE_ROOT/claude-assistant/projects/<project>/` = **项目管理文档**（AI记录项目计划、决策、进度）
+- `$WORKSPACE_ROOT/agent-trace/projects/<project>/` = **项目管理文档**（AI记录项目计划、决策、进度）
 
 **工作流程示例**：
 1. Boss说："开发 my-blog 的新功能"
 2. AI 在 `$WORKSPACE_ROOT/my-blog/` 写代码（实际干活）
-3. AI 在 `$WORKSPACE_ROOT/claude-assistant/projects/my-blog/plan.md` 记录规划
-4. AI 在 `$WORKSPACE_ROOT/claude-assistant/memory/` 记录工作日志
+3. AI 在 `$WORKSPACE_ROOT/agent-trace/projects/my-blog/plan.md` 记录规划
+4. AI 在 `$WORKSPACE_ROOT/agent-trace/memory/` 记录工作日志
 
 **分离的好处**：
   - ✅ 避免 Git 仓库嵌套问题
@@ -109,7 +109,7 @@ $WORKSPACE_ROOT/                   # Boss的工作区（AI帮你实际干活的�
   - ✅ 多个项目共享一个管理空间
   - ✅ 清晰区分"实际工作"和"管理记录"
 
-### AI管理空间组织（claude-assistant/ 内部）
+### AI管理空间组织（agent-trace/ 内部）
 
 AI的管理空间用于记录和组织工作，**不是实际干活的地方**。
 

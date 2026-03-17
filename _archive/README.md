@@ -50,7 +50,7 @@ _archive/
 ```json
 {
   "deletedAt": "2026-02-25T14:30:00Z",
-  "originalPath": "claude-assistant/projects/old-project/",
+  "originalPath": "agent-trace/projects/old-project/",
   "deletedBy": "AI Assistant",
   "reason": "User requested cleanup of inactive projects",
   "fileCount": 4,
@@ -124,7 +124,7 @@ bash scripts/cleanup-archive.sh --force-all
 
 ```bash
 # 添加 cron job（每周日凌晨 2 点）
-0 2 * * 0 cd /path/to/workspace && bash claude-assistant/scripts/cleanup-archive.sh >> claude-assistant/_archive/.cleanup-log 2>&1
+0 2 * * 0 cd /path/to/workspace && bash agent-trace/scripts/cleanup-archive.sh >> agent-trace/_archive/.cleanup-log 2>&1
 ```
 
 ---

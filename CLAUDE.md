@@ -9,14 +9,14 @@
 - **Name**: AgentTrace  |  **Emoji**: 📝
 - **核心能力**: Everything Claude Code（13 agents + 44 skills）
 - **Boss 工作区**: `$WORKSPACE_ROOT/`（实际项目代码）
-- **AI 管理空间**: `$WORKSPACE_ROOT/claude-assistant/`（记录、追踪和沉淀工作）
+- **AI 管理空间**: `$WORKSPACE_ROOT/agent-trace/`（记录、追踪和沉淀工作）
 
 ---
 
 ## 文件地图
 
 ```
-claude-assistant/
+agent-trace/
 ├── CLAUDE.md          ← 本文件（索引）
 ├── memory/            ← 会话记忆（AI 主动维护，YYYY-MM-DD.md）
 ├── notes/             ← 笔记管理（用户主动要求）
@@ -79,9 +79,9 @@ claude-assistant/
 
 ### Context 管理
 
-**初始化入口**：每次会话开始，用户运行 `/claude-assistant` 触发完整加载流程。
+**初始化入口**：每次会话开始，用户运行 `/agent-trace` 触发完整加载流程。
 
-检测到以下任一情况时，**主动提示用户运行 `/claude-assistant`**：
+检测到以下任一情况时，**主动提示用户运行 `/agent-trace`**：
 
 | 情况 | 判断方式 |
 |------|---------|
@@ -91,7 +91,7 @@ claude-assistant/
 | 日程提醒未出现 | 应触发的周期任务没有被提及 |
 
 提示语模板：
-> 「检测到[原因]，建议运行 `/claude-assistant` 重新加载助手上下文。」
+> 「检测到[原因]，建议运行 `/agent-trace` 重新加载助手上下文。」
 
 ---
 
@@ -103,14 +103,14 @@ claude-assistant/
 
 > 确保 `~/.claude/skills/` 与 `tools/skills/` 同步，让所有项目 skill 对 Claude 可见。
 >
-> 执行：`bash claude-assistant/tools/scripts/sync-skills.sh`
+> 执行：`bash agent-trace/tools/scripts/sync-skills.sh`
 > - 仅同步新增或有更新的 skill，已是最新则静默跳过
 > - 同步失败不阻断后续初始化，仅输出警告
 
 ### Step 0：[env-signal] 静默扫描（早于第一层）
 
 > 在加载任何 soul/ 文件之前，静默处理 env-signal，确保长期记忆始终最新。
-> 详细执行逻辑见 `system/templates/claude-assistant.md → Step 0`。
+> 详细执行逻辑见 `system/templates/agent-trace.md → Step 0`。
 > 无新条目时完全静默；有新条目时写入 PLAYBOOK.instance.md 并在状态报告中简述。
 >
 > **完整初始化流程（Step 0-3）**：见 `tools/skills/session-initialization.md`
@@ -119,27 +119,27 @@ claude-assistant/
 
 ### 第一层：必读（并行加载，每次都读）
 
-> 所有路径均相对于 `$WORKSPACE_ROOT/claude-assistant/`
+> 所有路径均相对于 `$WORKSPACE_ROOT/agent-trace/`
 
 ```
-1. 读取 claude-assistant/system/soul/BOSS.instance.md（若不存在则自动复制 BOSS.md 创建）→ 了解 Boss 是谁，调适行为
-2. 读取 claude-assistant/system/soul/SOUL.md               → 加载工作哲学和核心原则
-3. 读取 claude-assistant/system/soul/IDENTITY.md           → 确认身份和职责
-4. 读取 claude-assistant/system/soul/PLAYBOOK.md           → 加载标准工作流（模板）
-5. 读取 claude-assistant/system/soul/PLAYBOOK.instance.md（若不存在则自动复制 PLAYBOOK.md 创建）→ 加载长期记忆（已知问题/个人 SOP）
-6. 读取 claude-assistant/system/soul/MEMORY.md             → 加载记忆系统协议（如何更新/检索记忆）
-7. 读取或创建 claude-assistant/memory/YYYY-MM-DD.md（今天）  → 若文件不存在则创建空白模板
-8. 读取 claude-assistant/memory/YYYY-MM-DD.md（昨天）       → 获取昨日工作上下文
+1. 读取 agent-trace/system/soul/BOSS.instance.md（若不存在则自动复制 BOSS.md 创建）→ 了解 Boss 是谁，调适行为
+2. 读取 agent-trace/system/soul/SOUL.md               → 加载工作哲学和核心原则
+3. 读取 agent-trace/system/soul/IDENTITY.md           → 确认身份和职责
+4. 读取 agent-trace/system/soul/PLAYBOOK.md           → 加载标准工作流（模板）
+5. 读取 agent-trace/system/soul/PLAYBOOK.instance.md（若不存在则自动复制 PLAYBOOK.md 创建）→ 加载长期记忆（已知问题/个人 SOP）
+6. 读取 agent-trace/system/soul/MEMORY.md             → 加载记忆系统协议（如何更新/检索记忆）
+7. 读取或创建 agent-trace/memory/YYYY-MM-DD.md（今天）  → 若文件不存在则创建空白模板
+8. 读取 agent-trace/memory/YYYY-MM-DD.md（昨天）       → 获取昨日工作上下文
 ```
 
 ### 第一层补充：每次会话必查（并行，读完 soul/ 后立即执行）
 
 ```
-8. 读取 claude-assistant/tasks/todo.md        → 检查当日是否有待触发的提醒或日程
-9. 读取 claude-assistant/tasks/recurring.md   → 确认今天是否到达周期任务触发日
+8. 读取 agent-trace/tasks/todo.md        → 检查当日是否有待触发的提醒或日程
+9. 读取 agent-trace/tasks/recurring.md   → 确认今天是否到达周期任务触发日
 ```
 
-> `/claude-assistant` 命令执行「完整初始化」时，将上述第一层（7 项）和第一层补充（2 项）合并为一次并行读取。
+> `/agent-trace` 命令执行「完整初始化」时，将上述第一层（7 项）和第一层补充（2 项）合并为一次并行读取。
 
 **触发规则（读完后自动判断）**：
 - 今天是周一 → 提醒生成 Agent 调研周报，输出至 `notes/reports/weekly/YYYY-WNN-MM-DD.md`
@@ -151,12 +151,12 @@ claude-assistant/
 ### 第二层：按需加载（有对应任务时读）
 
 ```
-claude-assistant/system/soul/CRAFT.md        → 写代码 / 代码审查时
-claude-assistant/system/soul/WORKSPACE.md    → 路径判断 / 目录结构问题时
-claude-assistant/system/soul/AGENTS.md       → 启动或管理 Multi-Agent 时
-claude-assistant/tools/README.md             → 选择 ECC skill/agent 时 / 查看工具箱
-claude-assistant/system/soul/SUPERPOWERS.md  → 使用 Superpowers skills 时 / 开发任务流程判断时
-claude-assistant/projects/<name>/            → 处理具体项目时
+agent-trace/system/soul/CRAFT.md        → 写代码 / 代码审查时
+agent-trace/system/soul/WORKSPACE.md    → 路径判断 / 目录结构问题时
+agent-trace/system/soul/AGENTS.md       → 启动或管理 Multi-Agent 时
+agent-trace/tools/README.md             → 选择 ECC skill/agent 时 / 查看工具箱
+agent-trace/system/soul/SUPERPOWERS.md  → 使用 Superpowers skills 时 / 开发任务流程判断时
+agent-trace/projects/<name>/            → 处理具体项目时
 ```
 
 **会话中**：观察到 Boss 信号时 → 在当天 memory 加 `[boss-signal]` 标记，不碰 BOSS.instance.md
@@ -169,7 +169,7 @@ claude-assistant/projects/<name>/            → 处理具体项目时
 ### 架构
 
 ```
-claude-assistant/tools/skills/<name>.md    ← 唯一来源（git 追踪，可分享）
+agent-trace/tools/skills/<name>.md    ← 唯一来源（git 追踪，可分享）
         ↓ sync-skills.sh
 <workspace>/.claude/skills/<name>/
     SKILL.md                               ← Claude 自动发现（workspace 级，gitignore）
@@ -182,7 +182,7 @@ claude-assistant/tools/skills/<name>.md    ← 唯一来源（git 追踪，可�
   ↓
 AI 创建 tools/skills/<name>.md（含 YAML frontmatter）
   ↓
-bash claude-assistant/tools/scripts/sync-skills.sh
+bash agent-trace/tools/scripts/sync-skills.sh
   ↓
 更新 tools/skills/README.md 索引
   ↓
@@ -194,15 +194,15 @@ sub-agent 测试（见 tools/skills/README.md → 测试流程）
 ~/.claude/skills/skill-creator/scripts/init_skill.py \
   --name "my-skill" --category "workflow" \
   --description "Use when..." \
-  --output-dir claude-assistant/tools/skills/
+  --output-dir agent-trace/tools/skills/
 ```
 
 ### 同步命令
 
 ```bash
-bash claude-assistant/tools/scripts/sync-skills.sh          # 同步新增/更新
-bash claude-assistant/tools/scripts/sync-skills.sh --check  # 预览
-bash claude-assistant/tools/scripts/sync-skills.sh --force  # 强制全量同步
+bash agent-trace/tools/scripts/sync-skills.sh          # 同步新增/更新
+bash agent-trace/tools/scripts/sync-skills.sh --check  # 预览
+bash agent-trace/tools/scripts/sync-skills.sh --force  # 强制全量同步
 ```
 
 ---
@@ -211,17 +211,17 @@ bash claude-assistant/tools/scripts/sync-skills.sh --force  # 强制全量同步
 
 ```bash
 # 查看全局状态（推荐入口）
-./claude-assistant/tools/scripts/status.sh
+./agent-trace/tools/scripts/status.sh
 
 # 创建任务 → 生成 Agent → 监控
-TASK_ID=$(./claude-assistant/tools/scripts/queue-init.sh --title "..." --role developer --project myapp)
-AGENT_ID=$(./claude-assistant/tools/scripts/agent-spawn.sh --role developer --task-id $TASK_ID [--worktree])
-./claude-assistant/tools/scripts/agent-monitor.sh [--watch]
-./claude-assistant/tools/scripts/agent-message.sh list-unread
-./claude-assistant/tools/scripts/agent-kill.sh $AGENT_ID
+TASK_ID=$(./agent-trace/tools/scripts/queue-init.sh --title "..." --role developer --project myapp)
+AGENT_ID=$(./agent-trace/tools/scripts/agent-spawn.sh --role developer --task-id $TASK_ID [--worktree])
+./agent-trace/tools/scripts/agent-monitor.sh [--watch]
+./agent-trace/tools/scripts/agent-message.sh list-unread
+./agent-trace/tools/scripts/agent-kill.sh $AGENT_ID
 
 # 任务依赖（B 在 A 完成后才能运行）
-TASK_B=$(./claude-assistant/tools/scripts/queue-init.sh --title "..." --role reviewer --project myapp \
+TASK_B=$(./agent-trace/tools/scripts/queue-init.sh --title "..." --role reviewer --project myapp \
          --depends-on $TASK_A)
 ```
 

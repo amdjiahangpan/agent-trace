@@ -1,8 +1,8 @@
 ---
 name: session-initialization
-description: Use when running /claude-assistant or starting a new session. Performs env-signal scan, memory health diagnosis, context loading, and status report generation for the claude-assistant workspace.
+description: Use when running /agent-trace or starting a new session. Performs env-signal scan, memory health diagnosis, context loading, and status report generation for the agent-trace workspace.
 metadata:
-  author: claude-assistant-project
+  author: agent-trace-project
   version: "1.0.0"
   category: workflow
   tags: ["session", "initialization", "memory", "assistant"]
@@ -12,11 +12,11 @@ compatibility:
 
 # skill: session-initialization
 
-> 版本：1.0.0 | 来源：架构重构（提取自 CLAUDE.md + MEMORY.md + templates/claude-assistant.md）
+> 版本：1.0.0 | 来源：架构重构（提取自 CLAUDE.md + MEMORY.md + templates/agent-trace.md）
 
 ## 触发条件
 
-- 用户运行 `/claude-assistant` 命令
+- 用户运行 `/agent-trace` 命令
 - 每次会话开始时（SessionStart hook 注入后）
 - 检测到记忆状态需要诊断时
 
@@ -135,4 +135,4 @@ CHECK_5 [env]     Step 0 新写入条目数（0 则后续静默）
 - Step 0 必须在任何文件读取之前执行（env-signal 处理优先于初始化诊断）
 - 首次检测到 BOSS.instance.md 不存在时，自动复制 BOSS.md 创建，并在状态报告末尾注明
 - compact_needed = true 时在状态报告中显示提示，不自动执行 compact（需用户确认）
-- 此 skill 整合了原 CLAUDE.md 第一层规则 + MEMORY.md Memory Continuity 节 + templates/claude-assistant.md Step 0-3
+- 此 skill 整合了原 CLAUDE.md 第一层规则 + MEMORY.md Memory Continuity 节 + templates/agent-trace.md Step 0-3

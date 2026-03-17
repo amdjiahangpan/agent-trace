@@ -107,7 +107,7 @@
 
 ### 自动处理时机
 
-`/claude-assistant` 初始化时自动扫描最近 3 天 memory，静默写入 PLAYBOOK.instance.md，无需用户介入。
+`/agent-trace` 初始化时自动扫描最近 3 天 memory，静默写入 PLAYBOOK.instance.md，无需用户介入。
 
 ---
 
@@ -144,7 +144,7 @@
 
 > 完整初始化流程见 `CLAUDE.md → 每次会话 → 第一层`。
 > 关键记忆文件：BOSS.instance.md + 今日 memory + 昨日 memory。
-> `/claude-assistant` 命令自动完成诊断与加载，无需手动逐步执行。
+> `/agent-trace` 命令自动完成诊断与加载，无需手动逐步执行。
 
 **创建时使用的空白模板**：
 ```markdown

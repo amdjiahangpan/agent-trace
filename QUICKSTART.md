@@ -14,7 +14,7 @@ claude
 ## Step 2：初始化 AgentTrace
 
 ```
-/claude-assistant
+/agent-trace
 ```
 
 你会看到今日状态报告（记忆、任务、追踪进展）。每次新开会话都运行一次。
@@ -75,11 +75,11 @@ claude
 
 ## 常见问题
 
-**Q: 每次打开 Claude 都要运行 `/claude-assistant` 吗？**
+**Q: 每次打开 Claude 都要运行 `/agent-trace` 吗？**
 A: 是的，每次新会话运行一次，AgentTrace 才能加载记忆、追踪状态和日程提醒。
 
 **Q: 助手说的文件路径在哪里找？**
-A: 都在 `claude-assistant/` 目录下，相对于你的工作区根目录。
+A: 都在 `agent-trace/` 目录下，相对于你的工作区根目录。
 
 **Q: 插件命令不可用怎么办？**
 A: 检查是否在正确目录启动：`pwd` 确认是工作区根目录，而非子目录。
