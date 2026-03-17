@@ -1,0 +1,59 @@
+#!/bin/bash
+# session-init.sh — agent-trace session 初始化主入口
+# 串联: archive-memory → sync-skills → env-signal-scan → task-check
+# 输出: /tmp/agent-trace-report.md
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REPORT="/tmp/agent-trace-report.md"
+TODAY=$(date +%Y-%m-%d)
+YESTERDAY=$(date -d "yesterday" +%Y-%m-%d)
+MEMORY_DIR="$(cd "$SCRIPT_DIR/../../memory" && pwd)"
+
+> "$REPORT"
+
+# ── 记忆状态 ──────────────────────────────────────────────
+echo "## 🧠 记忆状态" >> "$REPORT"
+
+if [ -f "$MEMORY_DIR/$TODAY.md" ]; then
+  echo "- 今日记忆：$TODAY.md（已存在）" >> "$REPORT"
+else
+  echo "- 今日记忆：$TODAY.md（不存在，待创建）" >> "$REPORT"
+fi
+
+if [ -f "$MEMORY_DIR/$YESTERDAY.md" ]; then
+  echo "- 昨日记忆：$YESTERDAY.md（可读）" >> "$REPORT"
+else
+  echo "- 昨日记忆：$YESTERDAY.md（不存在）" >> "$REPORT"
+fi
+
+archive_out=$(bash "$SCRIPT_DIR/archive-memory.sh" --silent 2>/dev/null || echo "")
+if [ -n "$archive_out" ]; then
+  echo "- 归档：$archive_out" >> "$REPORT"
+else
+  echo "- 归档：无需归档" >> "$REPORT"
+fi
+
+echo "" >> "$REPORT"
+
+# ── 环境状态 ──────────────────────────────────────────────
+echo "## 🔧 环境状态" >> "$REPORT"
+
+sync_out=$(bash "$SCRIPT_DIR/sync-skills.sh" 2>/dev/null || echo "⚠️ sync-skills 失败")
+echo "- Skills 同步：$sync_out" >> "$REPORT"
+
+env_out=$(bash "$SCRIPT_DIR/env-signal-scan.sh" 2>/dev/null || echo "⚠️ env-signal 扫描失败")
+if [ -z "$env_out" ]; then
+  echo "- env-signal：无新条目" >> "$REPORT"
+else
+  echo "- env-signal：$env_out" >> "$REPORT"
+fi
+
+echo "" >> "$REPORT"
+
+# ── 任务提醒 ──────────────────────────────────────────────
+echo "## 📋 任务提醒" >> "$REPORT"
+bash "$SCRIPT_DIR/task-check.sh" >> "$REPORT" 2>/dev/null || echo "- ⚠️ 任务检查失败" >> "$REPORT"
+
+echo "" >> "$REPORT"
+echo "_报告生成时间：$(date '+%Y-%m-%d %H:%M:%S')_" >> "$REPORT"
