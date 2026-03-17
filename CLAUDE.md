@@ -99,6 +99,13 @@ agent-trace/
 
 > 本文件由 SessionStart hook 自动注入，无需手动初始化。
 
+### Step -2：memory 归档检查（最优先）
+
+> 在 Skills 同步和 env-signal 扫描之前，静默执行 memory 自动归档。
+> 执行：`bash agent-trace/tools/scripts/archive-memory.sh --silent`
+> - 无需归档时完全静默
+> - 有归档时在状态报告「🧠 记忆状态」末尾追加归档摘要
+
 ### Step -1：Skills 同步（最优先，早于 env-signal）
 
 > 确保 `~/.claude/skills/` 与 `tools/skills/` 同步，让所有项目 skill 对 Claude 可见。
