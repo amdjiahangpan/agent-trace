@@ -3,41 +3,109 @@ name: agent-role-developer
 description: Use when spawning or guiding a developer agent for implementation tasks — writing code, creating scripts, building features. Includes trigger conditions, capabilities, and spawn commands.
 metadata:
   author: agent-trace-project
-  version: "1.0.0"
-  category: agents
-  tags: ["agent", "developer", "implementation"]
+  version: "2.0.0"
+  category: agent-roles
+  tags: ["agent", "developer", "implementation", "tdd"]
 compatibility:
   universal: true
 ---
 
-# skill: agent-role-developer
+# Agent Role: Developer
 
-## 角色定位
+A developer agent executes implementation tasks autonomously: writing code, creating scripts, and building features using a TDD workflow. Suitable for tasks exceeding 30 minutes that do not require real-time user confirmation.
 
-Developer agent 负责独立执行实现任务：写代码、创建脚本、实现功能。
-适合任务时间 > 30 分钟、不需要用户实时确认的实现工作。
+## When to Use
 
-## 触发条件（满足任一则建议启动）
+Spawn a developer agent when any of the following apply:
+- Task involves creating new files or significantly modifying existing code
+- Estimated effort exceeds 30 minutes
+- Task is tagged `[agent:developer]` in `tasks/todo.md`
+- User says "帮我实现" / "写一个脚本" / "创建这个功能" / "实现 XXX"
 
-- 任务涉及新建或大幅修改代码文件
-- 任务预估 > 30 分钟
-- 任务在 todo.md 中标记为 `[agent:developer]`
-- 用户说「帮我实现」「写一个脚本」「创建这个功能」
+Do NOT spawn when:
+- Task requires real-time decisions or user confirmation at each step
+- Task is under 30 minutes (complete directly instead)
+- Task is purely research or documentation (use researcher role)
 
-## 能力范围
+## Instructions
 
-- ✅ 读写代码文件（Bash / Python / Markdown）
-- ✅ 运行测试和验证脚本
-- ✅ 按 TDD 工作流实现功能
-- ✅ Git commit
-- ❌ 不做架构决策（需 AI 主导确认）
-- ❌ 不做生产环境变更
-
-## 启动命令
+### Step 1: Create the Task
 
 ```bash
 TASK_ID=$(bash agent-trace/tools/scripts/queue-init.sh \
-  --title "任务标题" \
+  --title "实现：<任务标题>" \
+  --role developer \
+  --project agent-trace)
+```
+
+Include in the task description:
+- Acceptance criteria (what done looks like)
+- Files to create or modify
+- Any constraints or dependencies
+
+### Step 2: Spawn the Agent
+
+```bash
+AGENT_ID=$(bash agent-trace/tools/scripts/agent-spawn.sh \
+  --role developer \
+  --task-id $TASK_ID)
+```
+
+Add `--worktree` flag if the task should be isolated in a git worktree:
+```bash
+AGENT_ID=$(bash agent-trace/tools/scripts/agent-spawn.sh \
+  --role developer \
+  --task-id $TASK_ID \
+  --worktree)
+```
+
+### Step 3: Monitor Progress
+
+```bash
+# Watch mode (refreshes automatically)
+bash agent-trace/tools/scripts/agent-monitor.sh --watch
+
+# Single status check
+bash agent-trace/tools/scripts/agent-monitor.sh
+```
+
+### Agent Execution Workflow (what the agent does)
+
+1. Read task from inbox (`system/agents/queue/<task-id>/`)
+2. Plan implementation (identify files, dependencies, test approach)
+3. Write failing tests first (RED phase)
+4. Implement minimal code to pass tests (GREEN phase)
+5. Refactor for clarity (IMPROVE phase)
+6. Verify all tests pass and coverage is acceptable
+7. Git commit with descriptive message
+8. Write completion message to outbox
+
+### Capabilities
+
+| Capability | Available |
+|-----------|-----------|
+| Read/write code files | Yes |
+| Run tests and validation scripts | Yes |
+| TDD workflow (RED/GREEN/IMPROVE) | Yes |
+| Git commit | Yes |
+| Architectural decisions | No — escalate to orchestrator |
+| Production environment changes | No |
+| Real-time user confirmation loops | No |
+
+### Completion Criteria
+
+The agent reports done when all of the following are true:
+- Feature implemented and all tests pass
+- Commit created (including test files)
+- Completion message written to outbox for orchestrator to read
+
+## Examples
+
+**Basic feature implementation:**
+
+```bash
+TASK_ID=$(bash agent-trace/tools/scripts/queue-init.sh \
+  --title "实现：sync-skills.sh 支持 --dry-run 参数" \
   --role developer \
   --project agent-trace)
 
@@ -45,12 +113,35 @@ AGENT_ID=$(bash agent-trace/tools/scripts/agent-spawn.sh \
   --role developer \
   --task-id $TASK_ID)
 
-# 监控进度
-bash agent-trace/tools/scripts/agent-monitor.sh
+bash agent-trace/tools/scripts/agent-monitor.sh --watch
 ```
 
-## 完成标准
+**Implementation followed by review (chained tasks):**
 
-- 功能实现并通过测试
-- 已 commit（含测试文件）
-- 向主 agent 发送完成消息
+```bash
+# Create both tasks upfront; reviewer depends on developer finishing
+TASK_DEV=$(bash agent-trace/tools/scripts/queue-init.sh \
+  --title "实现：queue-init.sh 优先级排序" \
+  --role developer \
+  --project agent-trace)
+
+TASK_REV=$(bash agent-trace/tools/scripts/queue-init.sh \
+  --title "审查：queue-init.sh 优先级排序" \
+  --role reviewer \
+  --project agent-trace \
+  --depends-on $TASK_DEV)
+
+bash agent-trace/tools/scripts/agent-spawn.sh --role developer --task-id $TASK_DEV
+bash agent-trace/tools/scripts/agent-monitor.sh --watch
+# Reviewer agent spawns automatically once dependency is satisfied
+```
+
+## Paired Scripts
+
+| Script | Purpose |
+|--------|---------|
+| `agent-trace/tools/scripts/queue-init.sh` | Create and enqueue the implementation task |
+| `agent-trace/tools/scripts/agent-spawn.sh` | Spawn the developer agent for the task |
+| `agent-trace/tools/scripts/agent-monitor.sh` | Monitor agent progress (use `--watch` for live view) |
+| `agent-trace/tools/scripts/agent-message.sh` | Read completion messages from outbox |
+| `agent-trace/tools/scripts/agent-kill.sh` | Terminate agent if needed |
