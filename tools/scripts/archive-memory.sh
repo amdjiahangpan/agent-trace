@@ -5,6 +5,7 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 MEMORY_DIR="${MEMORY_DIR:-$(cd "$SCRIPT_DIR/../../memory" && pwd)}"
+[[ -d "$MEMORY_DIR" ]] || { echo "ERROR: MEMORY_DIR '$MEMORY_DIR' does not exist" >&2; exit 1; }
 
 DRY_RUN=false
 SILENT=false
@@ -48,6 +49,10 @@ for file in "$MEMORY_DIR"/[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9].md; do
     echo "[dry-run] $filename → $(basename "$target")/"
   else
     mkdir -p "$target"
+    case "$target" in
+      "$MEMORY_DIR"/*) ;;
+      *) echo "ERROR: target '$target' escapes MEMORY_DIR, aborting" >&2; exit 1 ;;
+    esac
     mv "$file" "$target/"
   fi
 done
@@ -57,5 +62,5 @@ total=$((count_week + count_quarter + count_year))
 if [ "$total" -eq 0 ]; then
   [ "$SILENT" = true ] || echo "✅ memory/ 无需归档"
 else
-  echo "📦 已归档 $total 个文件（$count_week → week, $count_quarter → quarter, $count_year → year）"
+  [ "$SILENT" = true ] || echo "📦 已归档 $total 个文件（$count_week → week, $count_quarter → quarter, $count_year → year）"
 fi
