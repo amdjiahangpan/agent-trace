@@ -306,7 +306,7 @@ ls -la CLAUDE.md && ls .claude/commands/
 |------|------|------|
 | [Everything Claude Code (ECC)](https://github.com/affaan-m/everything-claude-code) | agents + skills 执行能力 | `/plugin install everything-claude-code@everything-claude-code` |
 | [Superpowers](https://github.com/obra/superpowers-marketplace) | 工作流守卫 skills | `/plugin install superpowers@superpowers-marketplace` |
-| [gstack](https://github.com/scopevale/gstack) | 15 角色 slash commands | 复制 `.md` 到 `.claude/commands/` |
+| [gstack](https://github.com/garrytan/gstack) | 15 角色 slash commands | 复制 `.md` 到 `.claude/commands/` |
 | [claude-dev-toolkit](https://github.com/anthropics/claude-code) | 开发工具集 | 待调研 |
 
 ---
