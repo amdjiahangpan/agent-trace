@@ -92,3 +92,6 @@ __pycache__/
 # 如果 workspace 是 git repo，需在 workspace root 的 .gitignore 中添加：
 #   .claude/skills/
 # =============================================================================
+
+# env-signal 去重日志（运行时状态，本地维护）
+system/.env-signals-processed

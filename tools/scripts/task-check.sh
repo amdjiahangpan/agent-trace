@@ -25,9 +25,35 @@ echo "- [今日] ${todo_count} 个待办，${agent_count} 个 [agent:*] 标记"
 { [ "$DAY_OF_MONTH" = "1" ] || [ "$DAY_OF_MONTH" = "16" ]; } && \
   echo "- [周期] Follow-up 合作对象提醒"
 
-# boss-signal 积累检查
+# boss-signal 积累检查（只统计上次整理日期之后的新增信号）
 MEMORY_DIR="$(cd "$SCRIPT_DIR/../../memory" && pwd)"
-boss_count=$(grep -r '\[boss-signal\]' "$MEMORY_DIR/" 2>/dev/null | wc -l || echo 0)
+RECURRING="$TASKS_DIR/recurring.md"
+
+# 从 recurring.md 提取上次 BOSS 整理日期（格式：YYYY-MM-DD）
+last_boss_date=""
+if [ -f "$RECURRING" ]; then
+  last_boss_date=$(grep -oP 'BOSS 画像整理\s*\|\s*\K[0-9]{4}-[0-9]{2}-[0-9]{2}' "$RECURRING" 2>/dev/null | head -1 || true)
+fi
+
+# 统计上次整理日期之后（不含当天）新增的 boss-signal
+boss_count=0
+if [ -n "$last_boss_date" ]; then
+  # 只扫描文件名中日期 > last_boss_date 的 memory 文件
+  while IFS= read -r -d '' f; do
+    fname=$(basename "$f" .md)
+    # 文件名格式 YYYY-MM-DD，字符串比较即可（ISO 8601 可直接比较）
+    if [[ "$fname" > "$last_boss_date" ]]; then
+      cnt=$(grep -c '\[boss-signal\]' "$f" 2>/dev/null || true)
+      boss_count=$((boss_count + cnt))
+    fi
+  done < <(find "$MEMORY_DIR" -name "[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9].md" -print0 2>/dev/null)
+else
+  # 无整理记录，回退到全量统计
+  boss_count=$(grep -r '\[boss-signal\]' "$MEMORY_DIR/" 2>/dev/null | wc -l || echo 0)
+fi
+
 if [ "$boss_count" -ge 5 ]; then
-  echo "- ⚠️ 检测到 ${boss_count} 个 boss-signal → 建议运行 /boss-signal-protocol"
+  echo "- ⚠️ 检测到 ${boss_count} 个未整理 boss-signal（${last_boss_date} 之后）→ 建议运行 /boss-signal-protocol"
+elif [ "$boss_count" -gt 0 ]; then
+  echo "- boss-signal：${last_boss_date} 后新增 ${boss_count} 条（未达整理阈值）"
 fi
