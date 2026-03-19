@@ -30,12 +30,12 @@
 
 ## ⚡ 两类 Agent 的区别（重要）
 
-### ECC 前台 Agent（Task 工具触发）
+### 前台 Agent（Task 工具触发）
 
 通过 Claude Code 的 `Task` 工具调用，在当前会话内同步运行：
 
-| ECC Agent | 触发方式 | 用途 |
-|-----------|---------|------|
+| Agent | 触发方式 | 用途 |
+|-------|---------|------|
 | `planner` | Task 工具 | 规划功能实现方案 |
 | `architect` | Task 工具 | 系统设计和架构决策 |
 | `code-reviewer` | Task 工具 | 代码质量审查 |

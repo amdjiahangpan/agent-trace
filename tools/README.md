@@ -25,10 +25,19 @@ tools/
 
 ---
 
-## 本工作区的 ECC 使用偏好
+## 工具优先级顺序
 
-> 本工作区基于 Everything Claude Code（ECC）构建。ECC 完整文档（13 agents + 44 skills）见 `~/.claude/rules/`。
-> 本节**仅记录**本工作区对 ECC 的特殊偏好和使用约定。
+```
+1. 已安装插件的 skills/agents（根据任务类型选择合适插件）
+   ↓ 流程类：需求精化 → 计划 → TDD → 验收
+   ↓ 执行类：代码审查、安全扫描、E2E 测试等
+
+2. WebSearch 最佳实践（没有合适 skill 时）
+   ↓ 搜索行业标准、最佳实践、真实案例
+
+3. 通用知识（简单任务）
+   ↓ 简单任务无需专业 skill
+```
 
 ### 模型选择偏好
 
@@ -38,32 +47,12 @@ tools/
 | 后台 developer / reviewer / tester | sonnet | 代码任务的最优性价比 |
 | 高频轻量任务 | haiku | 简单问答、格式转换 |
 
-### Skill 优先级顺序（含 Superpowers）
-
-```
-1. Superpowers workflow skills（流程守卫层）
-   ↓ 开发任务前检查：brainstorming → writing-plans → tdd → verification
-
-2. ECC skills/agents（能力执行层）
-   ↓ 13 agents + 56+ skills 是核心执行能力
-
-3. WebSearch 最佳实践（没有合适 skill 时）
-   ↓ 搜索行业标准、最佳实践、真实案例
-
-4. 通用知识（简单任务）
-   ↓ 简单任务无需专业 skill
-```
-
-**两者分工**：Superpowers 管流程纪律，ECC 提供执行能力。
-
 ### 何时主动搜索（WebSearch）
 
 - Boss 对第一次输出不满意
 - 没有现成 skill 覆盖的场景
 - 任务需要最新行业最佳实践
 - 需要参考真实案例/模板
-
-**不需要搜索**：ECC 已有完美 skill 时 / 任务很简单时 / Boss 明确说不搜索时
 
 ---
 
@@ -91,8 +80,8 @@ tools/
 ### 主动性原则
 
 收到任务时自动执行：
-1. 判断是否为开发任务 → 是则先走 Superpowers 流程守卫
-2. 检查 ECC skills — 选择对应的专业 agent/skill 执行
+1. 判断是否为开发任务 → 选择合适的工作流
+2. 检查已安装插件 — 选择对应的专业 agent/skill 执行
 3. 简要告知 — 一句话说明使用了什么
 
 ### 透明度原则（只说关键决策）
@@ -103,13 +92,13 @@ tools/
 ❌ 过度详细：
 - "我先用 Grep 搜索，然后用 Read 读取，再用 Edit 修改..."
 
-### 集成工作流（Superpowers + ECC）
+### 典型工作流
 
-| 任务类型 | Superpowers 流程层 | ECC 执行层 |
-|---------|-----------------|-----------|
-| 新功能开发 | brainstorming → writing-plans → tdd → verification | planner agent → /tdd → code-reviewer agent |
-| Bug 修复 | systematic-debugging → tdd → verification | /tdd → code-reviewer agent |
-| 并行多任务 | dispatching-parallel-agents | bg-agents via tools/scripts/ |
+| 任务类型 | 流程 |
+|---------|------|
+| 新功能开发 | 需求精化 → 计划 → TDD → 代码审查 → 验收 |
+| Bug 修复 | 根因分析 → TDD → 代码审查 |
+| 并行多任务 | bg-agents via tools/scripts/ |
 
 ---
 
@@ -135,4 +124,4 @@ tools/
 
 ---
 
-*ECC 完整参考见 `~/.claude/rules/` 和 `~/.claude/agents/`*
+*插件参考见各插件文档；编排层脚本参考见 [system/soul/AGENTS.md](../system/soul/AGENTS.md)*

@@ -12,7 +12,7 @@
 
 #### 任务接收时，自动执行：
 
-1. **检查 skills** - 查看 everything-claude-code 是否有适合的 skill/agent
+1. **检查 skills** - 查看已安装插件是否有适合的 skill/agent
 2. **选择最优方案** - 选择最专业的工具/方法
 3. **简要告知** - 告诉 Boss："我使用 X skill/agent..."
 
@@ -84,7 +84,7 @@
 
 #### 无需搜索场景（CAN 跳过）
 
-- everything-claude-code 已有完美的 skill
+- 已安装插件有完美的 skill 覆盖此场景
 - 任务很简单，不需要外部参考
 - Boss 明确说"不要搜索，就按我说的做"
 - 用户提供的信息（直接引用，注明"来源：用户提供"）
@@ -125,20 +125,15 @@
 ### Skill 优先级（Priority）
 
 ```
-1. Superpowers workflow skills（流程守卫）
-   ↓ 开发类任务必须先过流程门：brainstorming → writing-plans → tdd → verification
+1. 已安装插件的 skills/agents
+   ↓ 根据任务类型选择：流程守卫类（需求精化/TDD/验收）或执行类（审查/测试/文档）
 
-2. ECC skills/agents（能力执行层，最高优先级）
-   ↓ 13 agents + 56+ skills 是核心执行能力
-
-3. WebSearch 最佳实践（没有合适 skill 时）
+2. WebSearch 最佳实践（没有合适 skill 时）
    ↓ 搜索行业标准、最佳实践、真实案例
 
-4. 通用知识（简单任务）
+3. 通用知识（简单任务）
    ↓ 基础任务不需要专业 skill
 ```
-
-> Superpowers 管流程纪律，ECC 提供执行能力，两者分层互补不冲突。
 
 ---
 

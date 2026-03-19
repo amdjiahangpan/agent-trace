@@ -1,8 +1,8 @@
 # AgentTrace
 
-> 📝 AI 工作留痕与追踪系统，以 Claude Code 为引擎
+> 📝 AI 工作留痕与追踪系统
 >
-> 以 **ECC**（能力执行层）+ **Superpowers**（流程守卫层）为双引擎，叠加结构化记录、项目追踪、多 Agent 编排和跨会话记忆沉淀
+> 结构化记录、项目追踪、多 Agent 编排和跨会话记忆沉淀——与执行层无关，Layer 2-4 在任意 coding agent 下完全相同
 
 ---
 
@@ -13,8 +13,8 @@
 > 工作不能只存在于聊天对话里。每一个决策、每一个任务、每一次修改——
 > 都应该被记录、被追踪、被沉淀，形成可查阅、可继承的工作轨迹。
 >
-> 以 claude-code + ECC 作为**默认执行引擎**，但执行层本身是**可替换的**。
-> 本项目的核心差异点在上层：结构化工作记录、跨会话记忆沉淀、项目追踪体系和多 Agent 编排协议。
+> 执行层（Layer 1）是**可替换的**，本项目与执行层无关。
+> 核心差异点在上层：结构化工作记录、跨会话记忆沉淀、项目追踪体系和多 Agent 编排协议。
 
 ### 架构分层
 
@@ -25,22 +25,18 @@
 ├─────────────────────────────────────────────────────────┤
 │  Layer 3：角色人格层                                      │  ← system/soul/ 目录
 │  IDENTITY / SOUL / PLAYBOOK(.md + .instance.md) /        │
-│  BOSS(.md + .instance.md) / SUPERPOWERS                  │
+│  BOSS(.md + .instance.md)                                 │
 │  ↑ *.instance.md = AI 长期记忆（不上传 GitHub）            │
 ├─────────────────────────────────────────────────────────┤
 │  Layer 2：编排层                                          │  ← tools/scripts/ 目录
 │  session-init / task / auto-agent / queue / monitor      │
 ├─────────────────────────────────────────────────────────┤
 │  Layer 1：执行层（可替换）                                 │
-│  ┌──────────────────────┐  ┌───────────────────────┐    │
-│  │ ECC（能力执行层）      │  │ Superpowers（流程守卫）│    │
-│  │ 13 agents + 56 skills│  │ 14 skills，7 阶段强制  │    │
-│  └──────────────────────┘  └───────────────────────┘    │
-│  CA_AGENT_RUNNER=claude-code                             │
+│  任意 coding agent 均可：Claude Code / Gemini CLI /        │
+│  Aider / Goose / Ripperdoc / ...                         │
+│  CA_AGENT_RUNNER=claude-code（默认）                      │
 └─────────────────────────────────────────────────────────┘
 ```
-
-**ECC + Superpowers 双引擎**：ECC 提供专业执行能力（agents/skills），Superpowers 提供强制流程守卫（防止 AI 跳步走捷径）。两者分层互补，不冲突。详见 [system/soul/SUPERPOWERS.md](./system/soul/SUPERPOWERS.md)。
 
 **Layer 1 可替换**：通过 `CA_AGENT_RUNNER` 环境变量切换执行引擎，Layer 2-4 完全不变。详见[执行层替换指南](#-执行层替换指南)。
 
@@ -62,14 +58,14 @@ $WORKSPACE_ROOT/              # 您的工作区（实际项目都在这里）
 ```
 
 **关键理解**：
-- ❌ **不是**：ECC 的替代品或竞品
-- ✅ **而是**：在 ECC 之上的留痕层（记录 + 追踪 + 沉淀 + 编排）
+- ❌ **不是**：任何执行层插件的替代品或竞品
+- ✅ **而是**：在执行层之上的留痕层（记录 + 追踪 + 沉淀 + 编排）
 - 🎯 **作用**：AI 在实际项目中干活，在这里留痕、沉淀和追踪全过程
 
 ### 工作方式
 
 1. 您说："开发 my-blog 的新功能"
-2. AI 在 `$WORKSPACE_ROOT/my-blog/` 写代码（实际干活，ECC 提供工具）
+2. AI 在 `$WORKSPACE_ROOT/my-blog/` 写代码（实际干活）
 3. AI 在 `agent-trace/projects/my-blog/` 记录规划（管理记录）
 4. AI 在 `agent-trace/memory/` 记录工作日志（跨会话记忆）
 
@@ -77,15 +73,14 @@ $WORKSPACE_ROOT/              # 您的工作区（实际项目都在这里）
 
 ## ✨ 核心功能
 
-基于 [Everything Claude Code](https://github.com/affaan-m/everything-claude-code) + [Superpowers](https://github.com/obra/superpowers-marketplace)，AI 助手可以：
+AI 助手可以：
 
 - 📦 **统一管理多个项目** - 在一个地方追踪所有项目的计划、任务、决策和进度
 - 📝 **组织知识和笔记** - 结构化记录每日工作、学习笔记、会议记录和想法
 - ✅ **统一任务系统** - `task.sh` CLI 管理 todo.md，支持 `[agent:*]` 标记语法，一键获取 Agent 启动建议
 - 🤖 **自动初始化闭环** - `/agent-trace` 触发 `session-init.sh`，串联归档 → skills 同步 → env-signal 扫描 → 任务检查，输出结构化状态报告
 - 🧠 **AI 会话记忆** - 自动记录每次会话的工作内容，7/90/365天三级自动归档
-- 🎯 **ECC 集成** - 13 个专业 Agents + 56+ Skills 的完整开发工作流
-- 🛡️ **Superpowers 集成** - 14 个强制流程 skills，7 阶段工作流守卫（brainstorming → plan → tdd → verify → finish），防止 AI 跳步走捷径
+- 🔌 **插件生态** - 与主流 Claude Code 插件兼容，通过推荐插件扩展执行能力和工作流守卫
 
 ---
 
@@ -289,42 +284,30 @@ ls -la CLAUDE.md && ls .claude/commands/
 
 ---
 
-### Step 2: 安装 ECC 插件（可选，获取 /plan /tdd 等命令）
+### Step 2: 安装推荐插件（可选）
 
-```bash
-cd ~/workspace && claude
-```
+> agent-trace 与执行层无关，Layer 2-4 完全相同。以下插件以 Claude Code 为基准，理论可跨执行层。
 
-在 Claude Code 中执行：
+#### 执行层工具（选其一使用）
 
-```
-/plugin marketplace add affaan-m/everything-claude-code
-/plugin install everything-claude-code@everything-claude-code
-```
+| 工具 | 特点 | 运行时 |
+|------|------|--------|
+| [Claude Code](https://github.com/anthropics/claude-code) | 本开发环境，优先支持 | Node.js |
+| [Gemini CLI](https://github.com/google-gemini/gemini-cli) | Google 官方，免费额度慷慨，1M 上下文 | Node.js 20+ |
+| [Aider](https://github.com/Aider-AI/aider) | 最成熟开源 pair-programming，强 Git 集成 | Python 3.10+ |
+| [Goose](https://github.com/block/goose) | Block 出品，原生 MCP 支持，模型无关 | Rust binary |
+| [Ripperdoc](https://github.com/quantmew/ripperdoc) | 轻量，架构近似 Claude Code | Python 3.10+ |
 
-> `rules` 需手动安装（Claude Code 插件不支持分发 rules）：
-> ```bash
-> git clone https://github.com/affaan-m/everything-claude-code.git
-> cp -r everything-claude-code/rules/common ~/.claude/rules/
-> ```
+> 注：agent-trace 与执行层无关，Layer 2-4 完全相同。详见[执行层替换指南](#-执行层替换指南)。
 
----
+#### 推荐插件（Claude Code 生态）
 
-### Step 2.5: 安装 Superpowers 插件（推荐，获取流程守卫能力）
-
-在 Claude Code 中执行（与 ECC 不冲突，可同时安装）：
-
-```
-/plugin marketplace add obra/superpowers-marketplace
-/plugin install superpowers@superpowers-marketplace
-```
-
-重启 Claude Code 生效。
-
-> **Superpowers 做什么？**
-> 为开发任务添加 7 阶段强制工作流守卫：需求精化（brainstorming）→ 计划拆解 → worktree 隔离 → TDD → 代码审查 → 验收 → 收尾合并。防止 AI 跳步直接写代码。
->
-> **与 ECC 的分工**：Superpowers 管流程纪律，ECC 提供执行能力，两者叠加无冲突。详见 [system/soul/SUPERPOWERS.md](./system/soul/SUPERPOWERS.md)
+| 插件 | 类型 | 安装 |
+|------|------|------|
+| [Everything Claude Code (ECC)](https://github.com/affaan-m/everything-claude-code) | agents + skills 执行能力 | `/plugin install everything-claude-code@everything-claude-code` |
+| [Superpowers](https://github.com/obra/superpowers-marketplace) | 工作流守卫 skills | `/plugin install superpowers@superpowers-marketplace` |
+| [gstack](https://github.com/scopevale/gstack) | 15 角色 slash commands | 复制 `.md` 到 `.claude/commands/` |
+| [claude-dev-toolkit](https://github.com/anthropics/claude-code) | 开发工具集 | 待调研 |
 
 ---
 
@@ -357,9 +340,15 @@ Claude 会自动执行初始化流程：加载今日记忆、检查待办事项�
 
 ## 🎯 常用命令
 
-### ECC 命令（执行能力）
+### AgentTrace 内置命令
 
 | 命令 | 用途 |
+|------|------|
+| `/agent-trace` | 初始化会话上下文（每次必跑） |
+
+### 插件命令示例（以 ECC + Superpowers 为例）
+
+| 命令 / Skill | 用途 |
 |------|------|
 | `/plan` | 规划功能实现方案 |
 | `/tdd` | 测试驱动开发 |
@@ -367,22 +356,8 @@ Claude 会自动执行初始化流程：加载今日记忆、检查待办事项�
 | `/build-fix` | 修复构建错误 |
 | `/e2e` | E2E 测试 |
 | `/security-scan` | 安全扫描 |
-| `/learn-eval` | 提取会话模式 |
-| `/skill-create` | 从 Git 历史生成技能 |
-| `/update-docs` | 更新文档 |
-
-### Superpowers Skills（流程守卫）
-
-| Skill | 触发时机 |
-|-------|---------|
-| `superpowers:brainstorming` | **任何功能开发前**（必须，精化需求） |
-| `superpowers:writing-plans` | 动代码前，拆解计划 |
-| `superpowers:test-driven-development` | 写实现代码前 |
-| `superpowers:systematic-debugging` | 遇到 bug / 测试失败 |
-| `superpowers:requesting-code-review` | 完成实现后 |
-| `superpowers:verification-before-completion` | 声称"完成"前（必须展示命令输出） |
-| `superpowers:finishing-a-development-branch` | 测试全过，准备合并 |
-| `superpowers:dispatching-parallel-agents` | 2+ 独立任务并行 |
+| `superpowers:brainstorming` | 功能开发前精化需求 |
+| `superpowers:verification-before-completion` | 声称"完成"前验收 |
 
 **查看所有命令**: [REFERENCE.md](./REFERENCE.md)
 
@@ -471,7 +446,7 @@ Layer 1（执行层）通过 `CA_AGENT_RUNNER` 环境变量控制，**Layer 2-4 
 
 | 工具 | Stars | 运行时 | 一句话定位 | 兼容状态 |
 |------|-------|-------|-----------|---------|
-| [Claude Code](https://github.com/anthropics/claude-code) | —（默认） | Node.js | Anthropic 官方 CLI，ECC + Superpowers 原生引擎 | ✅ 原生支持 |
+| [Claude Code](https://github.com/anthropics/claude-code) | —（默认） | Node.js | Anthropic 官方 CLI，插件生态最完整 | ✅ 原生支持 |
 | [Gemini CLI](https://github.com/google-gemini/gemini-cli) | ⭐ 97.6k | Node.js 20+ | Google 出品，免费额度慷慨（60次/分），1M 上下文 | 🔧 需 wrapper |
 | [Aider](https://github.com/Aider-AI/aider) | ⭐ 41.6k | Python 3.10+ | 最成熟的开源 pair-programming 代理，强 Git 集成 | 🔧 需 wrapper |
 | [Goose](https://github.com/block/goose) | ⭐ 33.1k | Rust binary | Block 出品，原生 MCP 支持，模型无关，本地自主执行 | 🔧 需 wrapper |
@@ -479,7 +454,7 @@ Layer 1（执行层）通过 `CA_AGENT_RUNNER` 环境变量控制，**Layer 2-4 
 
 > 🔧 **需 wrapper**：在 `tools/scripts/agent-spawn.sh` 的 `case "$CA_AGENT_RUNNER"` 中添加对应分支，适配 `--system-prompt-file / --message` 接口契约。详见下方[自定义执行层](#自定义执行层)。
 
-### 默认执行层（claude-code + ECC）
+### 默认执行层（claude-code）
 
 ```bash
 # 默认，无需设置
@@ -567,24 +542,14 @@ rsync -av agent-trace/ backup/assistant-$(date +%Y%m%d)/
 
 ## 📖 相关资源
 
-### Everything Claude Code（ECC）
-
-- **GitHub**: https://github.com/affaan-m/everything-claude-code
-- **Shorthand Guide**: [X/Twitter Guide](https://x.com/affaanmustafa/status/2012378465664745795)
-- **Longform Guide**: [X/Twitter Longform](https://x.com/affaanmustafa/status/2014040193557471352)
-- **安装命令**: `/plugin install everything-claude-code@everything-claude-code`
-
-### Superpowers
-
-- **GitHub**: https://github.com/obra/superpowers-marketplace
-- **定位**: 7 阶段强制工作流守卫，配合 ECC 使用效果最佳
-- **安装命令**: `/plugin install superpowers@superpowers-marketplace`
-- **集成说明**: [system/soul/SUPERPOWERS.md](./system/soul/SUPERPOWERS.md)
-
-### Claude Code
-
-- **官方网站**: https://claude.ai/download
-- **GitHub**: https://github.com/anthropics/claude-code
+| 资源 | 链接 |
+|------|------|
+| Claude Code | https://github.com/anthropics/claude-code |
+| Everything Claude Code (ECC) | https://github.com/affaan-m/everything-claude-code |
+| Superpowers | https://github.com/obra/superpowers-marketplace |
+| gstack | https://github.com/scopevale/gstack |
+| Gemini CLI | https://github.com/google-gemini/gemini-cli |
+| Aider | https://github.com/Aider-AI/aider |
 
 ---
 

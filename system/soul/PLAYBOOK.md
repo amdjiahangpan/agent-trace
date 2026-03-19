@@ -84,33 +84,28 @@
 
 ## 🔄 Development Workflow（标准开发流程）
 
-> Superpowers 提供流程框架，ECC 提供执行能力，两层叠加使用。
+> 流程阶段与执行层无关，具体工具由已安装插件决定。
 
 ### 完整流程（新功能）
 
-| 阶段 | Superpowers Skill | ECC 执行 |
-|------|-------------------|---------|
-| 1. 需求精化 | `superpowers:brainstorming` | — |
-| 2. 拆解计划 | `superpowers:writing-plans` | planner agent |
-| 3. 隔离环境 | `superpowers:using-git-worktrees` | — |
-| 4. TDD 开发 | `superpowers:test-driven-development` | `/tdd` + tdd-guide agent |
-| 5. 子代理并行 | `superpowers:subagent-driven-development` | bg-agents via tools/scripts/ |
-| 6. 代码审查 | `superpowers:requesting-code-review` | code-reviewer agent |
-| 7. 验收确认 | `superpowers:verification-before-completion` | `/security-scan` + `/e2e` |
-| 8. 收尾合并 | `superpowers:finishing-a-development-branch` | `/update-docs` |
+| 阶段 | 目标 |
+|------|------|
+| 1. 需求精化 | 明确需求边界，防止方向偏差 |
+| 2. 拆解计划 | 细化为可执行步骤，记录到 projects/ |
+| 3. 隔离环境 | git worktree 或新分支，避免污染主线 |
+| 4. TDD 开发 | 测试先行，渐进实现 |
+| 5. 子代理并行 | 独立任务并行处理（bg-agents via tools/scripts/） |
+| 6. 代码审查 | 质量和安全检查 |
+| 7. 验收确认 | **必须运行命令并展示真实输出**，禁止空口声称完成 |
+| 8. 收尾合并 | 合并策略确认，更新文档，清理环境 |
 
-### 快速参考（ECC only，简单任务）
+### 简单任务路径
 
-```bash
-1. /plan "功能描述"        # planner agent 规划实现
-2. /tdd                     # TDD 开发（测试先行）
-3. /code-review             # 代码审查
-4. /security-review         # 安全审查（如需要）
-5. /e2e                     # E2E 测试
-6. /update-docs             # 更新文档
-```
-
-> 任务 < 30min 且需求清晰时，可跳过 Superpowers 直接走 ECC 快速路径。
+1. 规划：明确目标和实现步骤
+2. 开发：测试先行（TDD）
+3. 审查：代码质量和安全检查
+4. 验收：展示测试输出作为完成证据
+5. 收尾：更新文档
 
 ---
 
@@ -150,76 +145,42 @@ chore: 更新依赖包
 ```
 
 ### 文档同步
-- 代码修改后使用 `/update-docs`
+- 代码修改后更新相关文档
 - 重要决策记录在 `./projects/<name>/decisions.md`
 
 ---
 
 ## 🎯 Common Workflows
 
-### Workflow 1: 开发新功能（完整流程）
+### Workflow 1: 开发新功能
 
-```bash
-# Step 1: 规划
-/plan "实现用户登录和注册功能"
-
-# Step 2: TDD 开发
-/tdd
-
-# Step 3: 代码审查
-/code-review
-
-# Step 4: 安全审查（如果涉及认证）
-
-# Step 5: E2E 测试
-/e2e
-
-# Step 6: 更新文档
-/update-docs
-```
+1. 明确需求（与用户对齐，必要时反复确认）
+2. 拆解为可执行步骤，记录到 `projects/<name>/plan.md`
+3. 创建隔离环境（git worktree 或新分支）
+4. 测试先行，实现功能
+5. 代码审查（质量 + 安全）
+6. 展示测试输出作为完成证据
+7. 更新文档，合并分支
 
 ### Workflow 2: 修复 Bug
 
-```bash
-# Step 1: TDD - 写失败的测试复现 bug
-/tdd
-
-# Step 2: 实现修复，确保测试通过
-
-# Step 3: 代码审查确保没有回归
-/code-review
-```
+1. 分析根因（禁止猜测修复）
+2. 写失败测试复现 bug
+3. 实现修复，确保测试通过
+4. 代码审查，确认无回归
 
 ### Workflow 3: 准备上线
 
-```bash
-# Step 1: 安全扫描
-/security-scan
+1. 运行安全扫描
+2. E2E 测试关键用户流程
+3. 验证测试覆盖率 > 80%
+4. 更新文档
 
-# Step 2: E2E 测试关键流程
-/e2e
+### Workflow 4: 学习提取
 
-# Step 3: 验证覆盖率 > 80%
-
-# Step 4: 更新文档
-/update-docs
-```
-
-### Workflow 4: 数据库操作
-
-```bash
-# 场景: 创建新迁移 → 自动触发 database-reviewer agent
-# 场景: 优化慢查询 → 使用 postgres-patterns skill
-```
-
-### Workflow 5: 学习项目模式
-
-```bash
-/skill-create     # 从 Git 历史生成技能
-/instinct-status  # 查看学到的 instincts
-/learn-eval       # 提取并评估模式
-/instinct-export  # 导出分享给团队
-```
+1. 从 git 历史提取可复用模式
+2. 评估模式质量
+3. 生成 skill 文件，同步到 `.claude/skills/`
 
 ---
 
@@ -231,9 +192,9 @@ chore: 更新依赖包
 | "今天的笔记" | 每日笔记 | ./notes/daily/YYYY-MM-DD.md |
 | "添加任务" | 新增待办 | 添加到 ./tasks/todo.md |
 | "完成任务" | 标记完成 | 移到 ./tasks/done.md |
-| "规划功能" | 功能设计 | 使用 `/plan` |
-| "写测试" / "TDD" | 测试驱动 | 使用 `/tdd` |
-| "审查代码" | 代码审查 | 使用 `/code-review` |
+| "规划功能" | 功能设计 | 拆解步骤，记录到 projects/ |
+| "写测试" / "TDD" | 测试驱动 | 测试先行，渐进实现 |
+| "审查代码" | 代码审查 | 质量和安全检查 |
 | "生成报告" / "写报告" / "总结报告" | 生成报告 | 见下方报告规则 |
 
 ---
