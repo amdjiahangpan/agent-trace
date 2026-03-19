@@ -309,6 +309,17 @@ ls -la CLAUDE.md && ls .claude/commands/
 | [gstack](https://github.com/garrytan/gstack) | 15 角色 slash commands | 复制 `.md` 到 `.claude/commands/` |
 | [claude-dev-toolkit](https://github.com/anthropics/claude-code) | 开发工具集 | 待调研 |
 
+#### 安装插件后的分层设计
+
+AgentTrace 采用「公共模板 + 个人实例」分层管理插件规范：
+
+| 层级 | 文件 | 内容 | 是否上传 |
+|------|------|------|---------|
+| 公共模板 | `system/soul/PLAYBOOK.md` | 插件条目的**格式标准**（空表） | ✅ 上传 |
+| 个人实例 | `system/soul/PLAYBOOK.instance.md` | 该插件的**实际用法**（填充表） | ❌ 不上传 |
+
+>安装插件后，Claude 会自动将使用规范写入 `PLAYBOOK.instance.md`。
+
 ---
 
 ### Step 3: 首次启动，运行 /agent-trace 初始化
