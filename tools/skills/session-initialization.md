@@ -74,8 +74,9 @@ Read these files simultaneously:
 3. `system/soul/PLAYBOOK.instance.md` — known issues, personal SOP, env fixes
 4. `memory/YYYY-MM-DD.md` (today) — create from template if missing
 5. `memory/YYYY-MM-DD.md` (yesterday) — prior session context
-6. `tasks/todo.md` — pending tasks and date-based reminders
+6. `tasks/todo.md` — pending tasks
 7. `tasks/recurring.md` — periodic trigger schedule
+8. `tasks/schedule.md` — event calendar (shows events from today-14 days onward)
 
 ### Step 5: Check Periodic Triggers
 
@@ -86,7 +87,7 @@ After loading `tasks/recurring.md`, evaluate:
 | Today is Monday | Remind: generate weekly report → `notes/reports/weekly/YYYY-WNN-MM-DD.md` |
 | Today is 1st of month | Remind: generate monthly summary → `notes/reports/monthly/YYYY-MM.md` |
 | Today is 1st or 16th | Remind: follow up with collaborators |
-| A todo.md entry has today as reminder date | Notify user |
+| A schedule.md entry has today as its reminder date | Notify user of the event |
 | Unprocessed `[boss-signal]` count ≥5 | Show ⚠️ consolidation suggestion |
 | `system/soul/PLAYBOOK.instance.md` >200 lines | Suggest compact |
 

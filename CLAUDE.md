@@ -28,6 +28,7 @@ agent-trace/
 │   └── activities/    ← 活动文档（策划方案、参会记录、反馈复盘）
 ├── projects/          ← 项目管理文档（plan/tasks/decisions/progress）
 ├── tasks/             ← 快速任务追踪（todo/in-progress/done/backlog）
+│   └── schedule.md   ← 日程表（持久化，所有活动按日期升序，历史保留）
 ├── _archive/          ← 回收站（删除文件自动备份，保留 30 天）
 ├── tools/             ← 工具箱（skills + scripts）
 │   ├── README.md      ← 工具箱索引
@@ -138,17 +139,18 @@ agent-trace/
 ### 第一层补充：每次会话必查（并行，读完 soul/ 后立即执行）
 
 ```
-8. 读取 agent-trace/tasks/todo.md        → 检查当日是否有待触发的提醒或日程
+8. 读取 agent-trace/tasks/todo.md        → 检查当日是否有待处理的普通任务
 9. 读取 agent-trace/tasks/recurring.md   → 确认今天是否到达周期任务触发日
+10. 读取 agent-trace/tasks/schedule.md   → 检查今日提醒日的日程事件
 ```
 
-> `/agent-trace` 命令执行「完整初始化」时，将上述第一层（7 项）和第一层补充（2 项）合并为一次并行读取。
+> `/agent-trace` 命令执行「完整初始化」时，将上述第一层（7 项）和第一层补充（3 项）合并为一次并行读取。
 
 **触发规则（读完后自动判断）**：
 - 今天是周一 → 提醒生成 Agent 调研周报，输出至 `notes/reports/weekly/YYYY-WNN-MM-DD.md`
 - 今天是每月 1 日 → 提醒生成月度总结报告，输出至 `notes/reports/monthly/YYYY-MM.md`
 - 今天是每月 1 日或 16 日 → 提醒 Follow-up 合作对象
-- 今天在 `tasks/todo.md` 日程条目的提醒日 → 主动告知用户
+- 今天是 `tasks/schedule.md` 某条目的**提醒日** → 主动告知用户
 - BOSS 信号 ≥5 条 → 在状态报告中输出 ⚠️ 整理建议（详见 recurring.md 系统维护任务）
 
 ### 第二层：按需加载（有对应任务时读）
