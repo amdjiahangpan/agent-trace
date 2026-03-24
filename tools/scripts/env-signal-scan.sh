@@ -8,6 +8,7 @@
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+source "$SCRIPT_DIR/lib/config.sh"
 MEMORY_DIR="${MEMORY_DIR:-$(cd "$SCRIPT_DIR/../../memory" && pwd)}"
 PLAYBOOK_INSTANCE="${PLAYBOOK_INSTANCE:-$(cd "$SCRIPT_DIR/../../system/soul" && pwd)/PLAYBOOK.instance.md}"
 PROCESSED_LOG="${PROCESSED_LOG:-$(cd "$SCRIPT_DIR/../../system" && pwd)/.env-signals-processed}"
@@ -21,8 +22,8 @@ new_count=0
 
 for i in $(seq 0 6); do
   filedate=$(date -d "$i days ago" +%Y-%m-%d)
-  memfile="$MEMORY_DIR/$filedate.md"
-  [ -f "$memfile" ] || continue
+  memfile=$(find_memory_file "$MEMORY_DIR" "$filedate")
+  [ -n "$memfile" ] || continue
 
   while IFS= read -r line; do
     if [[ "$line" == *"[env-signal]"* ]]; then

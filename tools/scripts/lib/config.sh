@@ -29,6 +29,31 @@ CA_AGENT_RUNNER="${CA_AGENT_RUNNER:-claude-code}"
 
 # ── 工具函数 ──────────────────────────────────────────────────────────────
 
+# 查找指定日期的 memory 文件
+# memory/ 有两种布局：
+#   1. 根目录：memory/YYYY-MM-DD.md（旧文件）
+#   2. 周子目录：memory/YYYY-WNN/YYYY-MM-DD.md（archive-memory.sh 归档后）
+# 优先返回根目录文件；若不存在则查 YYYY-WNN/ 子目录。
+# 用法：find_memory_file <MEMORY_DIR> <YYYY-MM-DD>
+# 返回：文件绝对路径（找到）或空字符串（未找到）
+find_memory_file() {
+    local mem_dir="$1"
+    local datestr="$2"
+    local root_file="$mem_dir/$datestr.md"
+    if [ -f "$root_file" ]; then
+        echo "$root_file"
+        return
+    fi
+    local week
+    week=$(date -d "$datestr" +%G-W%V 2>/dev/null) || return
+    local week_file="$mem_dir/$week/$datestr.md"
+    if [ -f "$week_file" ]; then
+        echo "$week_file"
+        return
+    fi
+    echo ""
+}
+
 # 生成随机 ID 后缀（6 位十六进制）
 generate_id_suffix() {
     python3 -c 'import os; print(os.urandom(3).hex())'

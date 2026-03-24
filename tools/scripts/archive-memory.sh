@@ -19,34 +19,55 @@ done
 TODAY_TS=$(date +%s)
 count_week=0; count_quarter=0; count_year=0
 
-for file in "$MEMORY_DIR"/[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9].md; do
-  [ -f "$file" ] || continue
+# 归档单个文件的函数
+archive_file() {
+  local file="$1"
+  [ -f "$file" ] || return 0
+  local filename
   filename=$(basename "$file")
-  filedate="${filename%.md}"
+  local filedate="${filename%.md}"
 
-  file_ts=$(date -d "$filedate" +%s 2>/dev/null) || continue
-  age=$(( (TODAY_TS - file_ts) / 86400 ))
+  local file_ts
+  file_ts=$(date -d "$filedate" +%s 2>/dev/null) || return 0
+  local age=$(( (TODAY_TS - file_ts) / 86400 ))
 
+  local target=""
   if [ "$age" -gt 365 ]; then
-    year="${filedate:0:4}"
+    local year="${filedate:0:4}"
     target="$MEMORY_DIR/$year"
-    ((count_year++)) || true
+    count_year=$((count_year+1))
   elif [ "$age" -gt 90 ]; then
-    year="${filedate:0:4}"
-    month="${filedate:5:2}"
-    quarter=$(( (10#$month - 1) / 3 + 1 ))
+    local year="${filedate:0:4}"
+    local month="${filedate:5:2}"
+    local quarter=$(( (10#$month - 1) / 3 + 1 ))
     target="$MEMORY_DIR/${year}-Q${quarter}"
-    ((count_quarter++)) || true
+    count_quarter=$((count_quarter+1))
   elif [ "$age" -gt 7 ]; then
+    local week
     week=$(date -d "$filedate" +%G-W%V)
     target="$MEMORY_DIR/$week"
-    ((count_week++)) || true
+    count_week=$((count_week+1))
   else
-    continue
+    return 0
+  fi
+
+  # 文件已在目标目录，无需移动
+  local current_dir
+  current_dir=$(dirname "$file")
+  if [ "$current_dir" = "$target" ]; then
+    # 已在正确位置，扣除计数
+    if [ "$age" -gt 365 ]; then
+      count_year=$((count_year-1))
+    elif [ "$age" -gt 90 ]; then
+      count_quarter=$((count_quarter-1))
+    else
+      count_week=$((count_week-1))
+    fi
+    return 0
   fi
 
   if [ "$DRY_RUN" = true ]; then
-    echo "[dry-run] $filename → $(basename "$target")/"
+    echo "[dry-run] ${file#$MEMORY_DIR/} → $(basename "$target")/"
   else
     mkdir -p "$target"
     case "$target" in
@@ -55,6 +76,16 @@ for file in "$MEMORY_DIR"/[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9].md; do
     esac
     mv "$file" "$target/"
   fi
+}
+
+# 处理根目录的 YYYY-MM-DD.md 文件
+for file in "$MEMORY_DIR"/[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9].md; do
+  archive_file "$file"
+done
+
+# 处理已在 YYYY-WNN/ 子目录中的文件（可能需要进一步归档到 Q 或 year 层）
+for file in "$MEMORY_DIR"/[0-9][0-9][0-9][0-9]-W[0-9][0-9]/[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9].md; do
+  archive_file "$file"
 done
 
 total=$((count_week + count_quarter + count_year))

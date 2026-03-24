@@ -5,6 +5,7 @@
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+source "$SCRIPT_DIR/lib/config.sh"
 REPORT="/tmp/agent-trace-report.md"
 TODAY=$(date +%Y-%m-%d)
 YESTERDAY=$(date -d "yesterday" +%Y-%m-%d)
@@ -15,14 +16,16 @@ MEMORY_DIR="$(cd "$SCRIPT_DIR/../../memory" && pwd)"
 # ── 记忆状态 ──────────────────────────────────────────────
 echo "## 🧠 记忆状态" >> "$REPORT"
 
-if [ -f "$MEMORY_DIR/$TODAY.md" ]; then
-  echo "- 今日记忆：$TODAY.md（已存在）" >> "$REPORT"
+today_file=$(find_memory_file "$MEMORY_DIR" "$TODAY")
+if [ -n "$today_file" ]; then
+  echo "- 今日记忆：$TODAY.md（已存在，路径: ${today_file#$MEMORY_DIR/}）" >> "$REPORT"
 else
   echo "- 今日记忆：$TODAY.md（不存在，待创建）" >> "$REPORT"
 fi
 
-if [ -f "$MEMORY_DIR/$YESTERDAY.md" ]; then
-  echo "- 昨日记忆：$YESTERDAY.md（可读）" >> "$REPORT"
+yesterday_file=$(find_memory_file "$MEMORY_DIR" "$YESTERDAY")
+if [ -n "$yesterday_file" ]; then
+  echo "- 昨日记忆：$YESTERDAY.md（可读，路径: ${yesterday_file#$MEMORY_DIR/}）" >> "$REPORT"
 else
   echo "- 昨日记忆：$YESTERDAY.md（不存在）" >> "$REPORT"
 fi

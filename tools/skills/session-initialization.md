@@ -55,11 +55,15 @@ Check 5 indicators in parallel:
 
 | Indicator | Check | Healthy State |
 |-----------|-------|---------------|
-| Existence | `memory/YYYY-MM-DD.md` exists for today | ✅ file exists |
+| Existence | Today's memory exists at `memory/YYYY-MM-DD.md` **or** `memory/YYYY-WNN/YYYY-MM-DD.md` | ✅ file found |
 | Completeness | Today's memory has meaningful content | ✅ >10 lines |
-| Recency | Yesterday's memory file exists | ✅ file exists |
+| Recency | Yesterday's memory exists (either layout) | ✅ file found |
 | Signal count | `[boss-signal]` lines across all `memory/*.md` | ✅ <5 unprocessed |
 | Env coverage | `[env-signal]` lines processed into PLAYBOOK.instance.md | ✅ done |
+
+> **Memory path layout**: Files may live in two locations — `memory/YYYY-MM-DD.md` (new/recent)
+> or `memory/YYYY-WNN/YYYY-MM-DD.md` (archived by `archive-memory.sh` after 7 days).
+> Always search both. The shared helper `find_memory_file()` in `scripts/lib/config.sh` handles this.
 
 **Decision logic:**
 - All healthy → Light refresh (display status only)
