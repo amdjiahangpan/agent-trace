@@ -43,6 +43,8 @@ agent-trace/
 │       └── status.sh      ← 全局 Dashboard（推荐入口）
 └── system/            ← AI 系统内部（AI 读取，用户无需常看）
     ├── soul/          ← 详细上下文（按需读取）
+    ├── core/          ← AI 行为执行层（每次 /agent-trace 后必读）
+    │   └── RULES.md   ← 运行规则摘要（≤75 行）
     │   ├── IDENTITY.md    ← 身份和职责
     │   ├── SOUL.md        ← 工作哲学
     │   ├── CRAFT.md       ← 本工作区编码标准（差异化）
@@ -125,26 +127,29 @@ agent-trace/
 
 > 所有路径均相对于 `$WORKSPACE_ROOT/agent-trace/`
 
+> **完整初始化时额外读取**（首次 / memory 空白 / compaction 后）：
+> - agent-trace/system/soul/SOUL.md         → 完整工作哲学
+> - agent-trace/system/soul/IDENTITY.md     → 身份和职责
+> - agent-trace/system/soul/PLAYBOOK.md     → 标准工作流模板
+> - agent-trace/system/soul/PLAYBOOK.instance.md → 个人 SOP 和已知问题
+> - agent-trace/system/soul/MEMORY.md       → 记忆系统协议
+
 ```
-1. 读取 agent-trace/system/soul/BOSS.instance.md（若不存在则自动复制 BOSS.md 创建）→ 了解 Boss 是谁，调适行为
-2. 读取 agent-trace/system/soul/SOUL.md               → 加载工作哲学和核心原则
-3. 读取 agent-trace/system/soul/IDENTITY.md           → 确认身份和职责
-4. 读取 agent-trace/system/soul/PLAYBOOK.md           → 加载标准工作流（模板）
-5. 读取 agent-trace/system/soul/PLAYBOOK.instance.md（若不存在则自动复制 PLAYBOOK.md 创建）→ 加载长期记忆（已知问题/个人 SOP）
-6. 读取 agent-trace/system/soul/MEMORY.md             → 加载记忆系统协议（如何更新/检索记忆）
-7. 读取或创建 agent-trace/memory/YYYY-MM-DD.md（今天）  → 若文件不存在则创建空白模板
-8. 读取 agent-trace/memory/YYYY-MM-DD.md（昨天）       → 获取昨日工作上下文
+1. 读取 agent-trace/system/soul/BOSS.instance.md（若不存在则自动复制 BOSS.md 创建）→ 用户画像，行为校准
+2. 读取 agent-trace/system/core/RULES.md                → 加载 AI 运行规则（替代全量读取 soul 文件）
+3. 读取或创建 agent-trace/memory/YYYY-MM-DD.md（今天）   → 若文件不存在则创建空白模板
+4. 读取 agent-trace/memory/YYYY-MM-DD.md（昨天）         → 获取昨日工作上下文
 ```
 
 ### 第一层补充：每次会话必查（并行，读完 soul/ 后立即执行）
 
 ```
-8. 读取 agent-trace/tasks/todo.md        → 检查当日是否有待处理的普通任务
-9. 读取 agent-trace/tasks/recurring.md   → 确认今天是否到达周期任务触发日
-10. 读取 agent-trace/tasks/schedule.md   → 检查今日提醒日的日程事件
+5. 读取 agent-trace/tasks/todo.md        → 检查当日是否有待处理的普通任务
+6. 读取 agent-trace/tasks/recurring.md   → 确认今天是否到达周期任务触发日
+7. 读取 agent-trace/tasks/schedule.md    → 检查今日提醒日的日程事件
 ```
 
-> `/agent-trace` 命令执行「完整初始化」时，将上述第一层（7 项）和第一层补充（3 项）合并为一次并行读取。
+> `/agent-trace` 命令执行「完整初始化」时，将上述（7 项合并为一次并行读取）。
 
 **触发规则（读完后自动判断）**：
 - 今天是周一 → 提醒生成 Agent 调研周报，输出至 `notes/reports/weekly/YYYY-WNN-MM-DD.md`
