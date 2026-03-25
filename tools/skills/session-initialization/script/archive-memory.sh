@@ -4,7 +4,7 @@
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-MEMORY_DIR="${MEMORY_DIR:-$(cd "$SCRIPT_DIR/../../memory" && pwd)}"
+MEMORY_DIR="${MEMORY_DIR:-$(cd "$SCRIPT_DIR/../../../../memory" && pwd)}"
 [[ -d "$MEMORY_DIR" ]] || { echo "ERROR: MEMORY_DIR '$MEMORY_DIR' does not exist" >&2; exit 1; }
 
 DRY_RUN=false

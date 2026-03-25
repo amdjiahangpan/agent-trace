@@ -6,10 +6,10 @@
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-WORKSPACE_ROOT="${WORKSPACE_ROOT:-$(cd "$SCRIPT_DIR/../.." && pwd)}"
-source "$SCRIPT_DIR/lib/config.sh"
+WORKSPACE_ROOT="${WORKSPACE_ROOT:-$(cd "$SCRIPT_DIR/../../../../.." && pwd)}"
+source "$SCRIPT_DIR/../../../scripts/lib/config.sh"
 
-AGENT_TRACE_DIR="$(cd "$SCRIPT_DIR/../.." && pwd)"
+AGENT_TRACE_DIR="$(cd "$SCRIPT_DIR/../../../.." && pwd)"
 MEMORY_DIR="${MEMORY_DIR_OVERRIDE:-$(cd "$AGENT_TRACE_DIR/memory" && pwd)}"
 CANDIDATES_FILE="${CANDIDATES_FILE_OVERRIDE:-$AGENT_TRACE_DIR/tasks/skill-candidates.md}"
 

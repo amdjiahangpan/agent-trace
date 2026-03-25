@@ -4,7 +4,7 @@
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-SUMMARIZE="$SCRIPT_DIR/../tools/scripts/summarize-memory.sh"
+SUMMARIZE="$SCRIPT_DIR/../script/summarize-memory.sh"
 
 PASS=0; FAIL=0
 assert() {

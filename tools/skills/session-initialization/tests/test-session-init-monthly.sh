@@ -4,7 +4,7 @@
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-SESSION_INIT="$SCRIPT_DIR/../tools/scripts/session-init.sh"
+SESSION_INIT="$SCRIPT_DIR/../script/session-init.sh"
 REPORT="/tmp/agent-trace-report-t3.md"
 
 PASS=0; FAIL=0

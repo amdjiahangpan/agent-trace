@@ -8,10 +8,10 @@
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-source "$SCRIPT_DIR/lib/config.sh"
-MEMORY_DIR="${MEMORY_DIR:-$(cd "$SCRIPT_DIR/../../memory" && pwd)}"
-PLAYBOOK_INSTANCE="${PLAYBOOK_INSTANCE:-$(cd "$SCRIPT_DIR/../../system/soul" && pwd)/PLAYBOOK.instance.md}"
-PROCESSED_LOG="${PROCESSED_LOG:-$(cd "$SCRIPT_DIR/../../system" && pwd)/.env-signals-processed}"
+source "$SCRIPT_DIR/../../../scripts/lib/config.sh"
+MEMORY_DIR="${MEMORY_DIR:-$(cd "$SCRIPT_DIR/../../../../memory" && pwd)}"
+PLAYBOOK_INSTANCE="${PLAYBOOK_INSTANCE:-$(cd "$SCRIPT_DIR/../../../../system/soul" && pwd)/PLAYBOOK.instance.md}"
+PROCESSED_LOG="${PROCESSED_LOG:-$(cd "$SCRIPT_DIR/../../../../system" && pwd)/.env-signals-processed}"
 
 [ -d "$MEMORY_DIR" ] || { echo "ERROR: MEMORY_DIR '$MEMORY_DIR' 不存在" >&2; exit 1; }
 

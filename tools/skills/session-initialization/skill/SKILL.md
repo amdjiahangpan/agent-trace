@@ -176,3 +176,20 @@ Yesterday's memory contains:
 | **Skill** | `tools/skills/session-initialization.md` | **Defines WHEN to trigger and HOW to decide** |
 
 The Script handles file system operations; the Skill provides the decision logic and sequencing.
+
+### Step X: 输出 Skill 菜单
+
+在状态报告末尾，遍历 tools/skills/ 目录，动态输出可用 skill 列表：
+
+对每个 tools/skills/<name>/skill/SKILL.md：
+- 读取 name 字段和 description 字段首行
+- 格式化输出：`  <name> — <description前60字符>`
+
+完整输出格式：
+```
+📋 今日可用 Skill（说名称即可启用）：
+  core-behavior      — Use when starting a new session for the first time...
+  boss-signal-protocol — Use when observing user preferences/habits...
+  ...
+💡 说 skill 名称直接激活；我也会在对话中识别任务类型主动建议。
+```

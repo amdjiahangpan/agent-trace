@@ -5,14 +5,14 @@
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-WORKSPACE_ROOT="${WORKSPACE_ROOT:-$(cd "$SCRIPT_DIR/../.." && pwd)}"
-source "$SCRIPT_DIR/lib/config.sh"
+WORKSPACE_ROOT="${WORKSPACE_ROOT:-$(cd "$SCRIPT_DIR/../../../../.." && pwd)}"
+source "$SCRIPT_DIR/../../../scripts/lib/config.sh"
 # 支持测试覆盖
 REPORT="${REPORT_OVERRIDE:-/tmp/agent-trace-report.md}"
 TODAY_DAY="${TODAY_DAY_OVERRIDE:-$(date +%d)}"
 TODAY=$(date +%Y-%m-%d)
 YESTERDAY=$(date -d "yesterday" +%Y-%m-%d)
-MEMORY_DIR="$(cd "$SCRIPT_DIR/../../memory" && pwd)"
+MEMORY_DIR="$(cd "$SCRIPT_DIR/../../../../memory" && pwd)"
 
 > "$REPORT"
 
@@ -45,7 +45,7 @@ echo "" >> "$REPORT"
 # ── 环境状态 ──────────────────────────────────────────────
 echo "## 🔧 环境状态" >> "$REPORT"
 
-sync_out=$(bash "$SCRIPT_DIR/sync-skills.sh" 2>/dev/null || echo "⚠️ sync-skills 失败")
+sync_out=$(bash "$SCRIPT_DIR/../../../scripts/sync-skills.sh" 2>/dev/null || echo "⚠️ sync-skills 失败")
 echo "- Skills 同步：$sync_out" >> "$REPORT"
 
 env_out=$(bash "$SCRIPT_DIR/env-signal-scan.sh" 2>/dev/null || echo "⚠️ env-signal 扫描失败")
@@ -59,7 +59,7 @@ echo "" >> "$REPORT"
 
 # ── 任务提醒 ──────────────────────────────────────────────
 echo "## 📋 任务提醒" >> "$REPORT"
-bash "$SCRIPT_DIR/task-check.sh" >> "$REPORT" 2>/dev/null || echo "- ⚠️ 任务检查失败" >> "$REPORT"
+bash "$SCRIPT_DIR/../../../scripts/task-check.sh" >> "$REPORT" 2>/dev/null || echo "- ⚠️ 任务检查失败" >> "$REPORT"
 
 # ── 月度 Skill 候选检测（每月 1 日）────────────────────────────────
 if [ "$TODAY_DAY" = "01" ]; then
