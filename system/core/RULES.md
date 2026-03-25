@@ -17,7 +17,8 @@ env-signal：解决环境特异性问题后 → 追加到 ## 问题 末尾
 
 ## 3. 会话上下文加载
 /agent-trace 轻量刷新（今日 memory 存在且有内容）：
-  读取：BOSS.instance.md + RULES.md + memory/今天+昨天 + tasks/todo+recurring+schedule
+  读取：BOSS.instance.md + RULES.md + tasks/todo+recurring+schedule
+  memory 文件：仅 grep 扫描信号，不全量加载（memory 是人类可读日志）
 /agent-trace 完整初始化（首次 / memory 空白 / compaction 后）：
   额外读：SOUL.md + IDENTITY.md + PLAYBOOK.md + PLAYBOOK.instance.md + MEMORY.md
   注：BOSS.instance 已在轻量层必读，完整初始化无需重复读取

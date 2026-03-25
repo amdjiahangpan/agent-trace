@@ -136,20 +136,15 @@ agent-trace/
 
 ```
 1. 读取 agent-trace/system/soul/BOSS.instance.md（若不存在则自动复制 BOSS.md 创建）→ 用户画像，行为校准
-2. 读取 agent-trace/system/core/RULES.md                → 加载 AI 运行规则（替代全量读取 soul 文件）
-3. 读取或创建 agent-trace/memory/YYYY-MM-DD.md（今天）   → 若文件不存在则创建空白模板
-4. 读取 agent-trace/memory/YYYY-MM-DD.md（昨天）         → 获取昨日工作上下文
+2. 读取 agent-trace/system/core/RULES.md                → 加载 AI 运行规则
+3. 读取 agent-trace/tasks/todo.md        → 检查当日待处理任务
+4. 读取 agent-trace/tasks/recurring.md   → 确认周期任务触发日
+5. 读取 agent-trace/tasks/schedule.md    → 检查今日日程提醒
 ```
 
-### 第一层补充：每次会话必查（并行，读完 soul/ 后立即执行）
+> memory 文件不在必读列表：daily memory 是人类可读工作日志，AI 仅在 Step 0 用 grep 扫描信号（boss-signal/env-signal），不全量加载。若今日 memory 不存在 → 创建空白模板（Write，不 Read）。
 
-```
-5. 读取 agent-trace/tasks/todo.md        → 检查当日是否有待处理的普通任务
-6. 读取 agent-trace/tasks/recurring.md   → 确认今天是否到达周期任务触发日
-7. 读取 agent-trace/tasks/schedule.md    → 检查今日提醒日的日程事件
-```
-
-> `/agent-trace` 命令执行「完整初始化」时，将上述（7 项合并为一次并行读取）。
+> `/agent-trace` 命令执行「完整初始化」时，在以上 5 项基础上额外并行读取完整初始化块中的 soul 文件。
 
 **触发规则（读完后自动判断）**：
 - 今天是周一 → 提醒生成 Agent 调研周报，输出至 `notes/reports/weekly/YYYY-WNN-MM-DD.md`

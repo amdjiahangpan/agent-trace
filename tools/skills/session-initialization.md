@@ -74,20 +74,21 @@ Check 5 indicators in parallel:
 **轻量刷新模式**（今日 memory 存在且有内容），并行读取：
 
 1. `system/soul/BOSS.instance.md` — 用户画像和行为校准
-2. `system/core/RULES.md` — AI 行为运行规则（替代 soul 文件全量加载）
-3. `memory/YYYY-MM-DD.md` (today) — 今日工作日志，不存在则从模板创建
-4. `memory/YYYY-MM-DD.md` (yesterday) — 昨日工作上下文
-5. `tasks/todo.md` — 待处理任务
-6. `tasks/recurring.md` — 周期任务触发表
-7. `tasks/schedule.md` — 日程事件
+2. `system/core/RULES.md` — AI 行为运行规则
+3. `tasks/todo.md` — 待处理任务
+4. `tasks/recurring.md` — 周期任务触发表
+5. `tasks/schedule.md` — 日程事件
 
-**完整初始化模式**（首次 / memory 空白 / compaction 后），在以上 7 项基础上额外读取：
+> memory 文件不加载：daily memory 是人类可读工作日志，AI 仅用 grep 扫描 boss-signal/env-signal。
+> 若今日 memory 不存在 → Write 创建空白模板（不 Read）。
 
-8. `system/soul/SOUL.md` — 完整工作哲学
-9. `system/soul/IDENTITY.md` — 身份和职责
-10. `system/soul/PLAYBOOK.md` — 标准工作流模板
-11. `system/soul/PLAYBOOK.instance.md` — 个人 SOP 和已知环境问题
-12. `system/soul/MEMORY.md` — 记忆系统协议
+**完整初始化模式**（首次 / memory 空白 / compaction 后），在以上 5 项基础上额外读取：
+
+6. `system/soul/SOUL.md` — 完整工作哲学
+7. `system/soul/IDENTITY.md` — 身份和职责
+8. `system/soul/PLAYBOOK.md` — 标准工作流模板
+9. `system/soul/PLAYBOOK.instance.md` — 个人 SOP 和已知环境问题
+10. `system/soul/MEMORY.md` — 记忆系统协议
 
 > 注：BOSS.instance.md 已在轻量层读取，完整初始化无需重复加载。
 
