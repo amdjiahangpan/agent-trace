@@ -38,16 +38,22 @@ Then read the report:
 cat /tmp/agent-trace-report.md
 ```
 
-### Step 2: env-signal Silent Scan
+### Step 2: env-signal 子 agent 扫描
 
-While reading memory files, extract lines matching `[env-signal]`:
+spawn Claude 子 agent（`subagent_type: general-purpose`），主 AI 不读取 memory 文件或 PLAYBOOK.instance.md：
 
 ```
-Pattern: [env-signal] <description>
-Action:  Append to system/soul/PLAYBOOK.instance.md under ## Known Environment Issues
+子 agent 任务：
+1. 获取最近3个日期的 memory/YYYY-MM-DD.md 文件路径（bash：date 命令）
+2. grep 提取所有 <!-- [env-signal] ... --> 行
+3. 读取 PLAYBOOK.instance.md，提取已有条目编号（### [WSL-NNN]）
+4. 新条目 → append 到 PLAYBOOK.instance.md 的 "## ⚠️ 已知环境问题" 末尾
+5. 返回：当前有效修复方案摘要（≤10 行）
 ```
 
-**Why**: Environment fixes (SSL certs, tool paths, workarounds) must survive session boundaries. This scan runs silently before anything else.
+子 agent 失败处理：
+- 启动失败/返回空 → 状态报告显示"⚠️ env扫描不可用"，不中断初始化
+- 最近3天无 memory 文件 → 返回"新写入：0条，无历史 env 记录"
 
 ### Step 3: Memory Health Diagnosis
 
@@ -57,40 +63,28 @@ Check 5 indicators in parallel:
 |-----------|-------|---------------|
 | Existence | Today's memory exists at `memory/YYYY-MM-DD.md` **or** `memory/YYYY-WNN/YYYY-MM-DD.md` | ✅ file found |
 | Completeness | Today's memory has meaningful content | ✅ >10 lines |
-| Recency | Yesterday's memory exists (either layout) | ✅ file found |
 | Signal count | `[boss-signal]` lines across all `memory/*.md` | ✅ <5 unprocessed |
-| Env coverage | `[env-signal]` lines processed into PLAYBOOK.instance.md | ✅ done |
 
 > **Memory path layout**: Files may live in two locations — `memory/YYYY-MM-DD.md` (new/recent)
 > or `memory/YYYY-WNN/YYYY-MM-DD.md` (archived by `archive-memory.sh` after 7 days).
 > Always search both. The shared helper `find_memory_file()` in `scripts/lib/config.sh` handles this.
 
-**Decision logic:**
-- All healthy → Light refresh (display status only)
-- Any unhealthy → Full initialization (create missing files, run all steps)
+> 健康状态仅用于状态报告展示，不影响文件加载决策（加载路径已统一）。
 
-### Step 4: Load Context (Parallel)
+### Step 4: Load Context (Parallel, Unified)
 
-**轻量刷新模式**（今日 memory 存在且有内容），并行读取：
+所有情况统一并行读取以下 5 个文件：
 
 1. `system/soul/BOSS.instance.md` — 用户画像和行为校准
-2. `system/core/RULES.md` — AI 行为运行规则
+2. `system/core/RULES.md` — AI 行为运行规则（包含所有运行时规则）
 3. `tasks/todo.md` — 待处理任务
 4. `tasks/recurring.md` — 周期任务触发表
 5. `tasks/schedule.md` — 日程事件
 
-> memory 文件不加载：daily memory 是人类可读工作日志，AI 仅用 grep 扫描 boss-signal/env-signal。
+> memory 文件不加载：daily memory 是人类可读工作日志，AI 仅用 bash grep 扫描信号计数。
+> soul 文件（SOUL.md / IDENTITY.md / PLAYBOOK.md / MEMORY.md）按需加载，见第二层。
+> PLAYBOOK.instance.md 由 Step 0 子 agent 处理，主 AI 不直接读取。
 > 若今日 memory 不存在 → Write 创建空白模板（不 Read）。
-
-**完整初始化模式**（首次 / memory 空白 / compaction 后），在以上 5 项基础上额外读取：
-
-6. `system/soul/SOUL.md` — 完整工作哲学
-7. `system/soul/IDENTITY.md` — 身份和职责
-8. `system/soul/PLAYBOOK.md` — 标准工作流模板
-9. `system/soul/PLAYBOOK.instance.md` — 个人 SOP 和已知环境问题
-10. `system/soul/MEMORY.md` — 记忆系统协议
-
-> 注：BOSS.instance.md 已在轻量层读取，完整初始化无需重复加载。
 
 ### Step 5: Check Periodic Triggers
 

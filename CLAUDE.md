@@ -43,8 +43,6 @@ agent-trace/
 │       └── status.sh      ← 全局 Dashboard（推荐入口）
 └── system/            ← AI 系统内部（AI 读取，用户无需常看）
     ├── soul/          ← 详细上下文（按需读取）
-    ├── core/          ← AI 行为执行层（每次 /agent-trace 后必读）
-    │   └── RULES.md   ← 运行规则摘要（≤75 行）
     │   ├── IDENTITY.md    ← 身份和职责
     │   ├── SOUL.md        ← 工作哲学
     │   ├── CRAFT.md       ← 本工作区编码标准（差异化）
@@ -54,6 +52,8 @@ agent-trace/
     │   ├── AGENTS.md      ← 多 Agent 完整文档
     │   ├── BOSS.md        ← Boss 用户画像结构模板（上传 GitHub）
     │   └── BOSS.instance.md ← Boss 用户画像个人实例（不上传，gitignore）
+    ├── core/          ← AI 行为运行时层（/agent-trace 必读）
+    │   └── RULES.md   ← 运行规则摘要（≤75 行，唯一运行时文件）
     ├── agents/        ← 多 Agent 系统
     │   ├── roles/     ← 角色定义（已版本化）
     │   ├── queue/     ← 消息队列（运行时）
@@ -127,13 +127,6 @@ agent-trace/
 
 > 所有路径均相对于 `$WORKSPACE_ROOT/agent-trace/`
 
-> **完整初始化时额外读取**（首次 / memory 空白 / compaction 后）：
-> - agent-trace/system/soul/SOUL.md         → 完整工作哲学
-> - agent-trace/system/soul/IDENTITY.md     → 身份和职责
-> - agent-trace/system/soul/PLAYBOOK.md     → 标准工作流模板
-> - agent-trace/system/soul/PLAYBOOK.instance.md → 个人 SOP 和已知问题
-> - agent-trace/system/soul/MEMORY.md       → 记忆系统协议
-
 ```
 1. 读取 agent-trace/system/soul/BOSS.instance.md（若不存在则自动复制 BOSS.md 创建）→ 用户画像，行为校准
 2. 读取 agent-trace/system/core/RULES.md                → 加载 AI 运行规则
@@ -144,7 +137,8 @@ agent-trace/
 
 > memory 文件不在必读列表：daily memory 是人类可读工作日志，AI 仅在 Step 0 用 grep 扫描信号（boss-signal/env-signal），不全量加载。若今日 memory 不存在 → 创建空白模板（Write，不 Read）。
 
-> `/agent-trace` 命令执行「完整初始化」时，在以上 5 项基础上额外并行读取完整初始化块中的 soul 文件。
+> soul 文件（SOUL.md / IDENTITY.md / PLAYBOOK.md / MEMORY.md）按需加载，见第二层。
+> PLAYBOOK.instance.md 由 /agent-trace Step 0 子 agent 处理，主 AI 不直接读取。
 
 **触发规则（读完后自动判断）**：
 - 今天是周一 → 提醒生成 Agent 调研周报，输出至 `notes/reports/weekly/YYYY-WNN-MM-DD.md`

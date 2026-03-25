@@ -16,12 +16,13 @@ env-signal：解决环境特异性问题后 → 追加到 ## 问题 末尾
 两者均不在会话中直接改 BOSS.instance.md / PLAYBOOK.instance.md
 
 ## 3. 会话上下文加载
-/agent-trace 轻量刷新（今日 memory 存在且有内容）：
+/agent-trace 统一初始化（所有情况相同）：
+  Step 0：spawn 子 agent → 扫描 memory 最近3天 + PLAYBOOK.instance.md
+          → 提取 env-signal → 返回 ≤10 行 env 摘要（主AI不读这些文件）
   读取：BOSS.instance.md + RULES.md + tasks/todo+recurring+schedule
-  memory 文件：仅 grep 扫描信号，不全量加载（memory 是人类可读日志）
-/agent-trace 完整初始化（首次 / memory 空白 / compaction 后）：
-  额外读：SOUL.md + IDENTITY.md + PLAYBOOK.md + PLAYBOOK.instance.md + MEMORY.md
-  注：BOSS.instance 已在轻量层必读，完整初始化无需重复读取
+  memory 文件：仅 bash grep 扫描信号计数，不加载内容
+  soul 文件（SOUL/IDENTITY/PLAYBOOK/MEMORY）：不加载，按需读取
+  今日 memory 不存在 → Write 创建空白模板（不 Read）
 
 ## 4. Skill 使用优先级
 有匹配 skill → 先调用，告知"使用 X skill"
