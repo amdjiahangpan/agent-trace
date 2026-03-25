@@ -71,16 +71,25 @@ Check 5 indicators in parallel:
 
 ### Step 4: Load Context (Parallel)
 
-Read these files simultaneously:
+**轻量刷新模式**（今日 memory 存在且有内容），并行读取：
 
-1. `system/soul/BOSS.instance.md` — user profile and behavioral calibration
-2. `system/soul/SOUL.md` — working philosophy
-3. `system/soul/PLAYBOOK.instance.md` — known issues, personal SOP, env fixes
-4. `memory/YYYY-MM-DD.md` (today) — create from template if missing
-5. `memory/YYYY-MM-DD.md` (yesterday) — prior session context
-6. `tasks/todo.md` — pending tasks
-7. `tasks/recurring.md` — periodic trigger schedule
-8. `tasks/schedule.md` — event calendar (shows events from today-14 days onward)
+1. `system/soul/BOSS.instance.md` — 用户画像和行为校准
+2. `system/core/RULES.md` — AI 行为运行规则（替代 soul 文件全量加载）
+3. `memory/YYYY-MM-DD.md` (today) — 今日工作日志，不存在则从模板创建
+4. `memory/YYYY-MM-DD.md` (yesterday) — 昨日工作上下文
+5. `tasks/todo.md` — 待处理任务
+6. `tasks/recurring.md` — 周期任务触发表
+7. `tasks/schedule.md` — 日程事件
+
+**完整初始化模式**（首次 / memory 空白 / compaction 后），在以上 7 项基础上额外读取：
+
+8. `system/soul/SOUL.md` — 完整工作哲学
+9. `system/soul/IDENTITY.md` — 身份和职责
+10. `system/soul/PLAYBOOK.md` — 标准工作流模板
+11. `system/soul/PLAYBOOK.instance.md` — 个人 SOP 和已知环境问题
+12. `system/soul/MEMORY.md` — 记忆系统协议
+
+> 注：BOSS.instance.md 已在轻量层读取，完整初始化无需重复加载。
 
 ### Step 5: Check Periodic Triggers
 
