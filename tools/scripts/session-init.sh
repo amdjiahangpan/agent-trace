@@ -5,8 +5,11 @@
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+WORKSPACE_ROOT="${WORKSPACE_ROOT:-$(cd "$SCRIPT_DIR/../.." && pwd)}"
 source "$SCRIPT_DIR/lib/config.sh"
-REPORT="/tmp/agent-trace-report.md"
+# 支持测试覆盖
+REPORT="${REPORT_OVERRIDE:-/tmp/agent-trace-report.md}"
+TODAY_DAY="${TODAY_DAY_OVERRIDE:-$(date +%d)}"
 TODAY=$(date +%Y-%m-%d)
 YESTERDAY=$(date -d "yesterday" +%Y-%m-%d)
 MEMORY_DIR="$(cd "$SCRIPT_DIR/../../memory" && pwd)"
@@ -57,6 +60,14 @@ echo "" >> "$REPORT"
 # ── 任务提醒 ──────────────────────────────────────────────
 echo "## 📋 任务提醒" >> "$REPORT"
 bash "$SCRIPT_DIR/task-check.sh" >> "$REPORT" 2>/dev/null || echo "- ⚠️ 任务检查失败" >> "$REPORT"
+
+# ── 月度 Skill 候选检测（每月 1 日）────────────────────────────────
+if [ "$TODAY_DAY" = "01" ]; then
+  echo "" >> "$REPORT"
+  echo "## 🔍 Skill 候选检测" >> "$REPORT"
+  bash "$SCRIPT_DIR/summarize-memory.sh" >> "$REPORT" 2>/dev/null || \
+    echo "- ⚠️ skill 候选检测失败" >> "$REPORT"
+fi
 
 echo "" >> "$REPORT"
 echo "_报告生成时间：$(date '+%Y-%m-%d %H:%M:%S')_" >> "$REPORT"
