@@ -67,12 +67,12 @@ style: |
 ### Step 2：运行构建脚本生成 HTML 和 PDF
 
 ```bash
-bash agent-trace/tools/scripts/marp-build.sh <input.marp.md> [output-dir]
+bash agent-trace/tools/skills/slide-export/script/marp-build.sh <input.marp.md> [output-dir]
 ```
 
 **示例**：
 ```bash
-bash agent-trace/tools/scripts/marp-build.sh docs/ppt/report.marp.md docs/ppt/
+bash agent-trace/tools/skills/slide-export/script/marp-build.sh docs/ppt/report.marp.md docs/ppt/
 ```
 
 脚本输出：
@@ -269,7 +269,7 @@ style: |
 
 ## Paired Script
 
-- **构建脚本**: `agent-trace/tools/scripts/marp-build.sh`
+- **构建脚本**: `agent-trace/tools/skills/slide-export/script/marp-build.sh`
   - 用法: `bash marp-build.sh <input.marp.md> [output-dir]`
   - 输出: `.html` + `.pdf`
 
@@ -311,5 +311,5 @@ marp report.marp.md --html --output report.html
 marp report.marp.md --pdf --output report.pdf
 
 # 或使用封装脚本（推荐）
-bash agent-trace/tools/scripts/marp-build.sh report.marp.md ./
+bash agent-trace/tools/skills/slide-export/script/marp-build.sh report.marp.md ./
 ```
