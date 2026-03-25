@@ -140,5 +140,5 @@
 
 - **项目概览**: [README.md](./README.md)
 - **快速上手**: [QUICKSTART.md](./QUICKSTART.md)
-- **AI 上下文**: [CLAUDE.md](./CLAUDE.md)（完整使用指南）
+- **AI 上下文**: [CLAUDE.md](./CLAUDE.md)（AgentTrace 极简规则，AI 每次自动加载）
 - **插件安装**: 见 [README.md](./README.md) 中"推荐插件"章节
