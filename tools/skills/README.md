@@ -8,16 +8,20 @@
 ## 架构：模板 → 运行时
 
 ```
-agent-trace/tools/skills/<name>.md    ← 唯一来源（committed to git，可分享）
+tools/skills/<name>/              ← skill 包（committed to git，可分享）
+├── skill/
+│   └── SKILL.md                  ← 核心定义：触发条件 + 执行步骤
+├── script/                       ← 功能脚本（可为空，用 .gitkeep 占位）
+└── tests/                        ← 测试用例（可为空）
         │
         │  sync-skills.sh 自动同步
         ▼
 <workspace-root>/.claude/skills/<name>/
-    SKILL.md                               ← Claude 自动发现（workspace 级，gitignore）
+    SKILL.md                      ← Claude 自动发现（gitignore）
 ```
 
 **原则**：
-- `tools/skills/` 写在这里，别处不维护
+- `tools/skills/<name>/` 写在这里，别处不维护
 - `.claude/skills/` 只读，由 `sync-skills.sh` 生成，删了可以重新同步
 - skill 作用域是这个 workspace，不污染全局 `~/.claude/skills/`
 - skill 文件带 YAML frontmatter，同时满足「可读文档」和「Claude 自动注入」两个需求
@@ -78,7 +82,7 @@ compatibility:
 ./tools/scripts/sync-skills.sh --force
 ```
 
-会话初始化时 CLAUDE.md 会提示执行同步（见 `tools/skills/session-initialization.md`）。
+会话初始化时 CLAUDE.md 会提示执行同步（见 `tools/skills/session-initialization/skill/SKILL.md`）。
 
 ---
 
@@ -97,7 +101,7 @@ compatibility:
   --description "Use when..." \
   --output-dir tools/skills/
 
-# 生成后：编辑 tools/skills/my-skill.md 填写执行步骤
+# 生成后：编辑 tools/skills/my-skill/skill/SKILL.md 填写执行步骤
 # 然后同步到运行时
 ./tools/scripts/sync-skills.sh
 ```
@@ -107,7 +111,7 @@ compatibility:
 ```
 [tool-signal] × ≥5 条相同模式
   → 用户说"整理工具"
-  → AI 生成 tools/skills/<name>.md
+  → AI 生成 tools/skills/<name>/skill/SKILL.md
   → 自动执行 sync-skills.sh
 ```
 
@@ -115,7 +119,7 @@ compatibility:
 
 ```
 用户说"给我做一个 skill for X"
-  → AI 直接创建 tools/skills/<name>.md
+  → AI 直接创建 tools/skills/<name>/skill/SKILL.md
   → 自动执行 sync-skills.sh
   → 更新此 README 的索引表
 ```
@@ -149,15 +153,18 @@ REFACTOR 根据测试结果改进 description 或执行步骤，循环直到可�
 
 ## 现有 Skills
 
-| 文件 | description（触发场景） | 版本 | 创建方式 |
+| 目录 | description（触发场景） | 版本 | 创建方式 |
 |------|------------------------|------|---------|
-| `session-initialization.md` | Use when running /agent-trace or starting a new session | 2.0.0 | skill-creator |
-| `task-management.md` | Use when managing tasks — adding todos, marking done, checking agent-tagged tasks | 2.0.0 | skill-creator |
-| `boss-signal-protocol.md` | Use when observing user preferences/habits or "整理 BOSS" requested | 2.0.0 | skill-creator |
-| `agent-role-developer.md` | Use when spawning or guiding a developer agent for implementation tasks | 2.0.0 | skill-creator |
-| `agent-role-reviewer.md` | Use when spawning or guiding a reviewer agent for code review tasks | 2.0.0 | skill-creator |
-| `agent-role-researcher.md` | Use when spawning or guiding a researcher agent for investigation and analysis | 2.0.0 | skill-creator |
-| `slide-export.md` | 使用 Marp CLI 将 .marp.md 转换为 HTML 和 PDF 演示文稿，含截断验证流程 | 1.0.0 | skill-creator |
+| `session-initialization/` | Use when running /agent-trace or starting a new session | 2.0.0 | skill-creator |
+| `core-behavior/` | Use when starting a new session for the first time, or when agent needs memory/signal/output rules | 1.0.0 | restructure |
+| `task-management/` | Use when managing tasks — adding todos, marking done, checking agent-tagged tasks | 2.0.0 | skill-creator |
+| `boss-signal-protocol/` | Use when observing user preferences/habits or "整理 BOSS" requested | 2.0.0 | skill-creator |
+| `agent-role-developer/` | Use when spawning or guiding a developer agent for implementation tasks | 2.0.0 | skill-creator |
+| `agent-role-researcher/` | Use when spawning or guiding a researcher agent for investigation and analysis | 2.0.0 | skill-creator |
+| `agent-role-reviewer/` | Use when spawning or guiding a reviewer agent for code review tasks | 2.0.0 | skill-creator |
+| `slide-export/` | 使用 Marp CLI 将 .marp.md 转换为 HTML 和 PDF 演示文稿，含截断验证流程 | 1.0.0 | skill-creator |
+
+> `slide-creator` 为全局安装 skill，不在本目录管理，见 `~/.claude/skills/slide-creator/`
 
 ---
 
