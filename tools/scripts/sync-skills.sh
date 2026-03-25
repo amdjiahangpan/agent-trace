@@ -31,19 +31,10 @@ mkdir -p "$CLAUDE_SKILLS_DIR"
 synced=0
 skipped=0
 
-# Collect all skills: new format (*/skill/SKILL.md) takes precedence over old format (*.md)
+# Collect all skills: new format (*/skill/SKILL.md)
 declare -A skill_files
 
-# Old format: tools/skills/<name>.md
-for skill_file in "$SKILLS_DIR"/*.md; do
-  [[ -f "$skill_file" ]] || continue
-  filename=$(basename "$skill_file")
-  [[ "$filename" == "README.md" ]] && continue
-  skill_name="${filename%.md}"
-  skill_files["$skill_name"]="$skill_file"
-done
-
-# New format: tools/skills/<name>/skill/SKILL.md (overwrites old if both exist)
+# New format: tools/skills/<name>/skill/SKILL.md
 for skill_file in "$SKILLS_DIR"/*/skill/SKILL.md; do
   [[ -f "$skill_file" ]] || continue
   skill_name=$(basename "$(dirname "$(dirname "$skill_file")")")
