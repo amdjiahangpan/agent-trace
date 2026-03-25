@@ -76,10 +76,9 @@ Check 5 indicators in parallel:
 所有情况统一并行读取以下 5 个文件：
 
 1. `system/soul/BOSS.instance.md` — 用户画像和行为校准
-2. `system/core/RULES.md` — AI 行为运行规则（包含所有运行时规则）
-3. `tasks/todo.md` — 待处理任务
-4. `tasks/recurring.md` — 周期任务触发表
-5. `tasks/schedule.md` — 日程事件
+2. `tasks/todo.md` — 待处理任务
+3. `tasks/recurring.md` — 周期任务触发表
+4. `tasks/schedule.md` — 日程事件
 
 > memory 文件不加载：daily memory 是人类可读工作日志，AI 仅用 bash grep 扫描信号计数。
 > soul 文件（SOUL.md / IDENTITY.md / PLAYBOOK.md / MEMORY.md）按需加载，见第二层。
@@ -168,12 +167,12 @@ Yesterday's memory contains:
 
 | Layer | File | Role |
 |-------|------|------|
-| Script | `tools/scripts/session-init.sh` | Chains sub-scripts, writes `/tmp/agent-trace-report.md` |
-| Script | `tools/scripts/env-signal-scan.sh` | Extracts `[env-signal]` → PLAYBOOK.instance.md |
+| Script | `tools/skills/session-initialization/script/session-init.sh` | Chains sub-scripts, writes `/tmp/agent-trace-report.md` |
+| Script | `tools/skills/session-initialization/script/env-signal-scan.sh` | Extracts `[env-signal]` → PLAYBOOK.instance.md |
 | Script | `tools/scripts/task-check.sh` | Checks todo.md and recurring.md |
-| Script | `tools/scripts/archive-memory.sh` | Archives memory/ files by age tiers |
+| Script | `tools/skills/session-initialization/script/archive-memory.sh` | Archives memory/ files by age tiers |
 | Script | `tools/scripts/sync-skills.sh` | Syncs tools/skills/ → ~/.claude/skills/ |
-| **Skill** | `tools/skills/session-initialization.md` | **Defines WHEN to trigger and HOW to decide** |
+| **Skill** | `tools/skills/session-initialization/skill/SKILL.md` | **Defines WHEN to trigger and HOW to decide** |
 
 The Script handles file system operations; the Skill provides the decision logic and sequencing.
 

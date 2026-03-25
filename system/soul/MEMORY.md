@@ -63,7 +63,7 @@
 
 **原则：会话中不碰 BOSS.instance.md，只在 daily memory 里标记信号，定期整理时才更新。**
 
-**完整协议**：见 `tools/skills/boss-signal-protocol.md`
+**完整协议**：见 `tools/skills/boss-signal-protocol/skill/SKILL.md`
 
 ### 快速参考
 

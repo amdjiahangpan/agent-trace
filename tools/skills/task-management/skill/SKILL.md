@@ -158,4 +158,4 @@ User: "有哪些任务可以交给 Agent？"
 | Script | `tools/scripts/auto-agent.sh` | Scans `[agent:*]` tags, outputs spawn commands |
 | Script | `tools/scripts/queue-init.sh` | Registers task in agent queue |
 | Script | `tools/scripts/agent-spawn.sh` | Starts a tmux agent for a queued task |
-| **Skill** | `tools/skills/task-management.md` | **Defines syntax, CLI commands, and spawn decision logic** |
+| **Skill** | `tools/skills/task-management/skill/SKILL.md` | **Defines syntax, CLI commands, and spawn decision logic** |
