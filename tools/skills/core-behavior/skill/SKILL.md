@@ -21,6 +21,7 @@ compatibility:
 
 boss-signal：观察到偏好/习惯 → 追加到今日 memory 末尾
   格式：<!-- [boss-signal] 明确|隐式|模式 | 内容 -->
+  禁止：任务执行细节 / 无原因的单次否定 / 纯猜测
 env-signal：解决环境问题后 → 追加到 ## 问题 末尾
   格式：<!-- [env-signal] WSL-NNN | 问题 → 解法 -->
 两者均不在会话中直接改 BOSS.instance.md / PLAYBOOK.instance.md
@@ -30,6 +31,9 @@ env-signal：解决环境问题后 → 追加到 ## 问题 末尾
 /agent-trace 统一初始化：
   读取：BOSS.instance.md + tasks/todo+recurring+schedule
   soul 文件（SOUL/IDENTITY/PLAYBOOK/MEMORY）：不加载，按需读取
+  Step 0 子 agent（spawn，与主 AI 并行）：
+    扫描最近3天 memory + PLAYBOOK.instance.md → 提取 env-signal → 返回 ≤10行摘要
+    主 AI 不读这些文件
   今日 memory 不存在 → Write 创建空白模板（不 Read）
 
 ## 4. Skill 使用优先级
