@@ -23,16 +23,24 @@ CHECK_2 [完整性] 若存在，grep "## 完成" memory/今天 后是否有实�
 CHECK_4 [信号量] grep -r "\[boss-signal\]" memory/*.md | wc -l → 统计信号总数
 `
 
-## Step 2: 统一加载上下文（所有情况相同）
+## Step 2: 加载上下文（只 Read 必要文件，其余 bash 提取）
 
-无论 CHECK_1/CHECK_2 结果如何，并行读取以下 5 个文件：
+**必须 Read（AI 需要理解内容）：**
 - agent-trace/system/soul/BOSS.instance.md（若不存在则复制 BOSS.md 创建）
 - agent-trace/tasks/todo.md
-- agent-trace/tasks/recurring.md
-- agent-trace/tasks/schedule.md
 
+**用 bash 提取关键信息（不 Read 全文）：**
+```bash
+TODAY=$(date +%Y-%m-%d); DOW=$(date +%u); DOM=$(date +%d)
+# 今日日程提醒
+grep "$TODAY" agent-trace/tasks/schedule.md 2>/dev/null || true
+# 周期任务上次执行记录
+grep -E "上次|last_run" agent-trace/tasks/recurring.md 2>/dev/null | head -20
+```
+
+> recurring.md / schedule.md 是人类可读数据，不 Read 全文加载进上下文
 > 若今日 memory 不存在 → Write 创建空白模板（不 Read）
-> soul 文件（SOUL/IDENTITY/PLAYBOOK/MEMORY）：按需加载，见第二层
+> soul 文件（SOUL/IDENTITY/PLAYBOOK/MEMORY）：按需加载，不主动加载
 > PLAYBOOK.instance.md：Step 0 子 agent 已处理，主 AI 不读取
 
 ## Step 3: 输出统一状态报告

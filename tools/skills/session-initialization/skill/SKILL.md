@@ -71,32 +71,46 @@ Check 5 indicators in parallel:
 
 > 健康状态仅用于状态报告展示，不影响文件加载决策（加载路径已统一）。
 
-### Step 4: Load Context (Parallel, Unified)
+### Step 4: Load Context
 
-所有情况统一并行读取以下 5 个文件：
+**只 Read 需要 AI 理解的文件，其余用 bash 提取关键信息：**
 
-1. `system/soul/BOSS.instance.md` — 用户画像和行为校准
-2. `tasks/todo.md` — 待处理任务
-3. `tasks/recurring.md` — 周期任务触发表
-4. `tasks/schedule.md` — 日程事件
+必须 Read（AI 需要理解内容）：
+1. `system/soul/BOSS.instance.md` — 用户画像和行为校准（若不存在则复制 BOSS.md 创建）
+2. `tasks/todo.md` — 待处理任务（AI 需要列出所有未完成条目）
 
+用 bash 提取（不 Read 全文）：
+```bash
+# 周期触发检查
+TODAY=$(date +%Y-%m-%d)
+DOW=$(date +%u)  # 1=Monday
+DOM=$(date +%d)
+
+# 日程提醒：只取今日提醒日的条目
+grep "$TODAY" agent-trace/tasks/schedule.md 2>/dev/null || echo "无"
+
+# 周期任务：只取上次执行日期行
+grep -E "上次|last_run" agent-trace/tasks/recurring.md 2>/dev/null | head -20
+```
+
+> recurring.md / schedule.md 是人类可读数据，不 Read 全文加载进上下文。
 > memory 文件不加载：daily memory 是人类可读工作日志，AI 仅用 bash grep 扫描信号计数。
-> soul 文件（SOUL.md / IDENTITY.md / PLAYBOOK.md / MEMORY.md）按需加载，见第二层。
-> PLAYBOOK.instance.md 由 Step 0 子 agent 处理，主 AI 不直接读取。
+> soul 文件（SOUL.md / IDENTITY.md / PLAYBOOK.md / MEMORY.md）按需加载，不主动加载。
+> PLAYBOOK.instance.md 由 Step 2 子 agent 处理，主 AI 不直接读取。
 > 若今日 memory 不存在 → Write 创建空白模板（不 Read）。
 
 ### Step 5: Check Periodic Triggers
 
-After loading `tasks/recurring.md`, evaluate:
+用 bash 判断，**不依赖 Read recurring.md**：
 
-| Condition | Action |
-|-----------|--------|
-| Today is Monday | Remind: generate weekly report → `notes/reports/weekly/YYYY-WNN-MM-DD.md` |
-| Today is 1st of month | Remind: generate monthly summary → `notes/reports/monthly/YYYY-MM.md` |
-| Today is 1st or 16th | Remind: follow up with collaborators |
-| A schedule.md entry has today as its reminder date | Notify user of the event |
-| Unprocessed `[boss-signal]` count ≥5 | Show ⚠️ consolidation suggestion |
-| `system/soul/PLAYBOOK.instance.md` >200 lines | Suggest compact |
+| Condition | Check | Action |
+|-----------|-------|--------|
+| Today is Monday | `date +%u` = 1 | 提醒生成周报 → `notes/reports/weekly/YYYY-WNN-MM-DD.md` |
+| Today is 1st of month | `date +%d` = 01 | 提醒生成月报 → `notes/reports/monthly/YYYY-MM.md` |
+| Today is 1st or 16th | `date +%d` = 01 or 16 | 提醒 Follow-up 合作对象 |
+| schedule.md has today as reminder date | grep today's date | Notify user of the event |
+| Unprocessed `[boss-signal]` ≥5 | grep count from Step 3 | Show ⚠️ consolidation suggestion |
+| `system/soul/PLAYBOOK.instance.md` >200 lines | `wc -l` | Suggest compact |
 
 ### Step 6: Output Status Report
 
