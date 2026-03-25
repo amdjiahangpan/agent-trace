@@ -28,7 +28,7 @@ Trigger this skill when:
 ### Step 1: Run session-init.sh
 
 ```bash
-bash agent-trace/tools/scripts/session-init.sh
+bash agent-trace/tools/skills/session-initialization/script/session-init.sh
 ```
 
 This chains sub-scripts in order: memory archive → skills sync → env-signal scan → task check → outputs `/tmp/agent-trace-report.md`.
@@ -119,7 +119,7 @@ BOSS 信号：N 条 [⚠️ 建议整理] (if ≥5)
 User runs `/agent-trace` on a weekday with healthy memory.
 
 ```
-bash agent-trace/tools/scripts/session-init.sh
+bash agent-trace/tools/skills/session-initialization/script/session-init.sh
 → Read /tmp/agent-trace-report.md
 → Load all context files in parallel
 → Check triggers: not Monday, not 1st, no reminders today
