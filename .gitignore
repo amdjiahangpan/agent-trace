@@ -95,3 +95,4 @@ __pycache__/
 
 # env-signal 去重日志（运行时状态，本地维护）
 system/.env-signals-processed
+.worktrees/
