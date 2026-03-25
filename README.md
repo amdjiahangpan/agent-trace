@@ -28,7 +28,7 @@
 │  BOSS(.md + .instance.md)                                 │
 │  ↑ *.instance.md = AI 长期记忆（不上传 GitHub）            │
 ├─────────────────────────────────────────────────────────┤
-│  Layer 2：编排层                                          │  ← tools/scripts/ 目录
+│  Layer 2：编排层                                          │  ← tools/skills/ + tools/scripts/
 │  session-init / task / auto-agent / queue / monitor      │
 ├─────────────────────────────────────────────────────────┤
 │  Layer 1：执行层（可替换）                                 │
@@ -141,13 +141,14 @@ Claude 读 `memory/2026-02-26.md` 的方式，和它工作的方式是**同一�
 
 > 能力通过 Skill 沉淀，流程通过 Script 固化。两者配对形成可重复、可审计的执行闭环。
 
-- **Skill**（`tools/skills/*.md`）：AI 原生消费的 Markdown，定义「何时触发」「如何决策」「输出什么」
-- **Script**（`tools/scripts/*.sh`）：实际执行逻辑，可手动运行，也被 `session-init.sh` 自动串联
+- **Skill**（`tools/skills/<name>/skill/SKILL.md`）：AI 原生消费的 Markdown，定义「何时触发」「如何决策」「输出什么」。每个 skill 是独立目录包，含 `skill/`（定义）、`script/`（实现脚本）、`tests/`（测试）三层。
+- **Script**（`tools/scripts/*.sh`）：Multi-Agent 编排脚本（spawn/monitor/message/kill），跨 skill 共用；session 初始化等场景脚本已归入对应 skill 的 `script/` 子目录。
 
 | 层 | 承载形式 | 角色 |
 |----|---------|------|
-| Script（`tools/scripts/`） | Bash 脚本 | 串联步骤、写入文件系统、输出结构化结果 |
-| Skill（`tools/skills/`） | Markdown | 操作逻辑、判断规则、AI 直接消费 |
+| Script（`tools/scripts/`） | Bash 脚本 | Multi-Agent 编排：任务队列、Agent 生命周期管理 |
+| Skill（`tools/skills/<name>/script/`） | Bash 脚本 | 场景初始化执行逻辑（session-init、env-signal-scan 等） |
+| Skill（`tools/skills/<name>/skill/SKILL.md`） | Markdown | 操作逻辑、判断规则、AI 直接消费 |
 
 Skill 随使用持续精化（能力沉淀），Script 保持单一职责（执行固化）。
 
@@ -243,7 +244,10 @@ workspace/                          ← claude 启动目录
 │   └── commands/
 │       └── agent-trace.md    ← copy 自仓库模板（Step 4）
 ├── agent-trace/               ← AI 管理空间（本仓库）
-│   ├── CLAUDE.md                  ← 真实文件
+│   ├── CLAUDE.md                  ← 真实文件（极简 ≤8 规则，行为规则在 skill 中）
+│   ├── tools/
+│   │   ├── skills/            ← skill 包目录（<name>/skill/SKILL.md + script/ + tests/）
+│   │   └── scripts/           ← Multi-Agent 编排脚本
 │   ├── system/templates/
 │   │   └── agent-trace.md   ← 命令模板（仓库内维护）
 │   ├── memory/
@@ -400,11 +404,14 @@ AI: 从 _archive/ 恢复到原位置
 ### 清理过期备份
 
 ```bash
-# 手动清理 30 天前的备份
-bash tools/scripts/cleanup-archive.sh
+# 清理 30 天前的备份
+bash agent-trace/tools/scripts/cleanup-archive.sh
 
-# 预览模式（不实际删除）
-bash tools/scripts/cleanup-archive.sh --dry-run
+# 预览（不实际删除）
+bash agent-trace/tools/scripts/cleanup-archive.sh --dry-run
+
+# 自定义保留天数
+bash agent-trace/tools/scripts/cleanup-archive.sh --days 7
 ```
 
 详见：`_archive/README.md`
@@ -422,6 +429,8 @@ bash tools/scripts/cleanup-archive.sh --dry-run
 | `task-check.sh` | session-init 自动调用 | 检查待办、`[agent:*]` 标记、周期任务触发 | `task-management` |
 | `archive-memory.sh` | session-init 自动调用 | memory/ 文件按 7/90/365 天三级自动归档 | `session-initialization` |
 | `sync-skills.sh` | session-init 自动调用 | 同步 tools/skills/ → ~/.claude/skills/ | — |
+
+> 以上脚本（`session-init.sh`、`env-signal-scan.sh`、`archive-memory.sh`）位于 `tools/skills/session-initialization/script/`；`task-check.sh`、`sync-skills.sh` 位于 `tools/scripts/`。
 
 ### 任务管理（手动调用）
 
