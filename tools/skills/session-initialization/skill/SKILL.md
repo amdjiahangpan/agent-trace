@@ -76,8 +76,9 @@ Check 5 indicators in parallel:
 **只 Read 需要 AI 理解的文件，其余用 bash 提取关键信息：**
 
 必须 Read（AI 需要理解内容）：
-1. `system/soul/BOSS.instance.md` — 用户画像和行为校准（若不存在则复制 BOSS.md 创建）
-2. `tasks/todo.md` — 待处理任务（AI 需要列出所有未完成条目）
+1. `system/INDEX.md` — 知识地图，指导本次 session 按需加载哪些文件（Level 1，新增）
+2. `system/soul/BOSS.instance.md` — 用户画像和行为校准（若不存在则复制 BOSS.md 创建）
+3. `tasks/todo.md` — 待处理任务（AI 需要列出所有未完成条目）
 
 用 bash 提取（不 Read 全文）：
 ```bash
@@ -125,6 +126,8 @@ Present a concise summary:
 周期任务：<triggered tasks or 无>
 BOSS 信号：N 条 [⚠️ 建议整理] (if ≥5)
 ```
+
+> 💡 知识地图已加载（system/INDEX.md）。任务执行中需要额外上下文时，先查 INDEX.md 对应分类，再按需 Read 具体文件，不要全量加载。
 
 ## Examples
 
