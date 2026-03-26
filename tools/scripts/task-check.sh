@@ -57,3 +57,39 @@ if [ "$boss_count" -ge 5 ]; then
 elif [ "$boss_count" -gt 0 ]; then
   echo "- boss-signal：${last_boss_date} 后新增 ${boss_count} 条（未达整理阈值）"
 fi
+
+# schedule.md 过期状态自动更新
+SCHEDULE="$TASKS_DIR/schedule.md"
+TODAY=$(date +%Y-%m-%d)
+
+if [ -f "$SCHEDULE" ]; then
+  updated=$(python3 - "$SCHEDULE" "$TODAY" <<'PYEOF'
+import sys, re
+
+schedule_path, today = sys.argv[1], sys.argv[2]
+updated = 0
+
+with open(schedule_path, 'r', encoding='utf-8') as f:
+    lines = f.readlines()
+
+new_lines = []
+for line in lines:
+    # 只处理含"| 待 |"的表格行
+    if '| 待 |' in line:
+        # 提取行首第一个 YYYY-MM-DD（事件日期，可能是范围如 2026-03-17~19 取开始日期）
+        m = re.search(r'(\d{4}-\d{2}-\d{2})', line)
+        if m and m.group(1) <= today:
+            line = line.replace('| 待 |', '| ⏭ 已过 |', 1)
+            updated += 1
+    new_lines.append(line)
+
+with open(schedule_path, 'w', encoding='utf-8') as f:
+    f.writelines(new_lines)
+
+print(updated)
+PYEOF
+)
+  if [ "${updated:-0}" -gt 0 ]; then
+    echo "- [日程] 自动标记 ${updated} 条过期事件为 ⏭ 已过"
+  fi
+fi
