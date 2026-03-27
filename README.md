@@ -94,7 +94,7 @@ AI 助手可以：
 | **[REFERENCE.md](./REFERENCE.md)** | 命令速查手册 | 日常查询 |
 | **[CLAUDE.md](./CLAUDE.md)** | AgentTrace 上下文 | AI 参考（自动加载） |
 | **[system/soul/](./system/soul/)** | 模块化上下文 | 深入了解各个方面 |
-| **[system/soul/PLAYBOOK.instance.md](./system/soul/PLAYBOOK.instance.md)** | **AI 长期记忆** ⭐ | 由 `[env-signal]` 等信号量自动采集；记录环境坑、SOP、既定约束等跨会话必知知识；不止于环境问题，随使用持续扩展 |
+| **[system/soul/PLAYBOOK.instance.md](./system/soul/PLAYBOOK.md)** | **AI 长期记忆** ⭐ | 由 `[env-signal]` 等信号量自动采集；记录环境坑、SOP、既定约束等跨会话必知知识；不止于环境问题，随使用持续扩展 |
 
 ---
 
