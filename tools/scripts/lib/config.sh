@@ -9,16 +9,15 @@ CA_WORKTREES_BASE="${CA_WORKTREES_BASE:-/tmp/ca-worktrees}"
 
 # ── Agent 系统根目录 ──────────────────────────────────────────────────────
 CA_AGENTS_DIR="${WORKSPACE_ROOT}/system/agents"
-CA_REGISTRY_DIR="${CA_AGENTS_DIR}/registry"
-CA_AGENTS_REGISTRY="${CA_REGISTRY_DIR}/agents.json"
-CA_TASKS_REGISTRY="${CA_REGISTRY_DIR}/tasks.json"
-CA_QUEUE_INBOX_DIR="${CA_AGENTS_DIR}/queue/inbox"
-CA_QUEUE_ROUTING_DIR="${CA_AGENTS_DIR}/queue/routing"
 CA_LOGS_DIR="${CA_AGENTS_DIR}/logs"
 CA_ROLES_DIR="${CA_AGENTS_DIR}/roles"
 
-# ── Agent 超时配置 ────────────────────────────────────────────────────────
-CA_STALL_TIMEOUT_SECONDS="${CA_STALL_TIMEOUT_SECONDS:-600}"  # 10 分钟无输出视为 STALLED
+# ── Harness 路径 ───────────────────────────────────────────────────────────
+CA_HARNESS_SCRIPTS_DIR="${WORKSPACE_ROOT}/tools/scripts"
+CA_SKILLS_DIR="${WORKSPACE_ROOT}/tools/skills"
+CA_PLANS_ACTIVE_DIR="${WORKSPACE_ROOT}/tasks/plans/active"
+CA_PLANS_COMPLETED_DIR="${WORKSPACE_ROOT}/tasks/plans/completed"
+CA_INDEX_FILE="${WORKSPACE_ROOT}/system/INDEX.md"
 
 # ── 执行层配置（可替换 claude-code 为其他 Agent runner）────────────────────
 # 支持的值：
