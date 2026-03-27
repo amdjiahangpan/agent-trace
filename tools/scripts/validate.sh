@@ -57,8 +57,8 @@ check_memory() {
     return
   fi
 
-  grep -q "^## 任务" "$today_file" 2>/dev/null || \
-    fail "memory[$TODAY]: 缺少 '## 任务' 节"
+  grep -qE "^## (任务|今日任务)" "$today_file" 2>/dev/null || \
+    fail "memory[$TODAY]: 缺少 '## 任务' 或 '## 今日任务' 节"
   grep -q "^## 完成" "$today_file" 2>/dev/null || \
     warn "memory[$TODAY]: 缺少 '## 完成' 节（有任务未记录完成情况）"
 }
