@@ -11,6 +11,10 @@ compatibility:
   universal: true
 ---
 
+## When to Use
+
+Starting a new session for the first time, or when agent needs memory writing rules, signal marking conventions, output style rules, or skill usage protocol.
+
 ## 1. 记忆写入
 
 触发：完成重要任务后 / 遇到环境问题并解决后 / 发现可复用经验后

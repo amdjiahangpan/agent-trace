@@ -39,7 +39,7 @@
 | 系统健康状态 | 运行 tools/scripts/status.sh | Agent 需查询 harness 状态时 |
 | Skill 列表 | tools/skills/ | session-init 已枚举，无需重复 Read |
 | 工具优先级 | tools/README.md | 选型决策时 |
-| Harness 脚本说明 | tools/scripts/ 各脚本头注释 | 调试 harness 时 |
+| Harness 脚本说明 | tools/scripts/ | 调试 harness 时 |
 
 ## Memory（只 grep，永不 Read）
 
