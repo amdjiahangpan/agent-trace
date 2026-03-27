@@ -48,12 +48,13 @@ echo "## 🔧 环境状态" >> "$REPORT"
 sync_out=$(bash "$SCRIPT_DIR/../../../scripts/sync-skills.sh" 2>/dev/null || echo "⚠️ sync-skills 失败")
 echo "- Skills 同步：$sync_out" >> "$REPORT"
 
-env_out=$(bash "$SCRIPT_DIR/env-signal-scan.sh" 2>/dev/null || echo "⚠️ env-signal 扫描失败")
-if [ -z "$env_out" ]; then
-  echo "- env-signal：无新条目" >> "$REPORT"
-else
-  echo "- env-signal：$env_out" >> "$REPORT"
-fi
+garden_out=$(bash "$SCRIPT_DIR/../../../scripts/garden.sh" 2>/dev/null || echo "⚠️ garden 扫描失败")
+echo "- Harness garden：$garden_out" >> "$REPORT"
+
+# Harness 状态（status.sh）
+status_out=$(bash "$SCRIPT_DIR/../../../scripts/status.sh" 2>/dev/null || echo "⚠️ status 获取失败")
+echo "- Harness status：" >> "$REPORT"
+echo "$status_out" | sed 's/^/  /' >> "$REPORT"
 
 echo "" >> "$REPORT"
 
