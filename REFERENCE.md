@@ -1,144 +1,150 @@
-# 快速参考 - 常用命令
+# Reference
 
-> 命令速查手册 - 日常查询、快速查找命令
+> 当前版本 AgentTrace 的事实索引。
+>
+> 这个文件负责回答：现在有哪些目录、脚本、skill、关键文件、常用入口。
 
 ---
 
-## 🎯 AgentTrace 内置命令
+## 1. 常用入口
 
-| 命令 | 用途 |
+| 入口 | 作用 |
 |------|------|
-| `/agent-trace` | 初始化会话上下文（每次必跑） |
+| `/agent-trace` | 新会话初始化、刷新上下文、触发状态报告 |
+| `session-initialization` | `/agent-trace` 对应的核心 skill |
+| `task-management` | 任务相关维护 |
+| `weekly-report` | 生成周报 |
+| `monthly-report` | 生成月报 |
+| `skill-creator` | 新建或整理 skill |
 
 ---
 
-## 🔌 插件命令示例
+## 2. 目录职责
 
-> 以下命令来自已安装插件，根据实际安装情况使用。
-
-### 开发工作流
-
-| 命令 | 说明 |
+| 目录 | 作用 |
 |------|------|
-| `/plan` | 创建实现计划 |
-| `/tdd` | 测试驱动开发流程 |
-| `/code-review` | 代码审查 |
-| `/build-fix` | 修复构建错误 |
-| `/e2e` | 生成和运行 E2E 测试 |
-| `/refactor-clean` | 清理死代码 |
-| `/update-docs` | 更新文档 |
-| `/update-codemaps` | 更新代码地图 |
-| `/security-scan` | 安全扫描 |
+| `memory/` | 每日工作记录、信号源、历史归档 |
+| `notes/` | 周报、月报、分析、会议等产出 |
+| `projects/` | 面向具体项目的管理文档 |
+| `tasks/` | todo、计划、日程、周期任务 |
+| `system/` | 知识地图与 soul 文件 |
+| `tools/` | skills 与共享 harness 脚本 |
+| `_archive/` | 删除内容的临时回收站 |
 
-### 学习与优化
+---
 
-| 命令 | 说明 |
+## 3. 当前关键文件
+
+| 文件 | 作用 |
 |------|------|
-| `/learn-eval` | 提取并评估模式 |
-| `/skill-create` | 从 Git 历史生成技能 |
-| `/instinct-status` | 查看学到的 instincts |
-| `/instinct-export` | 导出 instincts |
+| `system/INDEX.md` | 知识地图，决定何时加载什么 |
+| `system/soul/BOSS.instance.md` | 用户画像与协作偏好 |
+| `system/soul/PLAYBOOK.instance.md` | 环境问题、SOP、长期约束 |
+| `tasks/todo.md` | 当前待办 |
+| `tasks/schedule.md` | 日程提醒 |
+| `tasks/recurring.md` | 周期任务记录 |
+| `tasks/plans/` | 执行计划与设计计划 |
+| `memory/YYYY-MM-DD.md` | 当日记录 |
 
-### 语言特定
+---
 
-| 命令 | 说明 |
+## 4. 当前 scripts 速查
+
+### `tools/scripts/`
+
+| 脚本 | 作用 |
 |------|------|
-| `/go-review` | Go 代码审查 |
-| `/go-test` | Go TDD 工作流 |
-| `/python-review` | Python 代码审查 |
+| `status.sh` | 输出 harness 状态总览 |
+| `garden.sh` | 健康巡检与清理建议 |
+| `validate.sh` | 校验结构化内容是否满足基本约束 |
+| `enforce.sh` | 执行架构约束检查 |
+| `sync-skills.sh` | 同步本地 skill 到 Claude skills 目录 |
+| `task.sh` | todo 的增删改查辅助脚本 |
+| `task-check.sh` | 检查待办和周期任务 |
+| `cleanup-archive.sh` | 清理 `_archive/` 中过期备份 |
+
+### skill 内部脚本示例
+
+| 脚本 | 位置 | 作用 |
+|------|------|------|
+| `session-init.sh` | `tools/skills/session-initialization/script/` | 会话初始化主入口 |
+| `archive-memory.sh` | `tools/skills/session-initialization/script/` | memory 自动归档 |
 
 ---
 
-## 🔥 常用工作流
+## 5. 当前 skills 速查
 
-### 工作流 1: 新功能开发
+当前仓库内可见的 skill 包：
 
-```bash
-/plan "功能描述"   # 规划
-/tdd               # 开发（测试先行）
-/code-review       # 审查
-/e2e               # E2E 测试
-/update-docs       # 更新文档
-```
+| Skill | 用途 |
+|------|------|
+| `session-initialization` | `/agent-trace` 初始化流程 |
+| `core-behavior` | 新会话基础行为规则 |
+| `task-management` | 任务管理 |
+| `boss-signal-protocol` | 整理用户偏好与行为信号 |
+| `weekly-report` | 生成周报 |
+| `monthly-report` | 生成月报 |
+| `agent-role-developer` | 派生开发型 agent 的指导 |
+| `agent-role-researcher` | 派生研究型 agent 的指导 |
+| `agent-role-reviewer` | 派生评审型 agent 的指导 |
+| `slide-export` | 导出 slide 相关能力 |
 
-### 工作流 2: Bug 修复
+skill 结构统一为：
 
-```bash
-/tdd              # 写失败测试复现 bug，再实现修复
-/code-review      # 审查确保无回归
-```
-
-### 工作流 3: 准备上线
-
-```bash
-/security-scan    # 安全扫描
-/e2e              # E2E 测试关键流程
-/update-docs      # 更新文档
-```
-
-### 工作流 4: 学习提取
-
-```bash
-/skill-create     # 从 Git 生成技能
-/learn-eval       # 提取并评估
-/instinct-export  # 导出分享
-```
-
----
-
-## 🌐 自然语言命令（AI 管理功能）
-
-### 项目管理
-
-```bash
-"创建项目 X"                    # projects/ 创建标准结构
-"更新 X 的进度"                 # 编辑 progress.md
-"列出所有项目"                  # 读取 projects/ 并总结
-```
-
-### 笔记管理
-
-```bash
-"创建今天的笔记"                # notes/daily/YYYY-MM-DD.md
-"记录学习内容"                  # notes/learning/
-"会议记录"                      # notes/meetings/
-"记录想法"                      # notes/ideas/
-```
-
-### 任务管理
-
-```bash
-"添加任务：实现登录"            # tasks/todo.md
-"查看优先任务"                  # 查询 tasks/todo.md
-"标记完成"                      # 移到 tasks/done.md
-"开始任务"                      # 移到 tasks/in-progress.md
+```text
+tools/skills/<name>/
+├── skill/SKILL.md
+├── script/
+└── tests/
 ```
 
 ---
 
-## 💡 实用技巧
+## 6. 当前初始化流程
 
-### 技巧 1: 覆盖率目标
+`/agent-trace` 的实际含义：
 
-- 关键业务逻辑: 90%+
-- 一般功能: 80%+
-- 工具函数: 100%
-- UI 组件: 60%+
-
-### 技巧 2: 并行执行多个任务
-
-```bash
-"并行执行以下审查：
-1. 安全审查 auth 模块
-2. 性能审查 cache 系统
-3. 类型检查 utils"
-```
+1. 调用 `session-initialization`
+2. 运行 `tools/skills/session-initialization/script/session-init.sh`
+3. 生成 `/tmp/agent-trace-report.md`
+4. 加载 `system/INDEX.md`、`BOSS.instance.md`、`tasks/todo.md`
+5. 用 bash 摘要方式检查 `schedule.md` 与 `recurring.md`
+6. 输出状态报告与 skill 菜单
 
 ---
 
-## 📖 更多资源
+## 7. 什么时候看哪个文件
 
-- **项目概览**: [README.md](./README.md)
-- **快速上手**: [QUICKSTART.md](./QUICKSTART.md)
-- **AI 上下文**: [CLAUDE.md](./CLAUDE.md)（AgentTrace 极简规则，AI 每次自动加载）
-- **插件安装**: 见 [README.md](./README.md) 中"推荐插件"章节
+| 你想知道什么 | 先看什么 |
+|------|------|
+| 当前系统是什么 | `README.md` |
+| 最短怎么跑起来 | `QUICKSTART.md` |
+| 按场景怎么用 | `TUTORIAL.md` |
+| tools 的职责 | `tools/README.md` |
+| AI 该按需读什么 | `system/INDEX.md` |
+| 当前有哪些任务 | `tasks/todo.md` |
+| 今天有什么提醒 | `tasks/schedule.md` |
+| 周期任务是否该触发 | `tasks/recurring.md` |
+
+---
+
+## 8. 当前版本的边界
+
+以下内容不再是当前文档体系的核心，不应再作为项目主叙事：
+
+- 旧的编排中心叙事
+- 已删除的后台代理控制入口
+- 执行层切换抽象
+- 旧消息队列协议层
+
+如果某处说明仍在强调这些内容，应视为待更新文档。
+
+---
+
+## 9. 相关文档
+
+- `README.md`
+- `QUICKSTART.md`
+- `TUTORIAL.md`
+- `tools/README.md`
+- `system/INDEX.md`

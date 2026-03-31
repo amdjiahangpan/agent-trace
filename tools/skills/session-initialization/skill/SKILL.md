@@ -106,8 +106,8 @@ grep -E "上次|last_run" agent-trace/tasks/recurring.md 2>/dev/null | head -20
 
 | Condition | Check | Action |
 |-----------|-------|--------|
-| Today is Monday | `date +%u` = 1 | 提醒生成周报 → `notes/reports/weekly/YYYY-WNN-MM-DD.md` |
-| Today is 1st of month | `date +%d` = 01 | 提醒生成月报 → `notes/reports/monthly/YYYY-MM.md` |
+| Today is Monday | `date +%u` = 1 | 提醒使用 `weekly-report` 生成周报 → `notes/reports/weekly/YYYY-WNN-MM-DD.md` |
+| Today is 1st of month | `date +%d` = 01 | 提醒使用 `monthly-report` 生成月报 → `notes/reports/monthly/YYYY-MM.md` |
 | Today is 1st or 16th | `date +%d` = 01 or 16 | 提醒 Follow-up 合作对象 |
 | schedule.md has today as reminder date | grep today's date | Notify user of the event |
 | Unprocessed `[boss-signal]` ≥5 | grep count from Step 3 | Show ⚠️ consolidation suggestion |
@@ -176,7 +176,7 @@ Yesterday's memory contains:
 
 ```
 → Today is Monday
-→ Output: 📋 周报提醒：请生成本周 Agent 调研周报
+→ Output: 📋 周报提醒：请使用 weekly-report 生成本周 Agent 调研周报
 → Target: notes/reports/weekly/2026-W12-03-16.md
 ```
 

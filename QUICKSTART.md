@@ -1,89 +1,158 @@
-# 快速上手（5分钟）
+# Quickstart
 
-> 完整场景教程见 [TUTORIAL.md](./TUTORIAL.md) | 命令速查见 [REFERENCE.md](./REFERENCE.md)
+> 目标：用最短路径把当前版本的 AgentTrace 跑起来。
+>
+> 想看完整背景：`README.md`
+> 想看按场景使用：`TUTORIAL.md`
+> 想查脚本和文件：`REFERENCE.md`
 
 ---
 
-## Step 1：启动
+## 1. 进入 workspace 根目录启动 Claude
 
 ```bash
-cd ~/workspace  # 或你的工作区根目录
+cd ~/workspace
 claude
 ```
 
-## Step 2：初始化 AgentTrace
+你应该在 **workspace 根目录** 启动，而不是在 `agent-trace/` 子目录里启动。
 
-```
+---
+
+## 2. 运行 `/agent-trace`
+
+在新会话里先输入：
+
+```text
 /agent-trace
 ```
 
-你会看到今日状态报告（记忆、任务、追踪进展）。每次新开会话都运行一次。
+这是当前版本的统一初始化入口。
+
+它会触发 `session-initialization`，完成：
+
+- 归档旧 memory
+- 同步 skill
+- 扫描 env-signal
+- 检查 todo / recurring
+- 读取 `system/INDEX.md`、`BOSS.instance.md`、`tasks/todo.md`
+- 输出一份当天状态报告
 
 ---
 
-## 3 个最常见场景（立即能用）
+## 3. 看懂初始化结果
 
-### 场景 1：写技术调研报告
+正常情况下，你会看到一份简短状态摘要，重点关注：
 
-```
-帮我调研 [技术名称]，输出一份结构化分析报告
-```
+- 记忆状态是否正常
+- today 的待办数量
+- 今天是否有 schedule 提醒
+- 是否触发 weekly / monthly 类周期任务
+- BOSS signal 是否需要整理
 
--> 报告自动保存至 `notes/reports/analysis/`
--> [完整流程见 TUTORIAL.md -> 场景A](./TUTORIAL.md#场景a写一篇技术调研报告)
+如果初始化输出显示 harness 健康问题，可以进一步检查：
 
----
-
-### 场景 2：开发一个新功能
-
-```
-我想给 [项目] 实现 [功能描述]
-```
-
--> 助手会先问几个问题确认需求，再自动完成开发、测试、验收
--> [完整流程见 TUTORIAL.md -> 场景B](./TUTORIAL.md#场景b开发一个新功能)
+- `tools/scripts/status.sh`：看整体状态
+- `tools/scripts/garden.sh`：看清理与健康巡检结果
+- `tools/scripts/validate.sh`：看结构校验
+- `tools/scripts/enforce.sh`：看架构约束
 
 ---
 
-### 场景 3：记录今天的工作
+## 4. 立刻可用的几种动作
 
-```
-创建今天的笔记
+### 场景 A：继续今天的工作
+
+直接告诉 AI 你要做什么。
+
+例如：
+
+```text
+检查今天未完成的任务
 ```
 
-或
-
-```
-帮我整理今天的工作：[粘贴要点]
+```text
+继续上次的周报整理
 ```
 
--> 笔记保存至 `notes/daily/`
--> [完整流程见 TUTORIAL.md -> 场景D](./TUTORIAL.md#场景d整理今天的工作记录)
+```text
+帮我更新某个项目的进度记录
+```
+
+### 场景 B：生成固定产出
+
+如果今天满足触发条件，可以直接让 AI 使用：
+
+- `weekly-report`
+- `monthly-report`
+
+例如：
+
+```text
+生成这周周报
+```
+
+```text
+生成本月月报
+```
+
+### 场景 C：维护任务
+
+任务相关入口围绕：
+
+- `tasks/todo.md`
+- `tasks/schedule.md`
+- `tasks/recurring.md`
+- `task-management` skill
+
+例如：
+
+```text
+把这个事项加到待办
+```
+
+```text
+查看今天要提醒的事项
+```
+
+### 场景 D：新增或整理 skill
+
+如果你要新增工作流能力，先走 `skill-creator`，再落到：
+
+```text
+tools/skills/<name>/skill/SKILL.md
+```
 
 ---
 
-## 更多场景
+## 5. 当前版本最该记住的几点
 
-| 我想… | 看这里 |
-|------|--------|
-| 修复一个 Bug | [TUTORIAL.md -> 场景C](./TUTORIAL.md#场景c快速修复一个-bug) |
-| 同时做多个任务 | [TUTORIAL.md -> 场景E](./TUTORIAL.md#场景e同时处理多个独立任务) |
-| 建立并追踪项目 | [TUTORIAL.md -> 场景F](./TUTORIAL.md#场景f建立并追踪一个项目) |
-| 查所有命令 | [REFERENCE.md](./REFERENCE.md) |
+1. **每次新会话先跑 `/agent-trace`**
+2. **上下文入口是 `system/INDEX.md`，不是全量读仓库**
+3. **skill 是目录包，不是单文件**
+4. **harness 健康由 `status.sh` / `garden.sh` / `validate.sh` / `enforce.sh` 守住**
+5. **代码项目在 workspace 其他目录里，`agent-trace/` 是 AI 管理空间**
 
 ---
 
 ## 常见问题
 
-**Q: 每次打开 Claude 都要运行 `/agent-trace` 吗？**
-A: 是的，每次新会话运行一次，AgentTrace 才能加载记忆、追踪状态和日程提醒。
+### 为什么我每次都要先跑 `/agent-trace`？
 
-**Q: 助手说的文件路径在哪里找？**
-A: 都在 `agent-trace/` 目录下，相对于你的工作区根目录。
+因为当前版本把会话初始化、上下文加载、周期检查、状态报告都收口到这个入口了。
 
-**Q: 插件命令不可用怎么办？**
-A: 检查是否在正确目录启动：`pwd` 确认是工作区根目录，而非子目录。
+### 如果我只想快速刷新上下文，也要跑它吗？
+
+是。当前推荐做法仍然是重新执行 `/agent-trace`。
+
+### 如果我看到文档还在讲旧的多 Agent 编排怎么办？
+
+以当前仓库里的真实文件和脚本为准。当前版本的重点已经转到 harness engineering 与 AI 管理空间模型。
 
 ---
 
-*首次安装？见 [README.md](./README.md) 安装步骤*
+下一步建议：
+
+- 想看完整定位：读 `README.md`
+- 想看具体使用场景：读 `TUTORIAL.md`
+- 想查脚本 / skill / 关键文件：读 `REFERENCE.md`
