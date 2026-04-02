@@ -12,6 +12,9 @@ usage() {
   echo "  done <序号>       # 标记第N个未完成任务为完成"
   echo "  list [--agent]    # 列出未完成任务（--agent 只显示 agent 标记项）"
   echo "  suggest-agents    # 扫描 [agent:*] 标记，输出启动建议"
+  echo "  runtime helper    # 见 tools/scripts/task-runtime.py create --goal ... --output ..."
+  echo "  trace helper      # 见 tools/scripts/task-runtime.py build-trace --input ... --output ..."
+  echo "  compact helper    # 见 tools/scripts/task-runtime.py compact-light --input ... --output ..."
   exit 1
 }
 
