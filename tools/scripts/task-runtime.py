@@ -17,7 +17,11 @@ from tools.scripts.lib.task_assets import (
     crystallize_promotion_draft,
 )
 from tools.scripts.lib.task_compaction import build_light_compaction_summary
-from tools.scripts.lib.task_runtime import attach_registry_context, create_task_record
+from tools.scripts.lib.task_runtime import (
+    attach_registry_context,
+    build_context_feedback_signals,
+    create_task_record,
+)
 from tools.scripts.lib.task_trace import build_trace_from_completion_record
 
 
@@ -45,6 +49,11 @@ def main() -> None:
     consume_assets_parser.add_argument("--task", required=True)
     consume_assets_parser.add_argument("--registry", required=True)
     consume_assets_parser.add_argument("--output", required=True)
+
+    emit_feedback_parser = subparsers.add_parser("emit-feedback")
+    emit_feedback_parser.add_argument("--task", required=True)
+    emit_feedback_parser.add_argument("--feedback", required=True)
+    emit_feedback_parser.add_argument("--output", required=True)
 
     args = parser.parse_args()
     if args.command == "create":
@@ -82,6 +91,14 @@ def main() -> None:
         enriched = attach_registry_context(task, registry)
         Path(args.output).write_text(
             json.dumps(enriched, ensure_ascii=False, indent=2),
+            encoding="utf-8",
+        )
+    if args.command == "emit-feedback":
+        task = json.loads(Path(args.task).read_text(encoding="utf-8"))
+        feedback_items = json.loads(Path(args.feedback).read_text(encoding="utf-8"))
+        signals = build_context_feedback_signals(task, feedback_items)
+        Path(args.output).write_text(
+            json.dumps(signals, ensure_ascii=False, indent=2),
             encoding="utf-8",
         )
 

@@ -12,6 +12,7 @@ from tools.scripts.lib.task_runtime import (
     append_task_output,
     append_task_signal,
     attach_registry_context,
+    build_context_feedback_signals,
     build_task_completion_record,
     create_task_record,
     get_task_runtime_hooks,
@@ -150,6 +151,71 @@ def test_attach_registry_context_does_not_mutate_inputs() -> None:
     assert enriched is not task
 
 
+def test_build_context_feedback_signals_emits_standard_signal_shape() -> None:
+    task = create_task_record(goal="Use context feedback")
+    feedback_items = [
+        {
+            "asset_family": "memory",
+            "asset_key": "按推荐默认推进",
+            "feedback": "reinforced",
+        }
+    ]
+
+    signals = build_context_feedback_signals(task, feedback_items)
+
+    assert signals == [
+        {
+            "kind": "context_feedback",
+            "value": {
+                "asset_family": "memory",
+                "asset_key": "按推荐默认推进",
+                "feedback": "reinforced",
+            },
+            "source": "task_context_consumption",
+            "status": "observed",
+        }
+    ]
+
+
+
+def test_build_context_feedback_signals_supports_multiple_feedback_items() -> None:
+    task = create_task_record(goal="Use context feedback")
+    feedback_items = [
+        {"asset_family": "memory", "asset_key": "pref", "feedback": "used"},
+        {"asset_family": "skill", "asset_key": "weekly-report", "feedback": "ignored"},
+    ]
+
+    signals = build_context_feedback_signals(task, feedback_items)
+
+    assert len(signals) == 2
+    assert signals[0]["kind"] == "context_feedback"
+    assert signals[1]["value"]["feedback"] == "ignored"
+
+
+
+def test_build_context_feedback_signals_rejects_unknown_feedback_type() -> None:
+    task = create_task_record(goal="Use context feedback")
+
+    with pytest.raises(ValueError):
+        build_context_feedback_signals(
+            task,
+            [{"asset_family": "memory", "asset_key": "pref", "feedback": "stale"}],
+        )
+
+
+
+def test_build_context_feedback_signals_does_not_mutate_inputs() -> None:
+    task = create_task_record(goal="Use context feedback")
+    feedback_items = [{"asset_family": "memory", "asset_key": "pref", "feedback": "used"}]
+
+    signals = build_context_feedback_signals(task, feedback_items)
+
+    assert task == create_task_record(goal="Use context feedback")
+    assert feedback_items == [{"asset_family": "memory", "asset_key": "pref", "feedback": "used"}]
+    assert signals[0]["value"] is not feedback_items[0]
+
+
+
 def test_task_runtime_cli_creates_task_record(tmp_path: Path) -> None:
     output_path = tmp_path / "task.json"
 
@@ -221,6 +287,61 @@ def test_task_runtime_cli_consumes_registry_assets(tmp_path: Path) -> None:
     }
 
 
+def test_task_runtime_cli_emits_context_feedback_signals(tmp_path: Path) -> None:
+    task_path = tmp_path / "task.json"
+    feedback_path = tmp_path / "feedback.json"
+    output_path = tmp_path / "feedback-signals.json"
+
+    task = create_task_record(goal="Use context feedback")
+    task["context"] = {
+        "memory": [{"asset_key": "pref", "content": "pref"}],
+        "playbook": [],
+        "skill": [],
+    }
+    task_path.write_text(json.dumps(task, ensure_ascii=False, indent=2), encoding="utf-8")
+    feedback_path.write_text(
+        json.dumps(
+            [{"asset_family": "memory", "asset_key": "pref", "feedback": "reinforced"}],
+            ensure_ascii=False,
+            indent=2,
+        ),
+        encoding="utf-8",
+    )
+
+    result = subprocess.run(
+        [
+            "python3",
+            str(PROJECT_ROOT / "tools/scripts/task-runtime.py"),
+            "emit-feedback",
+            "--task",
+            str(task_path),
+            "--feedback",
+            str(feedback_path),
+            "--output",
+            str(output_path),
+        ],
+        check=False,
+        capture_output=True,
+        text=True,
+        cwd=str(WORKSPACE_ROOT),
+    )
+
+    assert result.returncode == 0
+    assert json.loads(output_path.read_text(encoding="utf-8")) == [
+        {
+            "kind": "context_feedback",
+            "value": {
+                "asset_family": "memory",
+                "asset_key": "pref",
+                "feedback": "reinforced",
+            },
+            "source": "task_context_consumption",
+            "status": "observed",
+        }
+    ]
+
+
+
 def test_task_sh_usage_mentions_consume_assets_helper() -> None:
     result = subprocess.run(
         ["bash", str(PROJECT_ROOT / "tools/scripts/task.sh")],
@@ -234,3 +355,19 @@ def test_task_sh_usage_mentions_consume_assets_helper() -> None:
 
     assert "consume helper" in combined
     assert "task-runtime.py consume-assets" in combined
+
+
+
+def test_task_sh_usage_mentions_emit_feedback_helper() -> None:
+    result = subprocess.run(
+        ["bash", str(PROJECT_ROOT / "tools/scripts/task.sh")],
+        check=False,
+        capture_output=True,
+        text=True,
+        cwd=str(WORKSPACE_ROOT),
+    )
+
+    combined = result.stdout + result.stderr
+
+    assert "feedback helper" in combined
+    assert "task-runtime.py emit-feedback" in combined

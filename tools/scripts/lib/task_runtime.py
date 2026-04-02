@@ -20,6 +20,12 @@ ALLOWED_TRANSITIONS = {
     "crystallized": set(),
 }
 
+ALLOWED_CONTEXT_FEEDBACK = (
+    "used",
+    "reinforced",
+    "ignored",
+)
+
 
 def create_task_record(goal: str, crystallization_targets: list[str] | None = None) -> dict:
     return {
@@ -85,6 +91,27 @@ def attach_registry_context(task: dict, registry_view: dict) -> dict:
         "skill": deepcopy(registry_view.get("skill", [])),
     }
     return updated
+
+
+def build_context_feedback_signals(task: dict, feedback_items: list[dict]) -> list[dict]:
+    signals = []
+    for item in feedback_items:
+        if item["feedback"] not in ALLOWED_CONTEXT_FEEDBACK:
+            raise ValueError(f"Unknown context feedback: {item['feedback']}")
+        signals = [
+            *signals,
+            {
+                "kind": "context_feedback",
+                "value": {
+                    "asset_family": item["asset_family"],
+                    "asset_key": item["asset_key"],
+                    "feedback": item["feedback"],
+                },
+                "source": "task_context_consumption",
+                "status": "observed",
+            },
+        ]
+    return signals
 
 
 def get_task_runtime_hooks() -> dict[str, str]:
