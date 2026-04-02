@@ -15,6 +15,7 @@ usage() {
   echo "  runtime helper    # 见 tools/scripts/task-runtime.py create --goal ... --output ..."
   echo "  trace helper      # 见 tools/scripts/task-runtime.py build-trace --input ... --output ..."
   echo "  compact helper    # 见 tools/scripts/task-runtime.py compact-light --input ... --output ..."
+  echo "  promote helper    # 见 tools/scripts/task-runtime.py promote-asset --input ... --output ..."
   exit 1
 }
 

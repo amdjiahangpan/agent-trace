@@ -11,6 +11,11 @@ PROJECT_ROOT = SCRIPT_DIR.parent.parent
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
+from tools.scripts.lib.task_assets import (
+    build_asset_registry_record,
+    build_promotion_draft,
+    crystallize_promotion_draft,
+)
 from tools.scripts.lib.task_compaction import build_light_compaction_summary
 from tools.scripts.lib.task_runtime import create_task_record
 from tools.scripts.lib.task_trace import build_trace_from_completion_record
@@ -32,6 +37,10 @@ def main() -> None:
     compact_light_parser.add_argument("--input", required=True)
     compact_light_parser.add_argument("--output", required=True)
 
+    promote_asset_parser = subparsers.add_parser("promote-asset")
+    promote_asset_parser.add_argument("--input", required=True)
+    promote_asset_parser.add_argument("--output", required=True)
+
     args = parser.parse_args()
     if args.command == "create":
         task = create_task_record(goal=args.goal)
@@ -51,6 +60,15 @@ def main() -> None:
         summary = build_light_compaction_summary(completion)
         Path(args.output).write_text(
             json.dumps(summary, ensure_ascii=False, indent=2),
+            encoding="utf-8",
+        )
+    if args.command == "promote-asset":
+        signal = json.loads(Path(args.input).read_text(encoding="utf-8"))
+        draft = build_promotion_draft(signal)
+        asset = crystallize_promotion_draft(draft)
+        record = build_asset_registry_record(asset)
+        Path(args.output).write_text(
+            json.dumps(record, ensure_ascii=False, indent=2),
             encoding="utf-8",
         )
 
