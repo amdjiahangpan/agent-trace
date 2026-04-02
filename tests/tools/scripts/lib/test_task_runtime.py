@@ -2,12 +2,16 @@ import json
 import subprocess
 from pathlib import Path
 
+PROJECT_ROOT = Path(__file__).resolve().parents[4]
+WORKSPACE_ROOT = PROJECT_ROOT.parent.parent
+
 import pytest
 
 from tools.scripts.lib.task_runtime import (
     append_task_decision,
     append_task_output,
     append_task_signal,
+    attach_registry_context,
     build_task_completion_record,
     create_task_record,
     get_task_runtime_hooks,
@@ -98,13 +102,61 @@ def test_task_runtime_exposes_phase2_and_phase3_hook_points() -> None:
     }
 
 
+def test_attach_registry_context_adds_stable_context_projection() -> None:
+    task = create_task_record(goal="Plan next phase")
+    registry_view = {
+        "memory": [{"asset_key": "按推荐默认推进", "content": "按推荐默认推进"}],
+        "playbook": [{"asset_key": "先补 memory 再开下一 phase", "content": "先补 memory 再开下一 phase"}],
+        "skill": [{"asset_key": "weekly-report", "content": "weekly-report"}],
+    }
+
+    enriched = attach_registry_context(task, registry_view)
+
+    assert enriched["context"] == {
+        "memory": [{"asset_key": "按推荐默认推进", "content": "按推荐默认推进"}],
+        "playbook": [{"asset_key": "先补 memory 再开下一 phase", "content": "先补 memory 再开下一 phase"}],
+        "skill": [{"asset_key": "weekly-report", "content": "weekly-report"}],
+    }
+
+
+def test_attach_registry_context_fills_missing_families_with_empty_lists() -> None:
+    task = create_task_record(goal="Use registry context")
+
+    enriched = attach_registry_context(task, {"memory": [{"asset_key": "pref", "content": "pref"}]})
+
+    assert enriched["context"] == {
+        "memory": [{"asset_key": "pref", "content": "pref"}],
+        "playbook": [],
+        "skill": [],
+    }
+
+
+def test_attach_registry_context_does_not_mutate_inputs() -> None:
+    task = create_task_record(goal="Use registry context")
+    registry_view = {
+        "memory": [{"asset_key": "pref", "content": "pref"}],
+        "playbook": [],
+        "skill": [],
+    }
+
+    enriched = attach_registry_context(task, registry_view)
+
+    assert "context" not in task
+    assert registry_view == {
+        "memory": [{"asset_key": "pref", "content": "pref"}],
+        "playbook": [],
+        "skill": [],
+    }
+    assert enriched is not task
+
+
 def test_task_runtime_cli_creates_task_record(tmp_path: Path) -> None:
     output_path = tmp_path / "task.json"
 
     result = subprocess.run(
         [
             "python3",
-            "agent-trace/tools/scripts/task-runtime.py",
+            str(PROJECT_ROOT / "tools/scripts/task-runtime.py"),
             "create",
             "--goal",
             "Draft implementation plan",
@@ -114,8 +166,71 @@ def test_task_runtime_cli_creates_task_record(tmp_path: Path) -> None:
         check=False,
         capture_output=True,
         text=True,
-        cwd=Path(__file__).resolve().parents[5],
+        cwd=str(WORKSPACE_ROOT),
     )
 
     assert result.returncode == 0
     assert json.loads(output_path.read_text(encoding="utf-8"))["status"] == "formed"
+
+
+def test_task_runtime_cli_consumes_registry_assets(tmp_path: Path) -> None:
+    task_path = tmp_path / "task.json"
+    registry_path = tmp_path / "registry.json"
+    output_path = tmp_path / "enriched-task.json"
+
+    task_path.write_text(
+        json.dumps(create_task_record(goal="Plan next phase"), ensure_ascii=False, indent=2),
+        encoding="utf-8",
+    )
+    registry_path.write_text(
+        json.dumps(
+            {
+                "memory": [{"asset_key": "pref", "content": "pref"}],
+                "playbook": [],
+                "skill": [{"asset_key": "weekly-report", "content": "weekly-report"}],
+            },
+            ensure_ascii=False,
+            indent=2,
+        ),
+        encoding="utf-8",
+    )
+
+    result = subprocess.run(
+        [
+            "python3",
+            str(PROJECT_ROOT / "tools/scripts/task-runtime.py"),
+            "consume-assets",
+            "--task",
+            str(task_path),
+            "--registry",
+            str(registry_path),
+            "--output",
+            str(output_path),
+        ],
+        check=False,
+        capture_output=True,
+        text=True,
+        cwd=str(WORKSPACE_ROOT),
+    )
+
+    assert result.returncode == 0
+    assert json.loads(output_path.read_text(encoding="utf-8"))["context"] == {
+        "memory": [{"asset_key": "pref", "content": "pref"}],
+        "playbook": [],
+        "skill": [{"asset_key": "weekly-report", "content": "weekly-report"}],
+    }
+
+
+def test_task_sh_usage_mentions_consume_assets_helper() -> None:
+    result = subprocess.run(
+        ["bash", str(PROJECT_ROOT / "tools/scripts/task.sh")],
+        check=False,
+        capture_output=True,
+        text=True,
+        cwd=str(WORKSPACE_ROOT),
+    )
+
+    combined = result.stdout + result.stderr
+
+    assert "consume helper" in combined
+    assert "task-runtime.py consume-assets" in combined

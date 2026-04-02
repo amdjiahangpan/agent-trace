@@ -17,7 +17,7 @@ from tools.scripts.lib.task_assets import (
     crystallize_promotion_draft,
 )
 from tools.scripts.lib.task_compaction import build_light_compaction_summary
-from tools.scripts.lib.task_runtime import create_task_record
+from tools.scripts.lib.task_runtime import attach_registry_context, create_task_record
 from tools.scripts.lib.task_trace import build_trace_from_completion_record
 
 
@@ -40,6 +40,11 @@ def main() -> None:
     promote_asset_parser = subparsers.add_parser("promote-asset")
     promote_asset_parser.add_argument("--input", required=True)
     promote_asset_parser.add_argument("--output", required=True)
+
+    consume_assets_parser = subparsers.add_parser("consume-assets")
+    consume_assets_parser.add_argument("--task", required=True)
+    consume_assets_parser.add_argument("--registry", required=True)
+    consume_assets_parser.add_argument("--output", required=True)
 
     args = parser.parse_args()
     if args.command == "create":
@@ -69,6 +74,14 @@ def main() -> None:
         record = build_asset_registry_record(asset)
         Path(args.output).write_text(
             json.dumps(record, ensure_ascii=False, indent=2),
+            encoding="utf-8",
+        )
+    if args.command == "consume-assets":
+        task = json.loads(Path(args.task).read_text(encoding="utf-8"))
+        registry = json.loads(Path(args.registry).read_text(encoding="utf-8"))
+        enriched = attach_registry_context(task, registry)
+        Path(args.output).write_text(
+            json.dumps(enriched, ensure_ascii=False, indent=2),
             encoding="utf-8",
         )
 

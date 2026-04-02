@@ -77,6 +77,16 @@ def build_task_completion_record(task: dict) -> dict:
     }
 
 
+def attach_registry_context(task: dict, registry_view: dict) -> dict:
+    updated = deepcopy(task)
+    updated["context"] = {
+        "memory": deepcopy(registry_view.get("memory", [])),
+        "playbook": deepcopy(registry_view.get("playbook", [])),
+        "skill": deepcopy(registry_view.get("skill", [])),
+    }
+    return updated
+
+
 def get_task_runtime_hooks() -> dict[str, str]:
     return {
         "on_task_formed": "reserved",
