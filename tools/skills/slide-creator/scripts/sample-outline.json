@@ -1,0 +1,37 @@
+{
+  "title": "Quarterly Product Update",
+  "audience": "Internal review stakeholders",
+  "goal": "Align on what shipped, what improved, and what to do next",
+  "theme": "Modern product narrative with dark header and clean metric cards",
+  "slides": [
+    {
+      "title": "Opening message",
+      "layout": "title",
+      "points": [
+        "Summarize the quarter in one sentence",
+        "Set expectation for product, performance, and next steps"
+      ],
+      "notes": "Keep tone concise and executive-friendly"
+    },
+    {
+      "title": "Progress this quarter",
+      "layout": "content",
+      "points": [
+        "Shipped customer analytics dashboard",
+        "Cut median load time by 38%",
+        "Reduced onboarding friction in setup flow"
+      ],
+      "callout": "Performance and adoption both improved."
+    },
+    {
+      "title": "Numbers that matter",
+      "layout": "metrics",
+      "points": [
+        "38% median load time improvement",
+        "+22% weekly active usage growth",
+        "91% successful onboarding completion",
+        "4.6/5 pilot satisfaction score"
+      ]
+    }
+  ]
+}

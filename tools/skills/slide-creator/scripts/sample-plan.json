@@ -1,0 +1,45 @@
+{
+  "title": "Quarterly Product Update",
+  "author": "Claude Code",
+  "layout": "LAYOUT_WIDE",
+  "theme": {
+    "background": "F8FAFC",
+    "titleBg": "0F172A",
+    "title": "FFFFFF",
+    "text": "1E293B",
+    "muted": "475569",
+    "accent": "2563EB",
+    "card": "CBD5E1",
+    "headFontFace": "Aptos Display",
+    "bodyFontFace": "Aptos"
+  },
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Quarterly Product Update",
+      "subtitle": "What changed, why it matters, what comes next",
+      "tagline": "Internal review deck"
+    },
+    {
+      "layout": "content",
+      "title": "Progress This Quarter",
+      "bullets": [
+        "Shipped customer analytics dashboard",
+        "Cut median load time by 38%",
+        "Reduced onboarding friction in setup flow"
+      ],
+      "calloutTitle": "Headline",
+      "calloutBody": "Performance and adoption both improved."
+    },
+    {
+      "layout": "metrics",
+      "title": "Numbers That Matter",
+      "metrics": [
+        { "value": "38%", "label": "Median load time improvement" },
+        { "value": "+22%", "label": "Weekly active usage growth" },
+        { "value": "91%", "label": "Successful onboarding completion" },
+        { "value": "4.6/5", "label": "Pilot satisfaction score" }
+      ]
+    }
+  ]
+}
