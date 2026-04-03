@@ -7,7 +7,9 @@ import pytest
 PROJECT_ROOT = Path(__file__).resolve().parents[4]
 
 from tools.scripts.lib.task_assets import (
+    apply_feedback_writeback_to_registry,
     build_asset_registry_record,
+    build_feedback_writeback_signals,
     build_promotion_draft,
     build_registry_view,
     crystallize_promotion_draft,
@@ -192,3 +194,337 @@ def test_task_runtime_cli_promotes_confirmed_signal_to_registry_record(tmp_path:
         "source_kind": "workflow",
         "content": "先补 memory 再开下一 phase",
     }
+
+
+
+def test_build_feedback_writeback_signals_maps_feedback_to_actions() -> None:
+    feedback_signals = [
+        {
+            "kind": "context_feedback",
+            "value": {
+                "asset_family": "memory",
+                "asset_key": "按推荐默认推进",
+                "feedback": "reinforced",
+            },
+            "source": "task_context_consumption",
+            "status": "observed",
+        },
+        {
+            "kind": "context_feedback",
+            "value": {
+                "asset_family": "skill",
+                "asset_key": "weekly-report",
+                "feedback": "used",
+            },
+            "source": "task_context_consumption",
+            "status": "observed",
+        },
+        {
+            "kind": "context_feedback",
+            "value": {
+                "asset_family": "playbook",
+                "asset_key": "先补 memory 再开下一 phase",
+                "feedback": "ignored",
+            },
+            "source": "task_context_consumption",
+            "status": "observed",
+        },
+    ]
+
+    results = build_feedback_writeback_signals(feedback_signals)
+
+    assert results == [
+        {
+            "kind": "feedback_writeback",
+            "value": {
+                "asset_family": "memory",
+                "asset_key": "按推荐默认推进",
+                "feedback": "reinforced",
+                "action": "reinforce",
+            },
+            "source": "context_feedback_policy",
+            "status": "observed",
+        },
+        {
+            "kind": "feedback_writeback",
+            "value": {
+                "asset_family": "skill",
+                "asset_key": "weekly-report",
+                "feedback": "used",
+                "action": "retain",
+            },
+            "source": "context_feedback_policy",
+            "status": "observed",
+        },
+        {
+            "kind": "feedback_writeback",
+            "value": {
+                "asset_family": "playbook",
+                "asset_key": "先补 memory 再开下一 phase",
+                "feedback": "ignored",
+                "action": "keep_visible",
+            },
+            "source": "context_feedback_policy",
+            "status": "observed",
+        },
+    ]
+
+
+
+def test_build_feedback_writeback_signals_rejects_unknown_feedback_type() -> None:
+    with pytest.raises(ValueError):
+        build_feedback_writeback_signals(
+            [
+                {
+                    "kind": "context_feedback",
+                    "value": {
+                        "asset_family": "memory",
+                        "asset_key": "pref",
+                        "feedback": "stale",
+                    },
+                    "source": "task_context_consumption",
+                    "status": "observed",
+                }
+            ]
+        )
+
+
+
+def test_build_feedback_writeback_signals_does_not_mutate_inputs() -> None:
+    feedback_signals = [
+        {
+            "kind": "context_feedback",
+            "value": {
+                "asset_family": "memory",
+                "asset_key": "pref",
+                "feedback": "used",
+            },
+            "source": "task_context_consumption",
+            "status": "observed",
+        }
+    ]
+
+    results = build_feedback_writeback_signals(feedback_signals)
+
+    assert feedback_signals == [
+        {
+            "kind": "context_feedback",
+            "value": {
+                "asset_family": "memory",
+                "asset_key": "pref",
+                "feedback": "used",
+            },
+            "source": "task_context_consumption",
+            "status": "observed",
+        }
+    ]
+    assert results[0]["value"] is not feedback_signals[0]["value"]
+
+
+
+def test_apply_feedback_writeback_to_registry_updates_feedback_state() -> None:
+    registry_view = {
+        "memory": [
+            {
+                "asset_family": "memory",
+                "asset_key": "按推荐默认推进",
+                "status": "active",
+                "source_kind": "preference",
+                "content": "按推荐默认推进",
+            }
+        ],
+        "playbook": [
+            {
+                "asset_family": "playbook",
+                "asset_key": "先补 memory 再开下一 phase",
+                "status": "active",
+                "source_kind": "workflow",
+                "content": "先补 memory 再开下一 phase",
+                "feedback_state": {
+                    "used": 1,
+                    "reinforced": 0,
+                    "ignored": 0,
+                    "last_feedback": "used",
+                },
+            }
+        ],
+        "skill": [],
+    }
+    writeback_signals = [
+        {
+            "kind": "feedback_writeback",
+            "value": {
+                "asset_family": "memory",
+                "asset_key": "按推荐默认推进",
+                "feedback": "reinforced",
+                "action": "reinforce",
+            },
+            "source": "context_feedback_policy",
+            "status": "observed",
+        },
+        {
+            "kind": "feedback_writeback",
+            "value": {
+                "asset_family": "playbook",
+                "asset_key": "先补 memory 再开下一 phase",
+                "feedback": "ignored",
+                "action": "keep_visible",
+            },
+            "source": "context_feedback_policy",
+            "status": "observed",
+        },
+    ]
+
+    updated = apply_feedback_writeback_to_registry(registry_view, writeback_signals)
+
+    assert updated == {
+        "memory": [
+            {
+                "asset_family": "memory",
+                "asset_key": "按推荐默认推进",
+                "status": "active",
+                "source_kind": "preference",
+                "content": "按推荐默认推进",
+                "feedback_state": {
+                    "used": 0,
+                    "reinforced": 1,
+                    "ignored": 0,
+                    "last_feedback": "reinforced",
+                },
+            }
+        ],
+        "playbook": [
+            {
+                "asset_family": "playbook",
+                "asset_key": "先补 memory 再开下一 phase",
+                "status": "active",
+                "source_kind": "workflow",
+                "content": "先补 memory 再开下一 phase",
+                "feedback_state": {
+                    "used": 1,
+                    "reinforced": 0,
+                    "ignored": 1,
+                    "last_feedback": "ignored",
+                },
+            }
+        ],
+        "skill": [],
+    }
+
+
+
+def test_apply_feedback_writeback_to_registry_rejects_missing_registry_record() -> None:
+    registry_view = {
+        "memory": [],
+        "playbook": [],
+        "skill": [],
+    }
+    writeback_signals = [
+        {
+            "kind": "feedback_writeback",
+            "value": {
+                "asset_family": "memory",
+                "asset_key": "missing",
+                "feedback": "used",
+                "action": "retain",
+            },
+            "source": "context_feedback_policy",
+            "status": "observed",
+        }
+    ]
+
+    with pytest.raises(ValueError):
+        apply_feedback_writeback_to_registry(registry_view, writeback_signals)
+
+
+
+def test_apply_feedback_writeback_to_registry_rejects_unknown_feedback_type() -> None:
+    registry_view = {
+        "memory": [
+            {
+                "asset_family": "memory",
+                "asset_key": "pref",
+                "status": "active",
+                "source_kind": "preference",
+                "content": "pref",
+            }
+        ],
+        "playbook": [],
+        "skill": [],
+    }
+    writeback_signals = [
+        {
+            "kind": "feedback_writeback",
+            "value": {
+                "asset_family": "memory",
+                "asset_key": "pref",
+                "feedback": "stale",
+                "action": "retain",
+            },
+            "source": "context_feedback_policy",
+            "status": "observed",
+        }
+    ]
+
+    with pytest.raises(ValueError):
+        apply_feedback_writeback_to_registry(registry_view, writeback_signals)
+
+
+
+def test_apply_feedback_writeback_to_registry_does_not_mutate_inputs() -> None:
+    registry_view = {
+        "memory": [
+            {
+                "asset_family": "memory",
+                "asset_key": "pref",
+                "status": "active",
+                "source_kind": "preference",
+                "content": "pref",
+            }
+        ],
+        "playbook": [],
+        "skill": [],
+    }
+    writeback_signals = [
+        {
+            "kind": "feedback_writeback",
+            "value": {
+                "asset_family": "memory",
+                "asset_key": "pref",
+                "feedback": "used",
+                "action": "retain",
+            },
+            "source": "context_feedback_policy",
+            "status": "observed",
+        }
+    ]
+
+    updated = apply_feedback_writeback_to_registry(registry_view, writeback_signals)
+
+    assert registry_view == {
+        "memory": [
+            {
+                "asset_family": "memory",
+                "asset_key": "pref",
+                "status": "active",
+                "source_kind": "preference",
+                "content": "pref",
+            }
+        ],
+        "playbook": [],
+        "skill": [],
+    }
+    assert writeback_signals == [
+        {
+            "kind": "feedback_writeback",
+            "value": {
+                "asset_family": "memory",
+                "asset_key": "pref",
+                "feedback": "used",
+                "action": "retain",
+            },
+            "source": "context_feedback_policy",
+            "status": "observed",
+        }
+    ]
+    assert updated["memory"][0] is not registry_view["memory"][0]

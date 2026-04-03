@@ -152,6 +152,32 @@ def test_attach_registry_context_does_not_mutate_inputs() -> None:
     assert enriched is not task
 
 
+
+def test_attach_registry_context_preserves_feedback_state() -> None:
+    task = create_task_record(goal="Use registry context")
+    registry_view = {
+        "memory": [
+            {
+                "asset_key": "pref",
+                "content": "pref",
+                "feedback_state": {
+                    "used": 1,
+                    "reinforced": 0,
+                    "ignored": 0,
+                    "last_feedback": "used",
+                },
+            }
+        ],
+        "playbook": [],
+        "skill": [],
+    }
+
+    enriched = attach_registry_context(task, registry_view)
+
+    assert enriched["context"] == registry_view
+    assert enriched["context"]["memory"][0] is not registry_view["memory"][0]
+
+
 def test_build_context_feedback_signals_emits_standard_signal_shape() -> None:
     task = create_task_record(goal="Use context feedback")
     feedback_items = [
@@ -343,6 +369,107 @@ def test_task_runtime_cli_emits_context_feedback_signals(tmp_path: Path) -> None
 
 
 
+def test_task_runtime_cli_applies_feedback_policy(tmp_path: Path) -> None:
+    feedback_signals_path = tmp_path / "feedback-signals.json"
+    registry_path = tmp_path / "registry.json"
+    signals_output_path = tmp_path / "writeback-signals.json"
+    registry_output_path = tmp_path / "updated-registry.json"
+
+    feedback_signals_path.write_text(
+        json.dumps(
+            [
+                {
+                    "kind": "context_feedback",
+                    "value": {
+                        "asset_family": "memory",
+                        "asset_key": "pref",
+                        "feedback": "reinforced",
+                    },
+                    "source": "task_context_consumption",
+                    "status": "observed",
+                }
+            ],
+            ensure_ascii=False,
+            indent=2,
+        ),
+        encoding="utf-8",
+    )
+    registry_path.write_text(
+        json.dumps(
+            {
+                "memory": [
+                    {
+                        "asset_family": "memory",
+                        "asset_key": "pref",
+                        "status": "active",
+                        "source_kind": "preference",
+                        "content": "pref",
+                    }
+                ],
+                "playbook": [],
+                "skill": [],
+            },
+            ensure_ascii=False,
+            indent=2,
+        ),
+        encoding="utf-8",
+    )
+
+    result = subprocess.run(
+        [
+            "python3",
+            str(PROJECT_ROOT / "tools/scripts/task-runtime.py"),
+            "apply-feedback-policy",
+            "--feedback-signals",
+            str(feedback_signals_path),
+            "--registry",
+            str(registry_path),
+            "--signals-output",
+            str(signals_output_path),
+            "--registry-output",
+            str(registry_output_path),
+        ],
+        check=False,
+        capture_output=True,
+        text=True,
+        cwd=str(WORKSPACE_ROOT),
+    )
+
+    assert result.returncode == 0
+    assert json.loads(signals_output_path.read_text(encoding="utf-8")) == [
+        {
+            "kind": "feedback_writeback",
+            "value": {
+                "asset_family": "memory",
+                "asset_key": "pref",
+                "feedback": "reinforced",
+                "action": "reinforce",
+            },
+            "source": "context_feedback_policy",
+            "status": "observed",
+        }
+    ]
+    assert json.loads(registry_output_path.read_text(encoding="utf-8")) == {
+        "memory": [
+            {
+                "asset_family": "memory",
+                "asset_key": "pref",
+                "status": "active",
+                "source_kind": "preference",
+                "content": "pref",
+                "feedback_state": {
+                    "used": 0,
+                    "reinforced": 1,
+                    "ignored": 0,
+                    "last_feedback": "reinforced",
+                },
+            }
+        ],
+        "playbook": [],
+        "skill": [],
+    }
+
+
 def test_task_sh_usage_mentions_consume_assets_helper() -> None:
     result = subprocess.run(
         ["bash", str(PROJECT_ROOT / "tools/scripts/task.sh")],
@@ -404,3 +531,19 @@ def test_build_schedule_rows_marks_today_on_reminder_date() -> None:
     assert rows == [
         ("2026-04-07~11", "外地出差", "示例城市", "⚠️ 今日", "待", "确认行程/住宿"),
     ]
+
+
+
+def test_task_sh_usage_mentions_feedback_policy_helper() -> None:
+    result = subprocess.run(
+        ["bash", str(PROJECT_ROOT / "tools/scripts/task.sh")],
+        check=False,
+        capture_output=True,
+        text=True,
+        cwd=str(WORKSPACE_ROOT),
+    )
+
+    combined = result.stdout + result.stderr
+
+    assert "policy helper" in combined
+    assert "task-runtime.py apply-feedback-policy" in combined

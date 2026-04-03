@@ -18,6 +18,7 @@ usage() {
   echo "  promote helper    # 见 tools/scripts/task-runtime.py promote-asset --input ... --output ..."
   echo "  consume helper    # 见 tools/scripts/task-runtime.py consume-assets --task ... --registry ... --output ..."
   echo "  feedback helper   # 见 tools/scripts/task-runtime.py emit-feedback --task ... --feedback ... --output ..."
+  echo "  policy helper     # 见 tools/scripts/task-runtime.py apply-feedback-policy --feedback-signals ... --registry ... --signals-output ... --registry-output ..."
   exit 1
 }
 
