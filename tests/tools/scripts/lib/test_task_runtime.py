@@ -7,6 +7,7 @@ WORKSPACE_ROOT = PROJECT_ROOT.parent.parent
 
 import pytest
 
+from tools.scripts.lib.schedule_report import build_schedule_rows
 from tools.scripts.lib.task_runtime import (
     append_task_decision,
     append_task_output,
@@ -371,3 +372,35 @@ def test_task_sh_usage_mentions_emit_feedback_helper() -> None:
 
     assert "feedback helper" in combined
     assert "task-runtime.py emit-feedback" in combined
+
+
+
+def test_build_schedule_rows_keeps_datetime_range_and_notes_columns() -> None:
+    schedule_lines = [
+        "| 日期 | 事件 | 地点 | 提醒日 | 状态 | 备注 |",
+        "|------|------|------|--------|------|------|",
+        "| 2026-03-24 15:00 | 取设备（联系人：alex） | 示例大学 | 2026-03-24 | ⏭ 已过 | — |",
+        "| 2026-04-07~11 | 外地出差 | 示例城市 | 2026-04-06 | 待 | 确认行程/住宿 |",
+    ]
+
+    rows = build_schedule_rows(schedule_lines, today="2026-04-03", days_back=14)
+
+    assert rows == [
+        ("2026-03-24 15:00", "取设备（联系人：alex）", "示例大学", "2026-03-24", "⏭ 已过", "—"),
+        ("2026-04-07~11", "外地出差", "示例城市", "2026-04-06", "待", "确认行程/住宿"),
+    ]
+
+
+
+def test_build_schedule_rows_marks_today_on_reminder_date() -> None:
+    schedule_lines = [
+        "| 日期 | 事件 | 地点 | 提醒日 | 状态 | 备注 |",
+        "|------|------|------|--------|------|------|",
+        "| 2026-04-07~11 | 外地出差 | 示例城市 | 2026-04-03 | 待 | 确认行程/住宿 |",
+    ]
+
+    rows = build_schedule_rows(schedule_lines, today="2026-04-03", days_back=14)
+
+    assert rows == [
+        ("2026-04-07~11", "外地出差", "示例城市", "⚠️ 今日", "待", "确认行程/住宿"),
+    ]
