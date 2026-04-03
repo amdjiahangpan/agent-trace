@@ -12,7 +12,9 @@ if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
 from tools.scripts.lib.task_assets import (
+    apply_feedback_writeback_to_registry,
     build_asset_registry_record,
+    build_feedback_writeback_signals,
     build_promotion_draft,
     crystallize_promotion_draft,
 )
@@ -54,6 +56,12 @@ def main() -> None:
     emit_feedback_parser.add_argument("--task", required=True)
     emit_feedback_parser.add_argument("--feedback", required=True)
     emit_feedback_parser.add_argument("--output", required=True)
+
+    apply_feedback_policy_parser = subparsers.add_parser("apply-feedback-policy")
+    apply_feedback_policy_parser.add_argument("--feedback-signals", required=True)
+    apply_feedback_policy_parser.add_argument("--registry", required=True)
+    apply_feedback_policy_parser.add_argument("--signals-output", required=True)
+    apply_feedback_policy_parser.add_argument("--registry-output", required=True)
 
     args = parser.parse_args()
     if args.command == "create":
@@ -99,6 +107,19 @@ def main() -> None:
         signals = build_context_feedback_signals(task, feedback_items)
         Path(args.output).write_text(
             json.dumps(signals, ensure_ascii=False, indent=2),
+            encoding="utf-8",
+        )
+    if args.command == "apply-feedback-policy":
+        feedback_signals = json.loads(Path(args.feedback_signals).read_text(encoding="utf-8"))
+        registry = json.loads(Path(args.registry).read_text(encoding="utf-8"))
+        writeback_signals = build_feedback_writeback_signals(feedback_signals)
+        updated_registry = apply_feedback_writeback_to_registry(registry, writeback_signals)
+        Path(args.signals_output).write_text(
+            json.dumps(writeback_signals, ensure_ascii=False, indent=2),
+            encoding="utf-8",
+        )
+        Path(args.registry_output).write_text(
+            json.dumps(updated_registry, ensure_ascii=False, indent=2),
             encoding="utf-8",
         )
 
