@@ -7,6 +7,10 @@ WORKSPACE_ROOT = PROJECT_ROOT.parent.parent
 
 import pytest
 
+from tools.scripts.lib.task_assets import (
+    apply_feedback_writeback_to_registry,
+    build_feedback_writeback_signals,
+)
 from tools.scripts.lib.schedule_report import build_schedule_rows
 from tools.scripts.lib.task_runtime import (
     append_task_decision,
@@ -17,6 +21,7 @@ from tools.scripts.lib.task_runtime import (
     build_task_completion_record,
     create_task_record,
     get_task_runtime_hooks,
+    select_registry_context,
     transition_task_status,
 )
 
@@ -115,9 +120,9 @@ def test_attach_registry_context_adds_stable_context_projection() -> None:
     enriched = attach_registry_context(task, registry_view)
 
     assert enriched["context"] == {
-        "memory": [{"asset_key": "按推荐默认推进", "content": "按推荐默认推进"}],
-        "playbook": [{"asset_key": "先补 memory 再开下一 phase", "content": "先补 memory 再开下一 phase"}],
-        "skill": [{"asset_key": "weekly-report", "content": "weekly-report"}],
+        "memory": [{"asset_key": "按推荐默认推进", "content": "按推荐默认推进", "selection_metadata": {"priority_bucket": "neutral"}}],
+        "playbook": [{"asset_key": "先补 memory 再开下一 phase", "content": "先补 memory 再开下一 phase", "selection_metadata": {"priority_bucket": "neutral"}}],
+        "skill": [{"asset_key": "weekly-report", "content": "weekly-report", "selection_metadata": {"priority_bucket": "neutral"}}],
     }
 
 
@@ -127,7 +132,7 @@ def test_attach_registry_context_fills_missing_families_with_empty_lists() -> No
     enriched = attach_registry_context(task, {"memory": [{"asset_key": "pref", "content": "pref"}]})
 
     assert enriched["context"] == {
-        "memory": [{"asset_key": "pref", "content": "pref"}],
+        "memory": [{"asset_key": "pref", "content": "pref", "selection_metadata": {"priority_bucket": "neutral"}}],
         "playbook": [],
         "skill": [],
     }
@@ -174,8 +179,291 @@ def test_attach_registry_context_preserves_feedback_state() -> None:
 
     enriched = attach_registry_context(task, registry_view)
 
-    assert enriched["context"] == registry_view
+    assert enriched["context"] == {
+        "memory": [
+            {
+                "asset_key": "pref",
+                "content": "pref",
+                "feedback_state": {
+                    "used": 1,
+                    "reinforced": 0,
+                    "ignored": 0,
+                    "last_feedback": "used",
+                },
+                "selection_metadata": {
+                    "priority_bucket": "used",
+                },
+            }
+        ],
+        "playbook": [],
+        "skill": [],
+    }
     assert enriched["context"]["memory"][0] is not registry_view["memory"][0]
+
+
+
+def test_select_registry_context_orders_by_feedback_bucket() -> None:
+    registry_view = {
+        "memory": [
+            {
+                "asset_key": "neutral-item",
+                "content": "neutral-item",
+            },
+            {
+                "asset_key": "ignored-item",
+                "content": "ignored-item",
+                "feedback_state": {
+                    "used": 0,
+                    "reinforced": 0,
+                    "ignored": 1,
+                    "last_feedback": "ignored",
+                },
+            },
+            {
+                "asset_key": "reinforced-item",
+                "content": "reinforced-item",
+                "feedback_state": {
+                    "used": 0,
+                    "reinforced": 2,
+                    "ignored": 0,
+                    "last_feedback": "reinforced",
+                },
+            },
+            {
+                "asset_key": "used-item",
+                "content": "used-item",
+                "feedback_state": {
+                    "used": 1,
+                    "reinforced": 0,
+                    "ignored": 0,
+                    "last_feedback": "used",
+                },
+            },
+        ],
+        "playbook": [],
+        "skill": [],
+    }
+
+    selected = select_registry_context(registry_view)
+
+    assert [item["asset_key"] for item in selected["memory"]] == [
+        "reinforced-item",
+        "used-item",
+        "neutral-item",
+        "ignored-item",
+    ]
+    assert [item["selection_metadata"]["priority_bucket"] for item in selected["memory"]] == [
+        "reinforced",
+        "used",
+        "neutral",
+        "ignored",
+    ]
+
+
+
+def test_select_registry_context_breaks_ties_by_count_then_original_order() -> None:
+    registry_view = {
+        "memory": [
+            {
+                "asset_key": "used-low",
+                "content": "used-low",
+                "feedback_state": {
+                    "used": 1,
+                    "reinforced": 0,
+                    "ignored": 0,
+                    "last_feedback": "used",
+                },
+            },
+            {
+                "asset_key": "used-high",
+                "content": "used-high",
+                "feedback_state": {
+                    "used": 3,
+                    "reinforced": 0,
+                    "ignored": 0,
+                    "last_feedback": "used",
+                },
+            },
+            {
+                "asset_key": "used-high-later",
+                "content": "used-high-later",
+                "feedback_state": {
+                    "used": 3,
+                    "reinforced": 0,
+                    "ignored": 0,
+                    "last_feedback": "used",
+                },
+            },
+        ],
+        "playbook": [],
+        "skill": [],
+    }
+
+    selected = select_registry_context(registry_view)
+
+    assert [item["asset_key"] for item in selected["memory"]] == [
+        "used-high",
+        "used-high-later",
+        "used-low",
+    ]
+
+
+
+def test_select_registry_context_does_not_mutate_inputs() -> None:
+    registry_view = {
+        "memory": [
+            {
+                "asset_key": "pref",
+                "content": "pref",
+                "feedback_state": {
+                    "used": 0,
+                    "reinforced": 1,
+                    "ignored": 0,
+                    "last_feedback": "reinforced",
+                },
+            }
+        ],
+        "playbook": [],
+        "skill": [],
+    }
+
+    selected = select_registry_context(registry_view)
+
+    assert registry_view == {
+        "memory": [
+            {
+                "asset_key": "pref",
+                "content": "pref",
+                "feedback_state": {
+                    "used": 0,
+                    "reinforced": 1,
+                    "ignored": 0,
+                    "last_feedback": "reinforced",
+                },
+            }
+        ],
+        "playbook": [],
+        "skill": [],
+    }
+    assert selected["memory"][0] is not registry_view["memory"][0]
+
+
+
+def test_attach_registry_context_orders_memory_family_by_feedback_state() -> None:
+    task = create_task_record(goal="Use ordered context")
+    registry_view = {
+        "memory": [
+            {
+                "asset_key": "neutral-item",
+                "content": "neutral-item",
+            },
+            {
+                "asset_key": "reinforced-item",
+                "content": "reinforced-item",
+                "feedback_state": {
+                    "used": 0,
+                    "reinforced": 1,
+                    "ignored": 0,
+                    "last_feedback": "reinforced",
+                },
+            },
+            {
+                "asset_key": "ignored-item",
+                "content": "ignored-item",
+                "feedback_state": {
+                    "used": 0,
+                    "reinforced": 0,
+                    "ignored": 1,
+                    "last_feedback": "ignored",
+                },
+            },
+        ],
+        "playbook": [],
+        "skill": [],
+    }
+
+    enriched = attach_registry_context(task, registry_view)
+
+    assert [item["asset_key"] for item in enriched["context"]["memory"]] == [
+        "reinforced-item",
+        "neutral-item",
+        "ignored-item",
+    ]
+
+
+
+def test_attach_registry_context_adds_priority_bucket_metadata() -> None:
+    task = create_task_record(goal="Use ordered context")
+    registry_view = {
+        "memory": [
+            {
+                "asset_key": "pref",
+                "content": "pref",
+                "feedback_state": {
+                    "used": 1,
+                    "reinforced": 0,
+                    "ignored": 0,
+                    "last_feedback": "used",
+                },
+            }
+        ],
+        "playbook": [],
+        "skill": [],
+    }
+
+    enriched = attach_registry_context(task, registry_view)
+
+    assert enriched["context"]["memory"] == [
+        {
+            "asset_key": "pref",
+            "content": "pref",
+            "feedback_state": {
+                "used": 1,
+                "reinforced": 0,
+                "ignored": 0,
+                "last_feedback": "used",
+            },
+            "selection_metadata": {
+                "priority_bucket": "used",
+            },
+        }
+    ]
+
+
+
+def test_attach_registry_context_preserves_family_shape_without_filtering() -> None:
+    task = create_task_record(goal="Use ordered context")
+    registry_view = {
+        "memory": [{"asset_key": "m1", "content": "m1"}],
+        "playbook": [{"asset_key": "p1", "content": "p1"}],
+        "skill": [{"asset_key": "s1", "content": "s1"}],
+    }
+
+    enriched = attach_registry_context(task, registry_view)
+
+    assert enriched["context"] == {
+        "memory": [
+            {
+                "asset_key": "m1",
+                "content": "m1",
+                "selection_metadata": {"priority_bucket": "neutral"},
+            }
+        ],
+        "playbook": [
+            {
+                "asset_key": "p1",
+                "content": "p1",
+                "selection_metadata": {"priority_bucket": "neutral"},
+            }
+        ],
+        "skill": [
+            {
+                "asset_key": "s1",
+                "content": "s1",
+                "selection_metadata": {"priority_bucket": "neutral"},
+            }
+        ],
+    }
 
 
 def test_build_context_feedback_signals_emits_standard_signal_shape() -> None:
@@ -308,9 +596,9 @@ def test_task_runtime_cli_consumes_registry_assets(tmp_path: Path) -> None:
 
     assert result.returncode == 0
     assert json.loads(output_path.read_text(encoding="utf-8"))["context"] == {
-        "memory": [{"asset_key": "pref", "content": "pref"}],
+        "memory": [{"asset_key": "pref", "content": "pref", "selection_metadata": {"priority_bucket": "neutral"}}],
         "playbook": [],
-        "skill": [{"asset_key": "weekly-report", "content": "weekly-report"}],
+        "skill": [{"asset_key": "weekly-report", "content": "weekly-report", "selection_metadata": {"priority_bucket": "neutral"}}],
     }
 
 
@@ -468,6 +756,74 @@ def test_task_runtime_cli_applies_feedback_policy(tmp_path: Path) -> None:
         "playbook": [],
         "skill": [],
     }
+
+
+
+def test_phase7_writeback_changes_next_attached_context_order() -> None:
+    registry_view = {
+        "memory": [
+            {
+                "asset_family": "memory",
+                "asset_key": "neutral-item",
+                "status": "active",
+                "source_kind": "preference",
+                "content": "neutral-item",
+            },
+            {
+                "asset_family": "memory",
+                "asset_key": "promoted-item",
+                "status": "active",
+                "source_kind": "preference",
+                "content": "promoted-item",
+            },
+            {
+                "asset_family": "memory",
+                "asset_key": "demoted-item",
+                "status": "active",
+                "source_kind": "preference",
+                "content": "demoted-item",
+            },
+        ],
+        "playbook": [],
+        "skill": [],
+    }
+    feedback_signals = [
+        {
+            "kind": "context_feedback",
+            "value": {
+                "asset_family": "memory",
+                "asset_key": "promoted-item",
+                "feedback": "reinforced",
+            },
+            "source": "task_context_consumption",
+            "status": "observed",
+        },
+        {
+            "kind": "context_feedback",
+            "value": {
+                "asset_family": "memory",
+                "asset_key": "demoted-item",
+                "feedback": "ignored",
+            },
+            "source": "task_context_consumption",
+            "status": "observed",
+        },
+    ]
+
+    writeback_signals = build_feedback_writeback_signals(feedback_signals)
+    updated_registry = apply_feedback_writeback_to_registry(registry_view, writeback_signals)
+    next_task = attach_registry_context(create_task_record(goal="Next task"), updated_registry)
+
+    assert [item["asset_key"] for item in next_task["context"]["memory"]] == [
+        "promoted-item",
+        "neutral-item",
+        "demoted-item",
+    ]
+    assert [item["selection_metadata"]["priority_bucket"] for item in next_task["context"]["memory"]] == [
+        "reinforced",
+        "neutral",
+        "ignored",
+    ]
 
 
 def test_task_sh_usage_mentions_consume_assets_helper() -> None:
