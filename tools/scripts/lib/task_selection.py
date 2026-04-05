@@ -47,6 +47,8 @@ def select_registry_context(registry_view: dict) -> dict:
                         **deepcopy(record),
                         "selection_metadata": {
                             "priority_bucket": bucket,
+                            "bucket_count": resolve_bucket_count(record, bucket),
+                            "original_index": index,
                         },
                     },
                 ),
