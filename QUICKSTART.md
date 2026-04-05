@@ -1,158 +1,160 @@
 # Quickstart
 
-> 目标：用最短路径把当前版本的 AgentTrace 跑起来。
+> 目标：用最短路径初始化 AgentTrace，并完成一次最小验证。
 >
-> 想看完整背景：`README.md`
-> 想看按场景使用：`TUTORIAL.md`
-> 想查脚本和文件：`REFERENCE.md`
+> 看系统定位：`README.md`
+> 看场景教程：`TUTORIAL.md`
+> 看事实索引：`REFERENCE.md`
 
 ---
 
-## 1. 进入 workspace 根目录启动 Claude
+## 1. 在 workspace 根目录启动 Claude
 
 ```bash
 cd ~/workspace
 claude
 ```
 
-你应该在 **workspace 根目录** 启动，而不是在 `agent-trace/` 子目录里启动。
+不要在 `agent-trace/` 子目录里启动。当前模型假设你站在 `$WORKSPACE_ROOT`，而 `agent-trace/` 只是其中的 AI 管理空间。
 
 ---
 
 ## 2. 运行 `/agent-trace`
 
-在新会话里先输入：
+新会话第一句输入：
 
 ```text
 /agent-trace
 ```
 
-这是当前版本的统一初始化入口。
+它会统一执行当前真实初始化路径：
 
-它会触发 `session-initialization`，完成：
-
-- 归档旧 memory
-- 同步 skill
-- 扫描 env-signal
-- 检查 todo / recurring
-- 读取 `system/INDEX.md`、`BOSS.instance.md`、`tasks/todo.md`
-- 输出一份当天状态报告
+1. 调用 `session-initialization`
+2. 运行 `tools/skills/session-initialization/script/session-init.sh`
+3. 检查 memory / skills / task 状态
+4. 读取 `system/INDEX.md`、`system/soul/BOSS.instance.md`、`tasks/todo.md`
+5. 用 shell 摘要 `tasks/schedule.md` 与 `tasks/recurring.md`
+6. 输出状态报告和可用 skill 菜单
 
 ---
 
 ## 3. 看懂初始化结果
 
-正常情况下，你会看到一份简短状态摘要，重点关注：
+状态报告最值得先看这 5 件事：
 
 - 记忆状态是否正常
-- today 的待办数量
-- 今天是否有 schedule 提醒
-- 是否触发 weekly / monthly 类周期任务
-- BOSS signal 是否需要整理
+- `tasks/todo.md` 是否有未完成事项
+- 今天是否命中 `tasks/schedule.md` 提醒
+- 是否触发周期动作（如周报 / 月报 / follow-up）
+- BOSS signal 是否堆积过多
 
-如果初始化输出显示 harness 健康问题，可以进一步检查：
+如果初始化提示 harness 有异常，再检查：
 
-- `tools/scripts/status.sh`：看整体状态
-- `tools/scripts/garden.sh`：看清理与健康巡检结果
-- `tools/scripts/validate.sh`：看结构校验
-- `tools/scripts/enforce.sh`：看架构约束
+- `tools/scripts/status.sh`
+- `tools/scripts/garden.sh`
+- `tools/scripts/validate.sh`
+- `tools/scripts/enforce.sh`
 
 ---
 
-## 4. 立刻可用的几种动作
+## 4. 理解最小运行闭环
 
-### 场景 A：继续今天的工作
+当前最小闭环不是“打开会话直接聊天”，而是：
 
-直接告诉 AI 你要做什么。
+```text
+/agent-trace
+-> session initialization
+-> 状态报告
+-> 选择今天要做的任务
+-> 使用上下文继续工作
+-> 反馈 / writeback / 下次再选取上下文
+```
 
-例如：
+如果你把它类比成前后端：
+
+- Layer 2 像后端：负责 runtime / workflow core
+- Layer 3 + Layer 4 像前端：承接人格、记忆、任务、项目、笔记这些工作界面
+
+---
+
+## 5. 完成最小验证
+
+做一次最小验证，确认当前文档描述和系统逻辑一致：
+
+### 验证 A：入口正确
+
+确认你能成功执行：
+
+```text
+/agent-trace
+```
+
+并看到：
+
+- 初始化状态摘要
+- 今日提醒 / 周期提醒
+- skill 菜单
+
+### 验证 B：任务入口正确
+
+确认状态报告里明确出现或引用：
+
+- `tasks/todo.md`
+- `tasks/schedule.md`
+- `tasks/recurring.md`
+
+### 验证 C：当前上下文选择可观测字段已定义
+
+当前 runtime 的最小可观测字段是：
+
+```text
+priority_bucket
+bucket_count
+original_index
+```
+
+它们表示：
+
+- `priority_bucket`：当前记录落在哪个优先级桶
+- `bucket_count`：该桶对应的反馈计数
+- `original_index`：原始顺序位置
+
+你不需要在初始化报告里直接看到这些字段，但后续文档和代码都应围绕这三个字段保持一致。
+
+---
+
+## 6. 初始化后最常见的下一步
+
+### 继续今天的工作
 
 ```text
 检查今天未完成的任务
 ```
 
-```text
-继续上次的周报整理
-```
-
-```text
-帮我更新某个项目的进度记录
-```
-
-### 场景 B：生成固定产出
-
-如果今天满足触发条件，可以直接让 AI 使用：
-
-- `weekly-report`
-- `monthly-report`
-
-例如：
+### 生成本周周报
 
 ```text
 生成这周周报
 ```
 
+### 加一条待办
+
 ```text
-生成本月月报
+把这件事加入待办
 ```
 
-### 场景 C：维护任务
-
-任务相关入口围绕：
-
-- `tasks/todo.md`
-- `tasks/schedule.md`
-- `tasks/recurring.md`
-- `task-management` skill
-
-例如：
+### 检查今天提醒
 
 ```text
-把这个事项加到待办
-```
-
-```text
-查看今天要提醒的事项
-```
-
-### 场景 D：新增或整理 skill
-
-如果你要新增工作流能力，先走 `skill-creator`，再落到：
-
-```text
-tools/skills/<name>/skill/SKILL.md
+看看今天有没有日程提醒
 ```
 
 ---
 
-## 5. 当前版本最该记住的几点
+## 记住这 5 点
 
-1. **每次新会话先跑 `/agent-trace`**
-2. **上下文入口是 `system/INDEX.md`，不是全量读仓库**
-3. **skill 是目录包，不是单文件**
-4. **harness 健康由 `status.sh` / `garden.sh` / `validate.sh` / `enforce.sh` 守住**
-5. **代码项目在 workspace 其他目录里，`agent-trace/` 是 AI 管理空间**
-
----
-
-## 常见问题
-
-### 为什么我每次都要先跑 `/agent-trace`？
-
-因为当前版本把会话初始化、上下文加载、周期检查、状态报告都收口到这个入口了。
-
-### 如果我只想快速刷新上下文，也要跑它吗？
-
-是。当前推荐做法仍然是重新执行 `/agent-trace`。
-
-### 如果我看到文档还在讲旧的多 Agent 编排怎么办？
-
-以当前仓库里的真实文件和脚本为准。当前版本的重点已经转到 harness engineering 与 AI 管理空间模型。
-
----
-
-下一步建议：
-
-- 想看完整定位：读 `README.md`
-- 想看具体使用场景：读 `TUTORIAL.md`
-- 想查脚本 / skill / 关键文件：读 `REFERENCE.md`
+1. 每次新会话先跑 `/agent-trace`
+2. `system/INDEX.md` 是知识地图，不是内容本体
+3. `agent-trace/` 是 AI 管理空间，不是业务代码仓库
+4. `tasks/todo.md` 直接参与初始化；`schedule.md` / `recurring.md` 只做摘要读取
+5. 最小验证关注入口、状态报告、任务文件、以及 `priority_bucket` / `bucket_count` / `original_index`

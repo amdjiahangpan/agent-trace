@@ -1,305 +1,125 @@
-# WORKSPACE.md - 工作空间布局
+# WORKSPACE.md - 工作空间接口说明
 
-> 工作区结构和目录判断规则
-
----
-
-## 🗂️ Path Convention（路径规范）
-
-### Workspace Root Detection（工作区根目录检测）
-
-Claude 根据启动时的当前工作目录确定 workspace root（`$WORKSPACE_ROOT`）：
-
-```bash
-# Claude 从这个目录启动
-cd /path/to/your/workspace
-claude
-
-# 这就是 $WORKSPACE_ROOT = /path/to/your/workspace
-```
-
-### Path Notation Rules（路径表示规则）
-
-| 上下文 | 表示方式 | 示例 |
-|---------|----------|---------|
-| agent-trace 内部 | 相对路径 `./` | `./projects/`, `./memory/` |
-| 从 workspace root 引用 | 直接目录名 | `agent-trace/CLAUDE.md` |
-| 引用其他项目 | 直接目录名 | `my-blog/src/` |
-| 跨平台文档说明 | 环境变量风格 | `$WORKSPACE_ROOT/agent-trace/` |
-
-### Cross-Platform Examples（跨平台示例）
-
-| 平台 | 典型 Workspace Root |
-|----------|----------------------|
-| Linux | `/home/user/workspace` |
-| macOS | `/Users/user/workspace` |
-| Windows WSL | `/mnt/c/Users/user/Documents/workspace` |
-
-**关键原则**：永远不要硬编码路径如 `~/workspace/`。始终使用相对路径或说明路径取决于 Claude 启动位置。
+> 说明 `agent-trace/` 在整个 workspace 中扮演什么角色。
+> 这是 Layer 3 / Layer 4 的接口说明，不是 runtime 核心定义文件。
 
 ---
 
-## 📁 Workspace Layout
+## 基本关系
 
-**完整工作空间**（Boss工作区 + AI管理空间）：
-
-```
-$WORKSPACE_ROOT/                   # Boss的工作区（AI帮你实际干活的地方）
-├── agent-trace/              # ⚙️ AI的管理空间（AI记录和组织工作的地方）
-│   ├── CLAUDE.md          # AI 上下文和工作规则（本文件）
-│   ├── README.md          # 用户手册和配置说明
-│   ├── QUICKSTART.md      # 快速上手指南
-│   ├── REFERENCE.md       # 命令速查表
-│   │
-│   ├── projects/          # 📂 项目管理文档（不含代码）
-│   │   ├── my-blog/
-│   │   │   ├── plan.md            # 项目规划
-│   │   │   ├── tasks.md           # 任务清单
-│   │   │   ├── decisions.md       # 技术决策
-│   │   │   ├── progress.md        # 进度记录
-│   │   │   └── README.md          # 代码位置：$WORKSPACE_ROOT/my-blog
-│   │   └── user-auth/
-│   │       └── ...
-│   │
-│   ├── notes/             # 📝 笔记管理
-│   │   ├── daily/         # 每日笔记（YYYY-MM-DD.md）
-│   │   ├── learning/      # 学习笔记
-│   │   ├── meetings/      # 会议记录
-│   │   └── ideas/         # 想法收集
-│   │
-│   ├── tasks/             # ✅ 任务追踪（跨项目、碎片任务）
-│   │   ├── todo.md
-│   │   ├── in-progress.md
-│   │   ├── done.md
-│   │   └── backlog.md
-│   │
-│   ├── memory/            # 🧠 会话记忆（YYYY-MM-DD.md）
-│   ├── tools/             # 🛠️ 工具箱（skills/ + scripts/）
-│   └── system/            # ⚙️ AI 系统内部（soul/ agents/ templates/）
-│
-├── my-blog/               # 💻 实际项目（AI在这里干活：写代码、git操作）
-│   ├── .git/              # ← AI在这里执行 git 命令
-│   ├── src/               # ← AI在这里写代码
-│   ├── package.json
-│   └── ...
-│
-├── user-auth/             # 💻 另一个项目（AI在这里干活）
-│   ├── .git/
-│   └── src/
-│
-└── other-projects/        # 💻 其他项目
-    └── ...
+```text
+$WORKSPACE_ROOT/
+├── agent-trace/      # AI 管理空间
+├── <project-a>/      # 真实项目
+├── <project-b>/      # 真实项目
+└── ...
 ```
 
-**关键理解**：
-- `$WORKSPACE_ROOT/` = **Boss的工作区**（AI帮你实际干活的地方，包含所有项目）
-- `$WORKSPACE_ROOT/agent-trace/` = **AI的管理空间**（AI记录和组织工作的地方）
-- `$WORKSPACE_ROOT/<project>/` = **实际项目**（AI在这里写代码、运行命令、git操作）
-- `$WORKSPACE_ROOT/agent-trace/projects/<project>/` = **项目管理文档**（AI记录项目计划、决策、进度）
+关键理解：
 
-**工作流程示例**：
-1. Boss说："开发 my-blog 的新功能"
-2. AI 在 `$WORKSPACE_ROOT/my-blog/` 写代码（实际干活）
-3. AI 在 `$WORKSPACE_ROOT/agent-trace/projects/my-blog/plan.md` 记录规划
-4. AI 在 `$WORKSPACE_ROOT/agent-trace/memory/` 记录工作日志
-
-**分离的好处**：
-  - ✅ 避免 Git 仓库嵌套问题
-  - ✅ 管理文档独立于代码（不受代码迁移影响）
-  - ✅ 多个项目共享一个管理空间
-  - ✅ 清晰区分"实际工作"和"管理记录"
-
-### AI管理空间组织（agent-trace/ 内部）
-
-AI的管理空间用于记录和组织工作，**不是实际干活的地方**。
-
-- **Projects** (`./projects/`): 项目管理文档（对项目的记录，不含代码）
-  - 每个项目一个文件夹，包含：plan.md, tasks.md, decisions.md, progress.md
-  - 在 plan.md 中记录实际代码位置（如 `$WORKSPACE_ROOT/my-blog`）
-  - **重要**：AI在 `$WORKSPACE_ROOT/my-blog/` 实际写代码，在 `./projects/my-blog/` 记录管理信息
-- **Notes** (`./notes/`): 按分类组织笔记
-  - `daily/` - 用户每日工作日志（用户主动要求时创建）
-  - `learning/`, `meetings/`, `ideas/` - 各类笔记
-- **Tasks** (`./tasks/`): 跨项目、碎片任务追踪
-  - 快速、简单、1-2小时完成的任务
-  - 工作流：todo → in-progress → done
-- **Memory** (`./memory/`): AI 会话记忆（AI主动维护）
-  - AI主动维护，记录完成的任务、修改的文件、重要决策
-- **Templates** (`./system/templates/`): 可复用模板，不直接编辑
-  - `tasks-init/` - tasks/ 目录初始化模板（todo.md, in-progress.md, done.md, backlog.md）
-  - 其他项目和笔记模板
-
-**重要提示 - tasks/ 初始化**：
-- `./tasks/` 目录在 .gitignore 中被排除（个人数据）
-- 模板文件在 `./system/templates/tasks-init/` 中（上传到 GitHub）
-- Claude 会在首次初始化时自动从 `./system/templates/tasks-init/` 复制到 `./tasks/`
-
-### Naming Conventions
-
-- **Projects**: 小写+连字符（`user-authentication`）
-- **Notes**:
-  - Daily: `YYYY-MM-DD.md`
-  - Learning: `topic-name.md`
-  - Meetings: `meeting-name-YYYY-MM-DD.md`
-- **Tasks**: 使用 checkbox + metadata（`- [ ] Task [priority:high] [due:YYYY-MM-DD]`）
-- **Memory**: `YYYY-MM-DD.md`
-
-### Directory Usage Decision Rules
-
-**AI 自动判断使用哪个目录**（用户无需指定）：
-
-#### 1. ./memory/ - AI 工作日志（自动管理）
-
-**何时使用**:
-- ✅ 每次会话结束时自动创建/更新
-- ✅ 记录 AI 做了什么工作
-
-**内容**:
-- AI 完成的任务列表
-- 修改的文件清单
-- 遇到的问题和解决方案
-- 重要技术决策
-
-**格式**: `./memory/YYYY-MM-DD.md`
-
-**触发**: 会话结束时自动
+- `$WORKSPACE_ROOT/` 是你的工作区
+- `agent-trace/` 是 AI 的管理空间
+- `$WORKSPACE_ROOT/<project>/` 才是实际编码、测试、git 操作发生的地方
 
 ---
 
-#### 2. ./notes/daily/ - 用户每日日志（用户主动要求）
+## 这份文档负责什么
 
-**何时使用**:
-- ✅ 用户说"创建今天的笔记"
-- ✅ 用户说"记录今天的工作"
-- ✅ 用户要求记录个人想法/总结
+它只回答两个问题：
 
-**内容**:
-- 用户的工作内容（从用户视角）
-- 个人反思和总结
-- 今日完成的事项
-- 明日计划
+1. `agent-trace/` 和真实项目目录如何分工
+2. Layer 4 的业务工作面如何挂到 Layer 2 之上
 
-**格式**: `./notes/daily/YYYY-MM-DD.md`
+它**不负责**定义：
 
-**触发**: 用户明确要求创建 daily 笔记
+- `/agent-trace` 的完整运行语义
+- session 初始化加载顺序
+- runtime 选择策略
 
----
+这些内容应以 Layer 2 文档为准：
 
-#### 3. ./tasks/ - 跨项目碎片任务（快速任务池）
-
-**何时使用**:
-- ✅ 用户说"添加任务"（无项目关联）
-- ✅ 1-2 小时内可完成的简单任务
-- ✅ 跨多个项目的小改动
-- ✅ 日常维护性工作（更新依赖、修复小 bug）
-
-**示例任务**:
-- "修复登录页面的响应式布局"
-- "更新所有项目的依赖包"
-- "为 API 添加错误日志"
-
-**不适合**:
-- ❌ 需要多天开发的功能
-- ❌ 需要详细规划的复杂任务
-- ❌ 有明确项目归属的任务
-
-**格式**: 添加到 `./tasks/todo.md`，完成后移到 `./tasks/done.md`
+- `system/INDEX.md`
+- `system/templates/agent-trace.md`
+- `tools/skills/session-initialization/skill/SKILL.md`
 
 ---
 
-#### 4. ./projects/ - 结构化项目（完整项目管理）
+## `agent-trace/` 的职责
 
-**何时使用**:
-- ✅ 用户说"创建项目"
-- ✅ 需要多天/多周开发的功能
-- ✅ 需要详细规划（plan.md）和技术决策（decisions.md）
-- ✅ 从 GitHub 克隆的代码仓库需要管理文档
+`agent-trace/` 不是业务代码仓库，而是 AI 管理空间，主要承接：
 
-**示例项目**:
-- "用户认证系统"（需要设计、开发、测试、部署）
-- "博客平台"（完整应用）
-- "数据分析工具"（复杂功能）
+- `projects/`：项目管理文档
+- `tasks/`：待办、计划、日程、周期任务
+- `notes/`：报告、会议、分析等笔记
+- `memory/`：每日记录与 signal 来源
+- `system/`：知识地图、人格/记忆接口、模板
+- `tools/`：skills 与共享脚本
 
-**包含文件**:
-- `plan.md` - 项目规划和架构
-- `tasks.md` - 项目专属任务清单
-- `decisions.md` - 技术决策记录
-- `progress.md` - 进度追踪
-- `README.md` - 代码仓库位置（如 `$WORKSPACE_ROOT/my-blog`）
-
-**不适合**:
-- ❌ 1-2 小时的小改动（用 ./tasks/）
-- ❌ 个人笔记和想法（用 ./notes/）
+这些内容共同构成 Layer 4 的业务工作面，以及 Layer 3 的接口层。
 
 ---
 
-#### 判断流程图
+## 真实项目目录的职责
 
-```
-用户请求 → AI 判断：
+真实项目目录位于 `$WORKSPACE_ROOT/<project>/`，负责：
 
-是否明确说"创建项目"？
-├─ 是 → ./projects/
-└─ 否 → 继续判断
+- 写代码
+- 跑测试
+- 执行构建
+- 做 git 操作
+- 产出业务功能
 
-是否是"创建今天的笔记"？
-├─ 是 → notes/daily/
-└─ 否 → 继续判断
+因此常见工作方式是：
 
-是否需要多天开发 + 详细规划？
-├─ 是 → ./projects/
-└─ 否 → 继续判断
-
-是否是 1-2 小时快速任务？
-├─ 是 → tasks/
-└─ 否 → 询问用户意图
-```
+1. 在 `agent-trace/` 中记录任务、计划、决策
+2. 在真实项目目录中执行开发与验证
+3. 回到 `agent-trace/` 中沉淀结果
 
 ---
 
-#### 示例对话
+## 像前后端一样理解 workspace
 
-**示例 1: 快速任务 → tasks/**
-```
-用户: "添加一个任务：修复导航栏在移动端的显示问题"
-AI: ✅ 添加到 tasks/todo.md（1-2小时快速任务）
-```
+可以把 workspace 粗略理解为：
 
-**示例 2: 完整项目 → projects/**
-```
-用户: "我要做一个用户认证系统"
-AI: ✅ 在 projects/user-auth/ 创建项目管理文档
-    （plan.md, tasks.md, decisions.md, progress.md）
-```
+- Layer 2 像后端：定义入口、加载边界、状态报告、上下文装配
+- Layer 3 + Layer 4 像前端：承接人格、记忆、任务、项目、笔记这些工作界面
+- 真实项目目录像执行现场：真正产生产物
 
-**示例 3: 每日笔记 → notes/daily/**
-```
-用户: "创建今天的笔记"
-AI: ✅ 创建 notes/daily/2026-02-25.md
-```
-
-**示例 4: GitHub 项目 → projects/ + $WORKSPACE_ROOT/**
-```
-用户: "我克隆了一个博客项目，帮我管理"
-AI: ✅ 在 ./projects/my-blog/ 创建管理文档
-    ✅ 在 plan.md 中记录：代码位置 $WORKSPACE_ROOT/my-blog
-```
+所以 `agent-trace/` 的价值不在于替代项目目录，而在于组织它们。
 
 ---
 
-#### 职责不冲突原则
+## 目录判断原则
 
-| 目录 | 视角 | 内容 | 管理方式 |
-|------|------|------|---------|
-| **memory/** | AI 视角 | AI 做了什么 | 自动（会话结束） |
-| **notes/daily/** | 用户视角 | 用户做了什么、想了什么 | 用户要求 |
-| **tasks/** | 任务视角 | 快速、碎片任务池 | 无项目归属 |
-| **projects/** | 项目视角 | 完整项目管理 | 有明确项目归属 |
+### 更适合放到 `tasks/`
 
-**核心区别**:
-- **memory/** - 工具日志，AI 自动记录
-- **notes/daily/** - 人类日记，用户主动要求
-- **tasks/** - 任务清单，跨项目、短期
-- **projects/** - 项目档案，单项目、长期
+- 跨项目的小任务
+- 短期待办
+- 日程和周期提醒
+
+### 更适合放到 `projects/`
+
+- 明确属于某个项目的长期工作
+- 需要记录计划、决策、进度的事项
+
+### 更适合放到 `notes/`
+
+- 报告、会议、分析、研究材料
+
+### 更适合放到 `memory/`
+
+- AI 每日工作记录
+- boss-signal / env-signal 来源
 
 ---
+
+## 当前版本的边界
+
+如果某份文档还在强调这些内容：
+
+- 会话开始自动全量加载 soul 文件
+- `agent-trace/` 直接替代真实项目目录
+- Layer 3 / Layer 4 反向定义 runtime 核心
+- 旧的多 Agent 编排中心作为主叙事
+
+那应视为旧叙事，不应继续沿用。

@@ -2,7 +2,7 @@
 
 > 当前版本 AgentTrace 的事实索引。
 >
-> 这个文件负责回答：现在有哪些目录、脚本、skill、关键文件、常用入口。
+> 这个文件回答：现在有哪些入口、目录、关键文件、脚本、skill，以及初始化路径是什么。
 
 ---
 
@@ -10,45 +10,92 @@
 
 | 入口 | 作用 |
 |------|------|
-| `/agent-trace` | 新会话初始化、刷新上下文、触发状态报告 |
+| `/agent-trace` | 新会话初始化、刷新上下文、输出状态报告 |
 | `session-initialization` | `/agent-trace` 对应的核心 skill |
-| `task-management` | 任务相关维护 |
+| `task-management` | 任务维护入口 |
 | `weekly-report` | 生成周报 |
 | `monthly-report` | 生成月报 |
 | `skill-creator` | 新建或整理 skill |
 
 ---
 
-## 2. 目录职责
+## 2. 四层结构速查
+
+| Layer | 角色 | 主要位置 |
+|------|------|------|
+| Layer 4 | business work surface | `projects/` `tasks/` `notes/` `memory/` |
+| Layer 3 | persona / memory interface | `system/soul/` |
+| Layer 2 | runtime / workflow core | `tools/` `system/INDEX.md` `system/templates/agent-trace.md` |
+| Layer 1 | execution foundation | Claude Code 与真实工作目录 |
+
+说明：Layer 2 是 runtime truth source；Layer 3 和 Layer 4 不定义底层运行真相，只消费和承接它。
+
+---
+
+## 3. 目录职责
 
 | 目录 | 作用 |
 |------|------|
-| `memory/` | 每日工作记录、信号源、历史归档 |
+| `memory/` | 每日工作记录、signal 来源、历史归档 |
 | `notes/` | 周报、月报、分析、会议等产出 |
 | `projects/` | 面向具体项目的管理文档 |
 | `tasks/` | todo、计划、日程、周期任务 |
-| `system/` | 知识地图与 soul 文件 |
+| `system/` | 知识地图、soul、模板 |
 | `tools/` | skills 与共享 harness 脚本 |
 | `_archive/` | 删除内容的临时回收站 |
 
 ---
 
-## 3. 当前关键文件
+## 4. 当前关键文件
 
 | 文件 | 作用 |
 |------|------|
+| `README.md` | 系统定位、分层解释、文档导航 |
+| `CLAUDE.md` | 仓库级操作约束 |
+| `QUICKSTART.md` | 最短启动路径与最小验证 |
+| `TUTORIAL.md` | 场景化操作教程 |
 | `system/INDEX.md` | 知识地图，决定何时加载什么 |
-| `system/soul/BOSS.instance.md` | 用户画像与协作偏好 |
-| `system/soul/PLAYBOOK.instance.md` | 环境问题、SOP、长期约束 |
+| `system/templates/agent-trace.md` | `/agent-trace` 命令模板 |
+| `system/soul/BOSS.instance.md` | 会话必读的用户画像校准文件 |
 | `tasks/todo.md` | 当前待办 |
 | `tasks/schedule.md` | 日程提醒 |
 | `tasks/recurring.md` | 周期任务记录 |
-| `tasks/plans/` | 执行计划与设计计划 |
-| `memory/YYYY-MM-DD.md` | 当日记录 |
 
 ---
 
-## 4. 当前 scripts 速查
+## 5. 当前初始化流
+
+`/agent-trace` 的真实路径：
+
+```text
+/agent-trace
+-> session-initialization
+-> session-init.sh
+-> memory / skills / task check
+-> Read: system/INDEX.md + system/soul/BOSS.instance.md + tasks/todo.md
+-> shell 摘要: tasks/schedule.md + tasks/recurring.md
+-> 状态报告
+```
+
+这条链路是当前入口级事实。更低层的 runtime 选择与上下文挂接逻辑，不在这里展开，由 Layer 2 文档和代码负责。
+
+---
+
+## 6. 当前 runtime 可观测字段
+
+当前上下文选择策略最小可观测字段为：
+
+```text
+priority_bucket
+bucket_count
+original_index
+```
+
+这些字段来自当前选择策略与 attach 边界，用于说明上下文是如何排序和保留元数据的。
+
+---
+
+## 7. 当前 scripts 速查
 
 ### `tools/scripts/`
 
@@ -72,9 +119,7 @@
 
 ---
 
-## 5. 当前 skills 速查
-
-当前仓库内可见的 skill 包：
+## 8. 当前 skills 速查
 
 | Skill | 用途 |
 |------|------|
@@ -87,9 +132,8 @@
 | `agent-role-developer` | 派生开发型 agent 的指导 |
 | `agent-role-researcher` | 派生研究型 agent 的指导 |
 | `agent-role-reviewer` | 派生评审型 agent 的指导 |
-| `slide-export` | 导出 slide 相关能力 |
 
-skill 结构统一为：
+统一结构：
 
 ```text
 tools/skills/<name>/
@@ -100,20 +144,7 @@ tools/skills/<name>/
 
 ---
 
-## 6. 当前初始化流程
-
-`/agent-trace` 的实际含义：
-
-1. 调用 `session-initialization`
-2. 运行 `tools/skills/session-initialization/script/session-init.sh`
-3. 生成 `/tmp/agent-trace-report.md`
-4. 加载 `system/INDEX.md`、`BOSS.instance.md`、`tasks/todo.md`
-5. 用 bash 摘要方式检查 `schedule.md` 与 `recurring.md`
-6. 输出状态报告与 skill 菜单
-
----
-
-## 7. 什么时候看哪个文件
+## 9. 什么时候看哪个文件
 
 | 你想知道什么 | 先看什么 |
 |------|------|
@@ -128,23 +159,13 @@ tools/skills/<name>/
 
 ---
 
-## 8. 当前版本的边界
+## 10. 当前版本的边界
 
-以下内容不再是当前文档体系的核心，不应再作为项目主叙事：
+以下内容不再是当前文档体系的主叙事：
 
-- 旧的编排中心叙事
-- 已删除的后台代理控制入口
-- 执行层切换抽象
-- 旧消息队列协议层
+- 旧的多 Agent 编排中心
+- queue / spawn / monitor 作为主工作流入口
+- runner 切换抽象
+- 让 Layer 3 或 Layer 4 反向定义 Layer 2 runtime
 
-如果某处说明仍在强调这些内容，应视为待更新文档。
-
----
-
-## 9. 相关文档
-
-- `README.md`
-- `QUICKSTART.md`
-- `TUTORIAL.md`
-- `tools/README.md`
-- `system/INDEX.md`
+如果某处说明还在强调这些内容，应视为待清理的旧叙事。
