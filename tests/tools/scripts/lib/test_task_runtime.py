@@ -701,6 +701,7 @@ def test_phase7_writeback_changes_next_attached_context_order() -> None:
     updated_registry = apply_feedback_writeback_to_registry(registry_view, writeback_signals)
     next_task = attach_registry_context(create_task_record(goal="Next task"), updated_registry)
 
+    assert list(next_task["context"].keys()) == ["memory", "playbook", "skill"]
     assert [item["asset_key"] for item in next_task["context"]["memory"]] == [
         "promoted-item",
         "neutral-item",
