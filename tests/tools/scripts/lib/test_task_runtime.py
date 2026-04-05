@@ -119,9 +119,9 @@ def test_attach_registry_context_adds_stable_context_projection() -> None:
     enriched = attach_registry_context(task, registry_view)
 
     assert enriched["context"] == {
-        "memory": [{"asset_key": "按推荐默认推进", "content": "按推荐默认推进", "selection_metadata": {"priority_bucket": "neutral"}}],
-        "playbook": [{"asset_key": "先补 memory 再开下一 phase", "content": "先补 memory 再开下一 phase", "selection_metadata": {"priority_bucket": "neutral"}}],
-        "skill": [{"asset_key": "weekly-report", "content": "weekly-report", "selection_metadata": {"priority_bucket": "neutral"}}],
+        "memory": [{"asset_key": "按推荐默认推进", "content": "按推荐默认推进", "selection_metadata": {"priority_bucket": "neutral", "bucket_count": 0, "original_index": 0}}],
+        "playbook": [{"asset_key": "先补 memory 再开下一 phase", "content": "先补 memory 再开下一 phase", "selection_metadata": {"priority_bucket": "neutral", "bucket_count": 0, "original_index": 0}}],
+        "skill": [{"asset_key": "weekly-report", "content": "weekly-report", "selection_metadata": {"priority_bucket": "neutral", "bucket_count": 0, "original_index": 0}}],
     }
 
 
@@ -131,7 +131,7 @@ def test_attach_registry_context_fills_missing_families_with_empty_lists() -> No
     enriched = attach_registry_context(task, {"memory": [{"asset_key": "pref", "content": "pref"}]})
 
     assert enriched["context"] == {
-        "memory": [{"asset_key": "pref", "content": "pref", "selection_metadata": {"priority_bucket": "neutral"}}],
+        "memory": [{"asset_key": "pref", "content": "pref", "selection_metadata": {"priority_bucket": "neutral", "bucket_count": 0, "original_index": 0}}],
         "playbook": [],
         "skill": [],
     }
@@ -191,6 +191,8 @@ def test_attach_registry_context_preserves_feedback_state() -> None:
                 },
                 "selection_metadata": {
                     "priority_bucket": "used",
+                    "bucket_count": 1,
+                    "original_index": 0,
                 },
             }
         ],
@@ -232,6 +234,46 @@ def test_attach_registry_context_uses_selection_policy_output_shape() -> None:
     ]
     assert enriched["context"]["memory"][0]["selection_metadata"] == {
         "priority_bucket": "reinforced",
+        "bucket_count": 1,
+        "original_index": 0,
+    }
+
+
+
+def test_attach_registry_context_preserves_policy_metadata_without_recomputing() -> None:
+    task = create_task_record(goal="Use ordered context")
+    registry_view = {
+        "memory": [
+            {
+                "asset_key": "later",
+                "content": "later",
+            },
+            {
+                "asset_key": "pref",
+                "content": "pref",
+                "feedback_state": {
+                    "used": 0,
+                    "reinforced": 2,
+                    "ignored": 0,
+                    "last_feedback": "reinforced",
+                },
+            },
+        ],
+        "playbook": [],
+        "skill": [],
+    }
+
+    enriched = attach_registry_context(task, registry_view)
+
+    assert enriched["context"]["memory"][0]["selection_metadata"] == {
+        "priority_bucket": "reinforced",
+        "bucket_count": 2,
+        "original_index": 1,
+    }
+    assert enriched["context"]["memory"][1]["selection_metadata"] == {
+        "priority_bucket": "neutral",
+        "bucket_count": 0,
+        "original_index": 0,
     }
 
 
@@ -312,6 +354,8 @@ def test_attach_registry_context_adds_priority_bucket_metadata() -> None:
             },
             "selection_metadata": {
                 "priority_bucket": "used",
+                "bucket_count": 1,
+                "original_index": 0,
             },
         }
     ]
@@ -333,21 +377,21 @@ def test_attach_registry_context_preserves_family_shape_without_filtering() -> N
             {
                 "asset_key": "m1",
                 "content": "m1",
-                "selection_metadata": {"priority_bucket": "neutral"},
+                "selection_metadata": {"priority_bucket": "neutral", "bucket_count": 0, "original_index": 0},
             }
         ],
         "playbook": [
             {
                 "asset_key": "p1",
                 "content": "p1",
-                "selection_metadata": {"priority_bucket": "neutral"},
+                "selection_metadata": {"priority_bucket": "neutral", "bucket_count": 0, "original_index": 0},
             }
         ],
         "skill": [
             {
                 "asset_key": "s1",
                 "content": "s1",
-                "selection_metadata": {"priority_bucket": "neutral"},
+                "selection_metadata": {"priority_bucket": "neutral", "bucket_count": 0, "original_index": 0},
             }
         ],
     }
@@ -483,9 +527,9 @@ def test_task_runtime_cli_consumes_registry_assets(tmp_path: Path) -> None:
 
     assert result.returncode == 0
     assert json.loads(output_path.read_text(encoding="utf-8"))["context"] == {
-        "memory": [{"asset_key": "pref", "content": "pref", "selection_metadata": {"priority_bucket": "neutral"}}],
+        "memory": [{"asset_key": "pref", "content": "pref", "selection_metadata": {"priority_bucket": "neutral", "bucket_count": 0, "original_index": 0}}],
         "playbook": [],
-        "skill": [{"asset_key": "weekly-report", "content": "weekly-report", "selection_metadata": {"priority_bucket": "neutral"}}],
+        "skill": [{"asset_key": "weekly-report", "content": "weekly-report", "selection_metadata": {"priority_bucket": "neutral", "bucket_count": 0, "original_index": 0}}],
     }
 
 
