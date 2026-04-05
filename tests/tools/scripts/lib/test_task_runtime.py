@@ -751,10 +751,22 @@ def test_phase7_writeback_changes_next_attached_context_order() -> None:
         "neutral-item",
         "demoted-item",
     ]
-    assert [item["selection_metadata"]["priority_bucket"] for item in next_task["context"]["memory"]] == [
-        "reinforced",
-        "neutral",
-        "ignored",
+    assert [item["selection_metadata"] for item in next_task["context"]["memory"]] == [
+        {
+            "priority_bucket": "reinforced",
+            "bucket_count": 1,
+            "original_index": 1,
+        },
+        {
+            "priority_bucket": "neutral",
+            "bucket_count": 0,
+            "original_index": 0,
+        },
+        {
+            "priority_bucket": "ignored",
+            "bucket_count": 1,
+            "original_index": 2,
+        },
     ]
 
 
