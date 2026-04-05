@@ -1,161 +1,102 @@
 ---
 name: task-management
-description: Use when managing tasks in agent-trace — adding todos, marking done, checking agent-tagged tasks, or deciding whether to spawn a subagent. Knows the todo.md syntax and task.sh CLI.
+description: Use when managing tasks in agent-trace — adding todo items, marking items done, or checking current tasks in tasks/todo.md.
 metadata:
   author: agent-trace-project
-  version: "2.0.0"
+  version: "3.0.0"
   category: workflow
-  tags: ["tasks", "todo", "agent", "cli"]
+  tags: ["tasks", "todo", "workflow"]
 compatibility:
   universal: true
 ---
 
 # Task Management
 
-Manages tasks in `tasks/todo.md` using the `task.sh` CLI or direct file editing. Supports `[agent:*]` tag syntax to mark tasks for subagent execution, and provides logic for deciding when to spawn agents.
+Manage work items in `tasks/todo.md` and related task files.
 
 ## When to Use
 
 Trigger this skill when:
 - User says "添加任务" / "记一下" / "帮我加个 todo"
-- User says "标记完成" / "任务完成了" / "done"
-- User says "查看待办" / "有什么任务" / "今天要做什么"
-- Detected `[agent:*]` tags in `tasks/todo.md` and deciding whether to spawn
-- User says "需要 Agent 帮我做这个"
+- User says "标记完成" / "done" / "这个做完了"
+- User says "查看待办" / "今天要做什么" / "现在还有哪些任务"
+- You need to move work between `todo.md` / `in-progress.md` / `done.md`
 
-## Core Concepts
+## Core Principles
 
-### todo.md Syntax
-
-```markdown
-## Todo
-
-- [ ] 普通任务描述
-- [ ] 需要 Developer Agent 的任务 [agent:developer]
-- [ ] 需要 Reviewer Agent 的任务 [agent:reviewer]
-- [ ] 需要 Researcher Agent 的任务 [agent:researcher]
-- [x] 已完成的任务
-```
-
-**`[agent:*]` tags:**
-- `[agent:developer]` — implementation tasks (write code, create scripts, build features)
-- `[agent:reviewer]` — review tasks (code review, quality check)
-- `[agent:researcher]` — research tasks (investigate tools, compare options, produce reports)
-
-### When to Spawn an Agent
-
-Spawn a subagent when ALL of:
-- Task estimated >30 minutes
-- Task is self-contained (doesn't need real-time decisions)
-- Task has a specialized role (`[agent:developer/reviewer/researcher]`)
-
-Don't spawn when:
-- Task <30 minutes
-- Task needs frequent user confirmation
-- Task has strong dependencies on other in-progress work
+- `tasks/todo.md` 是当前待办入口
+- `tasks/in-progress.md` 记录跨会话仍在推进的事项
+- `tasks/done.md` 记录已经完成的事项
+- 优先保持内容简洁，不把任务文件写成项目设计文档
 
 ## Instructions
 
-### Adding Tasks
+### 查看任务
 
-**Single task (use CLI):**
+优先读取：
+- `tasks/todo.md`
+- 需要时再看 `tasks/in-progress.md` 或 `tasks/done.md`
+
+### 添加任务
+
+- 单条任务可直接用 `task.sh` 添加
+- 多条任务或需要重排时，直接编辑任务文件
+- 任务描述尽量短，写成可执行动作
+
+示例：
+
 ```bash
-bash agent-trace/tools/scripts/task.sh add "任务描述"
-# With agent tag:
-bash agent-trace/tools/scripts/task.sh add "实现登录功能" --agent developer
+bash agent-trace/tools/scripts/task.sh add "整理 session-initialization skill"
 ```
 
-**Multiple tasks (edit directly):**
-Open `tasks/todo.md` and append under `## Todo`.
+### 标记完成
 
-### Viewing Tasks
+可用 `task.sh` 标记完成，或直接编辑任务文件，把已完成事项归档到 `done.md`。
 
-```bash
-bash agent-trace/tools/scripts/task.sh list
-```
-
-Or read `tasks/todo.md` directly.
-
-### Completing Tasks
+示例：
 
 ```bash
 bash agent-trace/tools/scripts/task.sh done <task-number>
 ```
 
-### Checking Agent Suggestions
+### 调整任务状态
 
-```bash
-# Get spawn suggestions for [agent:*] tagged tasks
-bash agent-trace/tools/scripts/task.sh suggest-agents
+常见整理方式：
 
-# Scan [agent:*] tags and output ready-to-run commands
-bash agent-trace/tools/scripts/auto-agent.sh
-```
-
-### Spawning an Agent
-
-When a task qualifies for agent execution:
-
-```bash
-TASK_ID=$(bash agent-trace/tools/scripts/queue-init.sh \
-  --title "任务标题" \
-  --role developer|reviewer|researcher \
-  --project agent-trace)
-
-AGENT_ID=$(bash agent-trace/tools/scripts/agent-spawn.sh \
-  --role developer|reviewer|researcher \
-  --task-id $TASK_ID)
-
-# Monitor
-bash agent-trace/tools/scripts/agent-monitor.sh --watch
-```
+- 近期要做的内容保留在 `todo.md`
+- 做到一半、下次还要继续的内容移到 `in-progress.md`
+- 已完成事项移到 `done.md`
+- 暂不执行但值得保留的想法放到 `backlog.md`
 
 ## Examples
 
-### Add a Normal Task
+### 添加待办
 
-```
-User: "帮我记一下，下午要整理 session-initialization skill"
+```text
+用户：帮我记一下，后面要检查 session-init 的输出
 
-→ bash agent-trace/tools/scripts/task.sh add "整理 session-initialization skill"
-→ Confirm: "已添加到待办 ✅"
-```
-
-### Add a Task for Developer Agent
-
-```
-User: "帮我把用户登录功能交给 Agent 实现"
-
-→ bash agent-trace/tools/scripts/task.sh add "实现用户登录功能" --agent developer
-→ Confirm: "已添加，标记 [agent:developer]。运行 suggest-agents 查看启动命令。"
+→ 添加到 tasks/todo.md
 ```
 
-### View and Mark Done
+### 查看当前任务
 
-```
-User: "待办有什么？"
-→ bash agent-trace/tools/scripts/task.sh list
-→ Display task list
+```text
+用户：现在还有哪些任务？
 
-User: "第 2 个完成了"
-→ bash agent-trace/tools/scripts/task.sh done 2
-→ Confirm: "任务 #2 已标记完成 ✅"
+→ 读取 tasks/todo.md，必要时补充 in-progress.md
 ```
 
-### Check Agent Tasks
+### 归档完成事项
 
-```
-User: "有哪些任务可以交给 Agent？"
-→ bash agent-trace/tools/scripts/task.sh suggest-agents
-→ Output: spawn commands for each [agent:*] tagged task
+```text
+用户：这个任务做完了
+
+→ 从 todo.md 移出，并归档到 done.md
 ```
 
 ## Paired Script
 
 | Layer | File | Role |
 |-------|------|------|
-| Script | `tools/scripts/task.sh` | CLI for add/list/done/suggest-agents |
-| Script | `tools/scripts/auto-agent.sh` | Scans `[agent:*]` tags, outputs spawn commands |
-| Script | `tools/scripts/queue-init.sh` | Registers task in agent queue |
-| Script | `tools/scripts/agent-spawn.sh` | Starts a tmux agent for a queued task |
-| **Skill** | `tools/skills/task-management/skill/SKILL.md` | **Defines syntax, CLI commands, and spawn decision logic** |
+| Script | `tools/scripts/task.sh` | 维护 todo 列表的简单 CLI |
+| **Skill** | `tools/skills/task-management/skill/SKILL.md` | 定义何时查看、添加、整理任务 |

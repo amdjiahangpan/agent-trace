@@ -91,9 +91,9 @@ case "$cmd" in
     while IFS= read -r line; do
       if [[ "$line" =~ ^'- [ ]'.*'[agent:' ]]; then
         role=$(echo "$line" | grep -oP '\[agent:\K[a-z]+' | head -1)
-        echo "💡 建议启动 $role agent："
+        echo "💡 发现适合独立处理的任务："
         echo "   任务：$line"
-        echo "   命令：bash agent-trace/tools/scripts/agent-spawn.sh --role $role"
+        echo "   角色：$role"
         echo ""
         has_any=true
       fi

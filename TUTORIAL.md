@@ -287,15 +287,3 @@ tools/skills/<name>/
 
 ---
 
-## 当前版本的判断原则
-
-如果某份说明还在强调这些内容：
-
-- 旧的多 Agent 编排主叙事
-- queue / spawn / monitor 作为主入口
-- runner 切换抽象
-- 把 Layer 3 或 Layer 4 写成 runtime 真相来源
-
-那它就不是当前版本最可靠的入口。
-
-当前版本应以 Layer 2 为 runtime truth source，再让 Layer 3 / Layer 4 挂接其上。

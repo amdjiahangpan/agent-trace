@@ -159,13 +159,3 @@ tools/skills/<name>/
 
 ---
 
-## 10. 当前版本的边界
-
-以下内容不再是当前文档体系的主叙事：
-
-- 旧的多 Agent 编排中心
-- queue / spawn / monitor 作为主工作流入口
-- runner 切换抽象
-- 让 Layer 3 或 Layer 4 反向定义 Layer 2 runtime
-
-如果某处说明还在强调这些内容，应视为待清理的旧叙事。

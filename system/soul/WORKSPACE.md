@@ -1,7 +1,6 @@
 # WORKSPACE.md - 工作空间接口说明
 
 > 说明 `agent-trace/` 在整个 workspace 中扮演什么角色。
-> 这是 Layer 3 / Layer 4 的接口说明，不是 runtime 核心定义文件。
 
 ---
 
@@ -25,22 +24,10 @@ $WORKSPACE_ROOT/
 
 ## 这份文档负责什么
 
-它只回答两个问题：
+它主要回答两个问题：
 
 1. `agent-trace/` 和真实项目目录如何分工
-2. Layer 4 的业务工作面如何挂到 Layer 2 之上
-
-它**不负责**定义：
-
-- `/agent-trace` 的完整运行语义
-- session 初始化加载顺序
-- runtime 选择策略
-
-这些内容应以 Layer 2 文档为准：
-
-- `system/INDEX.md`
-- `system/templates/agent-trace.md`
-- `tools/skills/session-initialization/skill/SKILL.md`
+2. 工作记录、任务、项目材料应该放在哪里
 
 ---
 
@@ -55,7 +42,7 @@ $WORKSPACE_ROOT/
 - `system/`：知识地图、人格/记忆接口、模板
 - `tools/`：skills 与共享脚本
 
-这些内容共同构成 Layer 4 的业务工作面，以及 Layer 3 的接口层。
+这些内容共同构成 AI 在工作区中的记录面、任务面和协作面。
 
 ---
 
@@ -74,18 +61,6 @@ $WORKSPACE_ROOT/
 1. 在 `agent-trace/` 中记录任务、计划、决策
 2. 在真实项目目录中执行开发与验证
 3. 回到 `agent-trace/` 中沉淀结果
-
----
-
-## 像前后端一样理解 workspace
-
-可以把 workspace 粗略理解为：
-
-- Layer 2 像后端：定义入口、加载边界、状态报告、上下文装配
-- Layer 3 + Layer 4 像前端：承接人格、记忆、任务、项目、笔记这些工作界面
-- 真实项目目录像执行现场：真正产生产物
-
-所以 `agent-trace/` 的价值不在于替代项目目录，而在于组织它们。
 
 ---
 
@@ -113,13 +88,3 @@ $WORKSPACE_ROOT/
 
 ---
 
-## 当前版本的边界
-
-如果某份文档还在强调这些内容：
-
-- 会话开始自动全量加载 soul 文件
-- `agent-trace/` 直接替代真实项目目录
-- Layer 3 / Layer 4 反向定义 runtime 核心
-- 旧的多 Agent 编排中心作为主叙事
-
-那应视为旧叙事，不应继续沿用。
