@@ -298,6 +298,7 @@ rsync -av agent-trace/ backup/assistant-$(date +%Y%m%d)/
 | Claude Code | https://github.com/anthropics/claude-code |
 | Gemini CLI | https://github.com/google-gemini/gemini-cli |
 | Aider | https://github.com/Aider-AI/aider |
+| Ripperdoc | https://github.com/quantmew/ripperdoc |
 
 ---
 
