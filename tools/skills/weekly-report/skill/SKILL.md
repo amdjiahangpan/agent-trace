@@ -5,7 +5,7 @@ description: 基于 recurring.md 和参考模板生成真实 Agent 调研周报�
 
 # Weekly Report
 
-用于生成 `notes/reports/weekly/YYYY-WNN-MM-DD.md` 周报。
+用于生成 `notes/reports/weekly/YYYY-WNN-MM-DD.md`（示例：`2026-W15-04-10.md`） 周报，其中最后一段 `MM-DD` 为月日，不重复年份。
 
 ## 何时使用
 
@@ -25,7 +25,7 @@ description: 基于 recurring.md 和参考模板生成真实 Agent 调研周报�
 
 ## 输出
 
-- 目标文件：`notes/reports/weekly/YYYY-WNN-MM-DD.md`
+- 目标文件：`notes/reports/weekly/YYYY-WNN-MM-DD.md`（示例：`2026-W15-04-10.md`）
 - 严格遵循 `notes/reports/参考模板.md` 结构
 - 所有关键事实带来源 URL 和抓取日期
 
@@ -44,7 +44,7 @@ description: 基于 recurring.md 和参考模板生成真实 Agent 调研周报�
 
 1. Read `tasks/recurring.md`
 2. Read `notes/reports/参考模板.md`
-3. 确认输出路径为 `notes/reports/weekly/YYYY-WNN-MM-DD.md`
+3. 确认输出路径为 `notes/reports/weekly/YYYY-WNN-MM-DD.md`（示例：`2026-W15-04-10.md`）
 4. 若已有同名文件，先 Read 现有文件，避免覆盖用户内容
 
 ### Step 2: 实时抓取四类数据
@@ -101,7 +101,7 @@ description: 基于 recurring.md 和参考模板生成真实 Agent 调研周报�
 ### Step 5: 落盘
 
 1. 生成最终 markdown
-2. 写入 `notes/reports/weekly/YYYY-WNN-MM-DD.md`
+2. 写入 `notes/reports/weekly/YYYY-WNN-MM-DD.md`（示例：`2026-W15-04-10.md`）
 3. 向用户汇报：哪些来源成功、哪些失败、哪些位置标了 `待验证`
 
 ## 生成时可直接复用的说明语句
