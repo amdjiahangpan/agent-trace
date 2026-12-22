@@ -1,162 +1,105 @@
-# Quickstart
+# ⚡ 第一天怎么用
 
-> 目标：用最短路径初始化 AgentTrace，并完成一次最小验证。
+> **☕ 记一件事，做掉它，再换个会话接着聊**
 >
-> 看系统定位：`README.md`
-> 看场景教程：`TUTORIAL.md`
-> 看事实索引：`REFERENCE.md`
+> 走完这一遍，你就知道 AgentTrace 平时是怎么用的了。
 
----
+还没装的话，先照 [README 的「开始使用」](./README.md#-开始使用)装好，再回到这里。
 
-## 1. 在 workspace 根目录启动你的 agent
+## 1. 🚪 开工
+
+从放项目的目录启动 agent，别进到 `agent-trace/` 或某个项目里面：
 
 ```bash
 cd ~/workspace
-codex        # 或 claude、opencode、gemini……
+claude        # 或 codex、opencode、gemini
 ```
 
-不要在 `agent-trace/` 子目录里启动。当前模型假设你站在 `$WORKSPACE_ROOT`，而 `agent-trace/` 只是其中的 AI 管理空间。
-
----
-
-## 2. 运行 `/agent-trace`
-
-新会话第一句说「初始化 agent-trace」，任何 agent 都认。也可以输入：
+第一句话说：
 
 ```text
-/agent-trace
+初始化 agent-trace
 ```
 
-多数 agent 要先注册斜杠命令，否则会提示未知命令。Claude Code 的做法是把 `agent-trace/system/templates/agent-trace.md` 复制到 `.claude/commands/`；其他 agent 放到各自的命令目录。
+以后每次新开会话，都从这句话开始。
 
-它会统一执行当前真实初始化路径：
+## 2. 👀 看报告
 
-1. 调用 `session-initialization`
-2. 运行 `tools/skills/session-initialization/script/session-init.sh`
-3. 检查 memory / skills / task 状态
-4. 读取 `system/INDEX.md`、`system/soul/BOSS.instance.md`、`tasks/todo.md`
-5. 用 shell 摘要 `tasks/schedule.md` 与 `tasks/recurring.md`
-6. 输出状态报告和可用 skill 菜单
-
----
-
-## 3. 看懂初始化结果
-
-状态报告最值得先看这 5 件事：
-
-- 记忆状态是否正常
-- `tasks/todo.md` 是否有未完成事项
-- 今天是否命中 `tasks/schedule.md` 提醒
-- 是否触发周期动作（如周报 / 月报 / follow-up）
-- BOSS signal 是否堆积过多
-
-如果初始化提示 harness 有异常，再检查：
-
-- `tools/scripts/status.sh`
-- `tools/scripts/garden.sh`
-- `tools/scripts/validate.sh`
-- `tools/scripts/enforce.sh`
-
----
-
-## 4. 理解最小运行闭环
-
-当前最小闭环不是“打开会话直接聊天”，而是：
+agent 会读一遍你的待办、偏好和日程，然后报给你，开头大概是这样：
 
 ```text
-/agent-trace
--> session initialization
--> 状态报告
--> 选择今天要做的任务
--> 使用上下文继续工作
--> 反馈 / writeback / 下次再选取上下文
+📝 AgentTrace 初始化完成 [2026-03-16]
+
+记忆状态：✅ 正常
+待办事项：1 项
+今日日程：无
+周期任务：无
+BOSS 信号：0 条
 ```
 
-这个闭环由外层 harness 的三层配合完成：
+先看待办和日程，今天要干什么都在这两行。剩下几行平时扫一眼就行：
 
-- Layer 2 是规则与技能，决定 agent 怎么做
-- Layer 3 是长期记忆，Layer 4 是工作状态，记录学到了什么、做到哪了
+- **记忆状态**：今天的工作记录建好没有。刚装好时有 ⚠️ 很正常，用起来就有了。
+- **周期任务**：每周、每月固定要做的事，今天轮到了会提醒你。
+- **BOSS 信号**：BOSS 就是你。你纠正过 agent 的话会先攒在这里，满 5 条会提醒你整理成长期偏好。
 
----
+待办里那条「示例任务」是模板自带的，让 agent 删掉就行。
 
-## 5. 完成最小验证
+## 3. ✍️ 记一件事，做掉它
 
-做一次最小验证，确认当前文档描述和系统逻辑一致：
-
-### 验证 A：入口正确
-
-确认你能成功执行：
+挑一件今天真要做的小事，直接说：
 
 ```text
-/agent-trace
+把「给 my-blog 的 README 补上安装步骤」加入待办，计划今天做
 ```
 
-并看到：
-
-- 初始化状态摘要
-- 今日提醒 / 周期提醒
-- skill 菜单
-
-### 验证 B：任务入口正确
-
-确认状态报告里明确出现或引用：
-
-- `tasks/todo.md`
-- `tasks/schedule.md`
-- `tasks/recurring.md`
-
-### 验证 C：当前上下文选择可观测字段已定义
-
-当前 runtime 的最小可观测字段是：
+打开 `agent-trace/tasks/todo.md`，里面会多一行。接着让它干：
 
 ```text
-priority_bucket
-bucket_count
-original_index
+做刚才那条待办，做完更新状态，再记一笔今天的工作记录
 ```
 
-它们表示：
+做完再看两个地方：`todo.md` 里那条已经不在未完成的事里，`agent-trace/memory/` 下今天日期的文件里，写着做了什么。
 
-- `priority_bucket`：当前记录落在哪个优先级桶
-- `bucket_count`：该桶对应的反馈计数
-- `original_index`：原始顺序位置
+## 4. 🐎 换匹马试试
 
-你不需要在初始化报告里直接看到这些字段，但后续文档和代码都应围绕这三个字段保持一致。
-
----
-
-## 6. 初始化后最常见的下一步
-
-### 继续今天的工作
+关掉这个会话，新开一个，最好换一个 agent。先说「初始化 agent-trace」，再问：
 
 ```text
-检查今天未完成的任务
+今天做了什么？还剩什么没做？
 ```
 
-### 生成本周周报
+新来的 agent 没见过刚才的对话，答案是从那两个文件里读出来的。
 
-```text
-生成这周周报
+## 💬 平时怎么说
+
+| 你想 | 就说 |
+|---|---|
+| 看还剩什么没做 | 检查今天未完成的任务 |
+| 记一件要做的事 | 把这件事加入待办，周四做 |
+| 到时候提醒我 | 4 月 2 日有组会，提前一天提醒我 |
+| 查以前为什么这么定 | 翻翻记录，搜索当时为什么选了 SQLite |
+| 让它记住一个习惯 | 以后提交信息都用中文，记下来 |
+| 把常做的事变成 skill | 把刚才这个流程整理成一个 skill |
+
+提醒会出现在当天的初始化报告里，不会弹窗，所以那天得开一次工才看得到。
+
+## 🩹 卡住了
+
+| 碰到的情况 | 怎么办 |
+|---|---|
+| agent 不知道 agent-trace 是什么 | 看看是不是从 `workspace/` 启动的。是的话，让它先读 `agent-trace/AGENTS.md` |
+| 它说找不到某个 skill | 在 `workspace/` 里跑 `bash agent-trace/tools/scripts/sync-skills.sh`，再新开会话 |
+| 看板打不开 | 跑 `python3 agent-trace/tools/scripts/dashboard.py --ensure-server`，再开 <http://localhost:8765/> |
+| 报告里有 ⚠️ 看不懂 | 直接问它这条是什么意思、要不要处理 |
+
+想打 `/agent-trace` 代替那句开场白，得先注册成命令。Claude Code 这样做，其他 agent 放到各自的命令目录：
+
+```bash
+mkdir -p .claude/commands
+cp agent-trace/system/templates/agent-trace.md .claude/commands/
 ```
 
-### 加一条待办
+## 📚 接下来
 
-```text
-把这件事加入待办
-```
-
-### 检查今天提醒
-
-```text
-看看今天有没有日程提醒
-```
-
----
-
-## 记住这 5 点
-
-1. 每次新会话先跑 `/agent-trace`
-2. `system/INDEX.md` 是知识地图，不是内容本体
-3. `agent-trace/` 是 AI 管理空间，不是业务代码仓库
-4. `tasks/todo.md` 直接参与初始化；`schedule.md` / `recurring.md` 只做摘要读取
-5. 最小验证关注入口、状态报告、任务文件、以及 `priority_bucket` / `bucket_count` / `original_index`
+想知道为什么这么设计，看 [README 的「设计原则」](./README.md#-设计原则)。想按场景找做法，看 [TUTORIAL](./TUTORIAL.md)。

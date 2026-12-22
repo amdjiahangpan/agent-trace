@@ -16,7 +16,7 @@
 
   <rect class="out" x="130" y="16" width="660" height="72" rx="6"/>
   <text class="h" x="154" y="47">🛩️ 控制平面 control plane</text>
-  <text x="154" y="72">派活、看结果</text>
+  <text x="154" y="72">你在这里派活、看结果</text>
   <text class="r" x="766" y="60">T3 Code、Orca，或直接用终端</text>
 
   <text class="m" x="460" y="122">AgentTrace：外层 harness</text>

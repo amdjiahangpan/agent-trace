@@ -53,7 +53,7 @@
 | `README.md` | 项目定位、四层结构、安装 |
 | `AGENTS.md` | 所有 agent 的共同入口与操作约束 |
 | `CLAUDE.md` | 只有一行 `@AGENTS.md`，供 Claude Code 读取 |
-| `QUICKSTART.md` | 最短启动路径与最小验证 |
+| `QUICKSTART.md` | 装好以后第一天怎么用 |
 | `TUTORIAL.md` | 场景化操作教程 |
 | `system/INDEX.md` | 知识地图，决定何时加载什么 |
 | `system/templates/agent-trace.md` | `/agent-trace` 命令模板 |
@@ -93,7 +93,7 @@ bucket_count
 original_index
 ```
 
-这些字段来自当前选择策略与 attach 边界，用于说明上下文是如何排序和保留元数据的。
+这些字段来自当前选择策略与 attach 边界，用于说明上下文是如何排序和保留元数据的。这套排序还是原型，只有 `tools/scripts/task-runtime.py` 和测试会用到，`/agent-trace` 初始化不经过它。
 
 ---
 
@@ -153,7 +153,7 @@ tools/skills/<name>/
 | 你想知道什么 | 先看什么 |
 |------|------|
 | 当前系统是什么 | `README.md` |
-| 最短怎么跑起来 | `QUICKSTART.md` |
+| 装好以后第一天怎么用 | `QUICKSTART.md` |
 | 按场景怎么用 | `TUTORIAL.md` |
 | tools 的职责 | `tools/README.md` |
 | AI 该按需读什么 | `system/INDEX.md` |
