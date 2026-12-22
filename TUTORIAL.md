@@ -10,7 +10,7 @@
 
 ### 什么时候用
 
-- 刚打开 Claude 会话
+- 刚打开 agent 会话，或者换了一个 agent
 - 觉得上下文丢了
 - 没看到今天的任务或提醒
 
@@ -283,7 +283,7 @@ tools/skills/<name>/
 | 我想理解系统定位 | `README.md` |
 | 我想查文件 / 脚本 / skill | `REFERENCE.md` |
 | 我想理解 AI 为什么读这些文件 | `system/INDEX.md` |
-| 我想看当前 operator 约束 | `CLAUDE.md` |
+| 我想看当前 operator 约束 | `AGENTS.md` |
 
 ---
 

@@ -84,7 +84,8 @@ tools/skills/<name>/
 | `garden.sh` | 进行健康巡检与清理建议 |
 | `validate.sh` | 对关键结构化文件做校验 |
 | `enforce.sh` | 执行架构约束检查 |
-| `sync-skills.sh` | 同步本地 skill 到 Claude skills 目录 |
+| `sync-skills.sh` | 把 skill 发到 `.agents/skills/` 和 `.claude/skills/` |
+| `dashboard.py` | 把待办 / 日程和本地 skill 的栏目投影成 `dashboard/index.html`，并提供本地看板服务 |
 | `task.sh` | 维护 todo |
 | `task-check.sh` | 检查待办和周期任务 |
 | `cleanup-archive.sh` | 清理回收站中过期备份 |

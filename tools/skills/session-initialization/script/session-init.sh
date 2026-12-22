@@ -65,9 +65,14 @@ echo "## 📋 任务提醒" >> "$REPORT"
 bash "$SCRIPT_DIR/../../../scripts/task-check.sh" >> "$REPORT" 2>/dev/null || echo "- ⚠️ 任务检查失败" >> "$REPORT"
 
 echo "" >> "$REPORT"
+echo "## 🖥️ 看板" >> "$REPORT"
+dash_out=$(timeout 60 python3 "$SCRIPT_DIR/../../../scripts/dashboard.py" --ensure-server 2>&1) || dash_out="⚠️ 看板生成失败：$(tail -n 1 <<< "$dash_out")"
+echo "$dash_out" | sed 's/^/- /' >> "$REPORT"
+
+echo "" >> "$REPORT"
 echo "## 🔁 周期提醒" >> "$REPORT"
 if [ "$TODAY_DOW" = "1" ]; then
-  echo "- 周一已触发：建议使用 weekly-report 生成周报 → notes/reports/weekly/$(date +%Y)-W$(date +%V)-$(date +%m-%d).md" >> "$REPORT"
+  echo "- 周一已触发：建议使用 weekly-report 生成周报 → notes/reports/weekly/$(date -d '7 days ago' +%G)-W$(date -d '7 days ago' +%V)-$(date +%m-%d).md" >> "$REPORT"
 fi
 if [ "$TODAY_DAY" = "01" ]; then
   echo "- 月初已触发：建议使用 monthly-report 生成月报 → notes/reports/monthly/$(date +%Y-%m).md" >> "$REPORT"
@@ -76,8 +81,27 @@ if [ "$TODAY_DAY" = "01" ]; then
   bash "$SCRIPT_DIR/summarize-memory.sh" >> "$REPORT" 2>/dev/null || \
     echo "- ⚠️ skill 候选检测失败" >> "$REPORT"
 fi
-if [ "$TODAY_DAY" = "16" ]; then
-  echo "- 半月触发：请跟进合作对象列表" >> "$REPORT"
+
+# ── Follow-up 合作对象（每日打印；1/16 日为半月跟进日）──────
+RECURRING="$WORKSPACE_ROOT/agent-trace/tasks/recurring.md"
+echo "" >> "$REPORT"
+echo "## 🤝 Follow-up 合作对象" >> "$REPORT"
+if [ "$TODAY_DAY" = "01" ] || [ "$TODAY_DAY" = "16" ]; then
+  echo "- ⚠️ 今日为半月跟进日：逐一确认合作进展，记录反馈" >> "$REPORT"
+fi
+followup=$(awk '/^### Follow-up 合作对象/{f=1;next} f&&/^#/{exit} f&&/^[[:space:]]*\|/{sub(/^[[:space:]]+/,"");print}' "$RECURRING" 2>/dev/null || true)
+if [ -n "$followup" ]; then
+  echo "$followup" >> "$REPORT"
+else
+  echo "- ⚠️ 未能从 tasks/recurring.md 提取 Follow-up 清单" >> "$REPORT"
+fi
+
+# ── 本地来源：frontmatter 里声明 hook: session-init 的 skill ──
+sources=$(grep -lE '^ +hook: *session-init[[:space:]]*$' "$SKILLS_DIR"/*/skill/SKILL.md 2>/dev/null || true)
+if [ -n "$sources" ]; then
+  echo "" >> "$REPORT"
+  echo "## 🔌 本地来源（逐个 Read 并照做，见 session-initialization 的 Step 6）" >> "$REPORT"
+  echo "${sources//"$WORKSPACE_ROOT/"/- }" >> "$REPORT"
 fi
 
 if [ -d "$SKILLS_DIR" ]; then
@@ -87,7 +111,8 @@ if [ -d "$SKILLS_DIR" ]; then
     name=$(grep -m1 '^name:' "$skill_file" | sed 's/^name:[[:space:]]*//')
     desc=$(grep -m1 '^description:' "$skill_file" | sed 's/^description:[[:space:]]*//')
     if [ -n "$name" ]; then
-      printf '  %s — %.60s\n' "$name" "$desc" >> "$REPORT"
+      desc=$(LC_ALL=C.UTF-8 bash -c 'printf "%s" "${1:0:60}"' _ "$desc")
+      printf '  %s — %s\n' "$name" "$desc" >> "$REPORT"
     fi
   done < <(find "$SKILLS_DIR" -path '*/skill/SKILL.md' | sort)
   echo "💡 说 skill 名称直接激活；我也会在对话中识别任务类型主动建议。" >> "$REPORT"

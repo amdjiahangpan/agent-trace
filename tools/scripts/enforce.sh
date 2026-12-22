@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # enforce.sh — 架构守护
-# 触发：Claude Code PostToolUse hook（Write 工具写入 skill 或 INDEX.md 后）
+# 触发：写入 skill 或 INDEX.md 后，由 agent 的写文件 hook 调用，或手动执行
 # 用法：bash tools/scripts/enforce.sh [<file-path>]
 # 无参数时检查所有 skill 和 INDEX.md
 

@@ -110,6 +110,19 @@ description: 基于 recurring.md 和参考模板生成真实月报，强制实�
 2. 写入 `notes/reports/monthly/YYYY-MM.md`
 3. 向用户汇报：成功来源、失败来源、跨月比较是否成立、哪些条目标为 `待验证`
 
+### Step 6: 上传 Confluence（用户要求时）
+
+> `publish-report.py` 是本地私有脚本，不随仓库发布；不存在则跳过本步。
+
+```bash
+python3 agent-trace/tools/scripts/publish-report.py agent-trace/notes/reports/monthly/YYYY-MM.md --dry-run  # 看计划
+python3 agent-trace/tools/scripts/publish-report.py agent-trace/notes/reports/monthly/YYYY-MM.md
+```
+
+- 页面标题 = 月报 H1，挂在「📆 月报」索引页下；同名页已存在则覆盖更新，否则新建
+- 指向周报文件的相对链接自动改为 Confluence 页面链接；索引表追加 `期数 | 发布时间` 一行（已有则跳过）
+- 脚本会回读页面与索引页校验，输出页面 URL；把页面 ID、索引页版本写入 `tasks/recurring.md` 执行记录和当日 memory
+
 ## 推荐措辞
 
 - `本节数据基于 YYYY-MM-DD 实时抓取，未使用训练知识补全。`

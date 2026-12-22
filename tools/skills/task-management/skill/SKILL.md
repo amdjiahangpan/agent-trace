@@ -1,9 +1,9 @@
 ---
 name: task-management
-description: Use when managing tasks in agent-trace — adding todo items, marking items done, or checking current tasks in tasks/todo.md.
+description: Use when managing tasks or schedule in agent-trace — adding, editing, completing or deleting items in tasks/todo.md or tasks/schedule.md (each change must also refresh the dashboard page), or checking current tasks.
 metadata:
   author: agent-trace-project
-  version: "3.0.0"
+  version: "3.1.0"
   category: workflow
   tags: ["tasks", "todo", "workflow"]
 compatibility:
@@ -39,14 +39,30 @@ Trigger this skill when:
 
 ### 添加任务
 
-- 单条任务可直接用 `task.sh` 添加
-- 多条任务或需要重排时，直接编辑任务文件
+- 直接编辑 `todo.md`，插到对应优先级节（默认 `## 中优先级`；用户说急/今天必须 → `## 高优先级`）
 - 任务描述尽量短，写成可执行动作
+- `task.sh add` 只会追加到文件末尾且不带日期，不用于新增待办
+
+#### 待办行格式
+
+```markdown
+- [ ] <动作> · <来源> · 📅 收录 YYYY-MM-DD[ · 🗓️ 计划 YYYY-MM-DD][ · ⏰ 截止 YYYY-MM-DD]
+```
+
+| 字段 | 规则 |
+|------|------|
+| 来源 | `🗣️ 口头`（用户主动提出）/ `📧 <发件人>《主题》`（邮件）/ `💬 <人或群/频道>`（聊天）/ `🐛 <项目>#<编号>`（issue） |
+| 📅 收录 | 必填，加入待办的日期 |
+| 🗓️ 计划 | 用户说了"哪天干"才写 |
+| ⏰ 截止 | 用户或原消息给出明确截止时才写 |
+
+待办可以跨天：日期只是记录，不因日期过去而删除、降级或改写；计划/截止 ≤ 今天的条目在列出时标 ⚠️，直到用户标记完成。
 
 示例：
 
-```bash
-bash agent-trace/tools/scripts/task.sh add "整理 session-initialization skill"
+```markdown
+- [ ] 提交 Q1 课程计划给 John · 📧 Smith, John《FW: Q1 curriculum》 · 📅 收录 2026-12-20 · ⏰ 截止 2026-12-25
+- [ ] 周三前订去北京的机票 · 🗣️ 口头 · 📅 收录 2026-12-20 · 🗓️ 计划 2026-12-22
 ```
 
 ### 标记完成
@@ -67,6 +83,34 @@ bash agent-trace/tools/scripts/task.sh done <task-number>
 - 做到一半、下次还要继续的内容移到 `in-progress.md`
 - 已完成事项移到 `done.md`
 - 暂不执行但值得保留的想法放到 `backlog.md`
+
+### 同步看板（强制钩子）
+
+看板 `agent-trace/dashboard/index.html` 展示未完成待办、待办日程，以及本地 skill 提供的栏目。以下任一信息变动后，**同一轮回复内**必须执行，不需要用户确认：
+
+| 变动 | 例子 |
+|------|------|
+| `tasks/todo.md` 增、改、完成、删除（含 `task.sh`） | 新增待办、改计划日期、调优先级 |
+| `tasks/schedule.md` 增、改、状态变更 | 新增活动、改期、标 `⏭ 已过` |
+| 本地 skill 栏目里的信息 | 会议改期或取消、实验出了结果 |
+
+```bash
+python3 agent-trace/tools/scripts/dashboard.py
+```
+
+- 输出 `dashboard 已更新：…` 才算同步完成；带 ⚠️ 或报错时告诉用户原因。
+- 不要手改该 HTML，内容只来自上述数据源。要展示新的信息种类时，给对应 skill 加 `script/dashboard_panel.py`（接口见 `dashboard.py` 的 `load_panels`）。
+- 兜底：看板服务在页面刷新（每分钟）时检测 `todo.md` / `schedule.md` 变动并自动重新生成，本地 skill 的栏目每 15 分钟重读一次，因此用户手改文件也会同步。服务没在跑时用 `--ensure-server` 启动。
+
+### 本地同步（强制钩子）
+
+每次对 `todo.md` 增、改、标记完成、删除时，列出声明了 `hook: todo-change` 的 skill：
+
+```bash
+grep -lE '^ +hook: *todo-change' agent-trace/tools/skills/*/skill/SKILL.md
+```
+
+逐个 Read 并按其规则判断要不要同步到外部系统；没有输出则跳过。外部系统的 ID、链接、合作方名称只写在那个 skill 里，不写进本文件。
 
 ## Examples
 
@@ -100,3 +144,4 @@ bash agent-trace/tools/scripts/task.sh done <task-number>
 |-------|------|------|
 | Script | `tools/scripts/task.sh` | 维护 todo 列表的简单 CLI |
 | **Skill** | `tools/skills/task-management/skill/SKILL.md` | 定义何时查看、添加、整理任务 |
+| Script | `tools/scripts/dashboard.py` | 改完待办/日程后重新生成看板页面 |

@@ -1,7 +1,7 @@
 # tools/skills/ — AI 技能库（项目模板）
 
 > **这是项目的技能模板目录**，用于留档和分享。
-> 运行时副本位于 `~/.claude/skills/`（本地自动生成，不进入 git）。
+> 运行时副本位于工作区根目录的 `.agents/skills/` 和 `.claude/skills/`（本地自动生成，不进入 git）。
 
 ---
 
@@ -16,26 +16,27 @@ tools/skills/<name>/              ← skill 包（committed to git，可分享�
         │
         │  sync-skills.sh 自动同步
         ▼
-<workspace-root>/.claude/skills/<name>/
-    SKILL.md                      ← Claude 自动发现（gitignore）
+<workspace-root>/.agents/skills/<name>/SKILL.md   ← Codex、OpenCode、Gemini CLI 等
+<workspace-root>/.claude/skills/<name>/SKILL.md   ← Claude Code
 ```
 
 **原则**：
 - `tools/skills/<name>/` 写在这里，别处不维护
-- `.claude/skills/` 只读，由 `sync-skills.sh` 生成，删了可以重新同步
-- skill 作用域是这个 workspace，不污染全局 `~/.claude/skills/`
-- skill 文件带 YAML frontmatter，同时满足「可读文档」和「Claude 自动注入」两个需求
+- 两个运行时目录里的副本不要手改，由 `sync-skills.sh` 生成，删了可以重新同步
+- skill 作用域是这个 workspace，不污染用户级的全局 skill 目录
+- 正文不写死某一家 agent 的名字和专有工具，同一份内容给所有 agent 用
+- skill 文件带 YAML frontmatter，同时满足「可读文档」和「agent 自动发现」两个需求
 
 ---
 
 ## Skill 文件格式
 
-每个 skill 文件 = YAML frontmatter（Claude 发现用）+ Markdown 正文（人读）
+每个 skill 文件 = YAML frontmatter（agent 发现用）+ Markdown 正文（人和 agent 都读）
 
 ```markdown
 ---
 name: my-skill-name
-description: Use when [触发条件，Claude 用此字段决定何时注入此 skill]
+description: Use when [触发条件，agent 用此字段决定何时加载此 skill]
 metadata:
   author: <ntid 或 project 名>
   version: "1.0.0"
@@ -60,10 +61,26 @@ compatibility:
 - 常见错误 → 解决方法
 ```
 
-**description 字段规则**（决定 Claude 是否自动加载）：
+**description 字段规则**（决定 agent 是否自动加载）：
 - 以 `Use when...` 开头，描述**触发场景**，不描述执行过程
 - 包含用户可能说的关键词（中英文均可）
 - 上限 1024 字符，尽量 200 字符内
+
+---
+
+## 钩子：让 skill 固定在某个时刻运行
+
+skill 平时由 agent 按 description 触发。要保证每次都跑，就声明钩子：
+
+| 怎么声明 | 什么时候运行 | 谁来触发 |
+|------|------|------|
+| `metadata` 里加一行 `hook: session-init` | 每次初始化 | `session-init.sh` 把它列进报告，agent 逐个照做 |
+| `metadata` 里加一行 `hook: todo-change` | `todo.md` 增、改、完成、删除时 | `task-management` |
+| 提供 `script/dashboard_panel.py` | 每次生成看板 | `dashboard.py`，接口见其中的 `load_panels` |
+
+`session-init` 的 skill 要写清：去哪里读、状态报告里加哪几行、哪些算待办候选、用户确认后执行什么。候选加不加由用户决定，skill 不直接写 `todo.md`。
+
+带个人信息的 skill 也放在这里，把整个目录加进 `.gitignore`，钩子照常生效。
 
 ---
 
@@ -82,7 +99,7 @@ compatibility:
 ./tools/scripts/sync-skills.sh --force
 ```
 
-会话初始化时 CLAUDE.md 会提示执行同步（见 `tools/skills/session-initialization/skill/SKILL.md`）。
+会话初始化时会自动执行同步（见 `tools/skills/session-initialization/skill/SKILL.md`）。
 
 ---
 
@@ -92,10 +109,11 @@ compatibility:
 
 ```bash
 # 在 agent-trace/ 目录运行
-# skill-creator 已安装在 ~/.claude/skills/skill-creator/
+# SKILL_CREATOR 是 skill-creator 的安装目录，因 agent 而异，
+# 例如 ~/.agents/skills/skill-creator 或 ~/.claude/skills/skill-creator
 
 # 创建 skill 骨架（--output-dir 指定到项目模板目录）
-~/.claude/skills/skill-creator/scripts/init_skill.py \
+"$SKILL_CREATOR/scripts/init_skill.py" \
   --name "my-skill" \
   --category "workflow" \
   --description "Use when..." \
@@ -132,10 +150,10 @@ compatibility:
 
 ```
 RED   先禁用 skill，确认 AI 在没有指引时行为不符合预期
-        mv ~/.claude/skills/<name> ~/.claude/skills/_disabled_<name>
+        把运行时目录里的 <name>/ 移到别处（.agents/skills 和 .claude/skills 都要移）
 
 GREEN 恢复 skill，让 sub-agent 面对触发场景（不告知 skill 存在）
-        mv ~/.claude/skills/_disabled_<name> ~/.claude/skills/<name>
+        ./tools/scripts/sync-skills.sh
         验证：AI 是否自动发现并正确执行 skill？
 
 REFACTOR 根据测试结果改进 description 或执行步骤，循环直到可靠
@@ -146,7 +164,7 @@ REFACTOR 根据测试结果改进 description 或执行步骤，循环直到可�
 你是 agent-trace 工作区的 AI 助手。
 今日日期：{date}，工作区：{path}
 场景：{触发场景}
-要求：先读 CLAUDE.md，按规则执行，报告读了哪些文件、是否发现了 skill。
+要求：先读 AGENTS.md，按规则执行，报告读了哪些文件、是否发现了 skill。
 ```
 
 ---
@@ -164,7 +182,7 @@ REFACTOR 根据测试结果改进 description 或执行步骤，循环直到可�
 | `agent-role-reviewer/` | Use when spawning or guiding a reviewer agent for code review tasks | 2.0.0 | skill-creator |
 | `slide-export/` | 使用 Marp CLI 将 .marp.md 转换为 HTML 和 PDF 演示文稿，含截断验证流程 | 1.0.0 | skill-creator |
 
-> `slide-creator` 为全局安装 skill，不在本目录管理，见 `~/.claude/skills/slide-creator/`
+> `slide-creator` 的脚本依赖需单独安装，见 `slide-creator/DESCRIPTION.md`
 
 ---
 

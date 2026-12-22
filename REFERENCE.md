@@ -10,7 +10,7 @@
 
 | 入口 | 作用 |
 |------|------|
-| `/agent-trace` | 新会话初始化、刷新上下文、输出状态报告 |
+| `/agent-trace` 或「初始化 agent-trace」 | 新会话初始化、刷新上下文、输出状态报告 |
 | `session-initialization` | `/agent-trace` 对应的核心 skill |
 | `task-management` | 任务维护入口 |
 | `weekly-report` | 生成周报 |
@@ -23,12 +23,12 @@
 
 | Layer | 角色 | 主要位置 |
 |------|------|------|
-| Layer 4 | business work surface | `projects/` `tasks/` `notes/` `memory/` |
-| Layer 3 | persona / memory interface | `system/soul/` |
-| Layer 2 | runtime / workflow core | `tools/` `system/INDEX.md` `system/templates/agent-trace.md` |
-| Layer 1 | execution foundation | Claude Code 与真实工作目录 |
+| Layer 4 | 工作状态（state） | `projects/` `tasks/` `notes/` `memory/` |
+| Layer 3 | 长期记忆（long-term memory） | `system/soul/` |
+| Layer 2 | 规则与技能（instructions & skills） | `AGENTS.md` `tools/` `system/INDEX.md` `system/templates/agent-trace.md` |
+| Layer 1 | 执行层（模型 + 内层 harness） | 任意 coding agent 与真实工作目录 |
 
-说明：Layer 2 是 runtime truth source；Layer 3 和 Layer 4 不定义底层运行真相，只消费和承接它。
+说明：Layer 2 到 Layer 4 合起来是外层 harness（outer harness）。运行规则只由 Layer 2 定义，Layer 3 和 Layer 4 只消费和承接它。
 
 ---
 
@@ -50,8 +50,9 @@
 
 | 文件 | 作用 |
 |------|------|
-| `README.md` | 系统定位、分层解释、文档导航 |
-| `CLAUDE.md` | 仓库级操作约束 |
+| `README.md` | 项目定位、四层结构、安装 |
+| `AGENTS.md` | 所有 agent 的共同入口与操作约束 |
+| `CLAUDE.md` | 只有一行 `@AGENTS.md`，供 Claude Code 读取 |
 | `QUICKSTART.md` | 最短启动路径与最小验证 |
 | `TUTORIAL.md` | 场景化操作教程 |
 | `system/INDEX.md` | 知识地图，决定何时加载什么 |
@@ -71,10 +72,11 @@
 /agent-trace
 -> session-initialization
 -> session-init.sh
--> memory / skills / task check
+-> memory / skills / task check -> 刷新 dashboard
 -> Read: system/INDEX.md + system/soul/BOSS.instance.md + tasks/todo.md
 -> shell 摘要: tasks/schedule.md + tasks/recurring.md
--> 状态报告
+-> 本地来源：声明 hook: session-init 的 skill（没有则跳过）
+-> 状态报告 -> 用户确认待办候选 -> 写入 tasks/ -> 刷新 dashboard
 ```
 
 这条链路是当前入口级事实。更低层的 runtime 选择与上下文挂接逻辑，不在这里展开，由 Layer 2 文档和代码负责。
@@ -105,7 +107,8 @@ original_index
 | `garden.sh` | 健康巡检与清理建议 |
 | `validate.sh` | 校验结构化内容是否满足基本约束 |
 | `enforce.sh` | 执行架构约束检查 |
-| `sync-skills.sh` | 同步本地 skill 到 Claude skills 目录 |
+| `sync-skills.sh` | 把 skill 发到 `.agents/skills/` 和 `.claude/skills/` |
+| `dashboard.py` | 生成并提供本地看板 `http://localhost:8765/` |
 | `task.sh` | todo 的增删改查辅助脚本 |
 | `task-check.sh` | 检查待办和周期任务 |
 | `cleanup-archive.sh` | 清理 `_archive/` 中过期备份 |
@@ -116,6 +119,7 @@ original_index
 |------|------|------|
 | `session-init.sh` | `tools/skills/session-initialization/script/` | 会话初始化主入口 |
 | `archive-memory.sh` | `tools/skills/session-initialization/script/` | memory 自动归档 |
+| `dashboard_panel.py` | `tools/skills/<name>/script/`（可选） | 给看板加一栏 |
 
 ---
 

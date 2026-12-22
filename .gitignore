@@ -11,10 +11,25 @@ projects/*
 # 个人笔记（包含私密想法和工作日志）
 notes/*/*
 !notes/*/.gitkeep
+/notes/*.md
 
 # 个人任务清单
 tasks/*
 !tasks/.gitkeep
+
+# 个人看板（由 tools/scripts/dashboard.py 生成，含个人待办和日程）
+/dashboard/
+
+# 私有技能（整组屏蔽：含频道 / 表格 ID、同事与合作方信息，或绑定个人账号）
+/tools/skills/comm-scan/
+/tools/skills/ha-staff-status/
+/tools/skills/feishu-research-sync/
+
+# 私有脚本与说明（内部页面 ID、内部网关）
+/tools/scripts/publish-report.py
+/tools/scripts/md2storage.py
+/tools/scripts/sync-omp-amd-models.py
+*.private.md
 
 # AI 会话记忆（包含工作记录和敏感信息）
 memory/*
@@ -33,6 +48,7 @@ system/soul/BOSS.instance.md
 
 # AI 长期记忆实例（含个人环境配置、已知问题修复、个人 SOP）
 system/soul/PLAYBOOK.instance.md
+system/soul/*.instance.md
 
 # =============================================================================
 # 临时文件和系统文件
@@ -76,7 +92,7 @@ system/agents/registry/
 system/agents/queue/inbox/
 system/agents/queue/routing/
 
-# ✅ CLAUDE.md - AI 上下文（自动加载）
+# ✅ AGENTS.md - 所有 agent 的共同入口（CLAUDE.md 只引用它）
 # ✅ README.md - 用户手册
 # ✅ REFERENCE.md - 命令速查
 # ✅ system/ - AI 系统内部（soul, agents/roles, templates 等）
@@ -88,8 +104,9 @@ __pycache__/
 
 # =============================================================================
 # Skills 运行时副本（由 sync-skills.sh 生成，不上传）
-# 位于 workspace root 的 ../.claude/skills/（相对于本项目目录）
+# 位于 workspace root 的 ../.agents/skills/ 和 ../.claude/skills/（相对于本项目目录）
 # 如果 workspace 是 git repo，需在 workspace root 的 .gitignore 中添加：
+#   .agents/skills/
 #   .claude/skills/
 # =============================================================================
 

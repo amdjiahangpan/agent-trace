@@ -19,13 +19,6 @@ CA_PLANS_ACTIVE_DIR="${WORKSPACE_ROOT}/tasks/plans/active"
 CA_PLANS_COMPLETED_DIR="${WORKSPACE_ROOT}/tasks/plans/completed"
 CA_INDEX_FILE="${WORKSPACE_ROOT}/system/INDEX.md"
 
-# ── 执行层配置（可替换 claude-code 为其他 Agent runner）────────────────────
-# 支持的值：
-#   claude-code  （默认）— 使用 claude --dangerously-skip-permissions --print
-#   echo         — 仅打印命令，不执行（用于验证/调试）
-#   <任意路径>   — 自定义 runner，接收 system-prompt 文件路径和用户消息作为参数
-CA_AGENT_RUNNER="${CA_AGENT_RUNNER:-claude-code}"
-
 # ── 工具函数 ──────────────────────────────────────────────────────────────
 
 # 查找指定日期的 memory 文件

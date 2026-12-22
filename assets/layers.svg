@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-labelledby="t d">
+  <title id="t">AgentTrace 的位置和四层结构</title>
+  <desc id="d">最上面是控制平面，最下面是第 1 层执行层，中间三层是 AgentTrace，也就是外层 harness。执行层把工作记录到第 4 层，第 4 层的记录整理到第 3 层和第 2 层，下次开工时执行层再按需读回来。</desc>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#3b82c4"/></marker>
+  </defs>
+  <style>
+    text { font: 15px system-ui, "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; fill: #768390; }
+    .h { font-size: 18px; font-weight: 600; fill: #3b82c4; }
+    .r { text-anchor: end; }
+    .m { text-anchor: middle; }
+    .out { fill: none; stroke: #768390; stroke-width: 1.5; stroke-dasharray: 5 5; }
+    .in { fill: #3b82c4; }
+    .flow { fill: none; stroke: #3b82c4; stroke-width: 2; }
+  </style>
+
+  <rect class="out" x="130" y="16" width="660" height="72" rx="6"/>
+  <text class="h" x="154" y="47">🛩️ 控制平面 control plane</text>
+  <text x="154" y="72">派活、看结果</text>
+  <text class="r" x="766" y="60">T3 Code、Orca，或直接用终端</text>
+
+  <text class="m" x="460" y="122">AgentTrace：外层 harness</text>
+  <path d="M130 117H350M570 117H790" stroke="#3b82c4" stroke-width="1.5"/>
+
+  <rect class="in" x="130" y="136" width="660" height="80" opacity=".08"/>
+  <text class="h" x="154" y="170">📋 第 4 层　工作状态</text>
+  <text x="154" y="197">每天都在变</text>
+  <text class="r" x="766" y="183">tasks　projects　notes　memory</text>
+
+  <rect class="in" x="130" y="222" width="660" height="80" opacity=".15"/>
+  <text class="h" x="154" y="256">🧠 第 3 层　长期记忆</text>
+  <text x="154" y="283">整理过才更新</text>
+  <text class="r" x="766" y="269">你的偏好、环境经验</text>
+
+  <rect class="in" x="130" y="308" width="660" height="80" opacity=".22"/>
+  <text class="h" x="154" y="342">⚙️ 第 2 层　规则与技能</text>
+  <text x="154" y="369">改得最少</text>
+  <text class="r" x="766" y="355">AGENTS.md、知识地图、skill、脚本</text>
+  <path d="M130 402H790" stroke="#3b82c4" stroke-width="1.5"/>
+
+  <rect class="out" x="130" y="424" width="660" height="80" rx="6"/>
+  <text class="h" x="154" y="458">🤖 第 1 层　执行层</text>
+  <text x="154" y="485">模型 + 内层 harness，在真实项目里干活</text>
+  <text class="r" x="766" y="471">Claude Code、Codex、OpenCode</text>
+
+  <path class="flow" marker-end="url(#a)" d="M790 464H890V162H796"/>
+  <text x="900" y="318">记录</text>
+  <path class="flow" d="M790 192H826V348"/>
+  <path class="flow" marker-end="url(#a)" d="M826 262H796"/>
+  <path class="flow" marker-end="url(#a)" d="M826 348H796"/>
+  <text x="836" y="232">整理</text>
+  <path class="flow" d="M130 176H70V348M130 262H70"/>
+  <path class="flow" marker-end="url(#a)" d="M130 348H70V464H124"/>
+  <text class="r" x="58" y="370">加载</text>
+</svg>

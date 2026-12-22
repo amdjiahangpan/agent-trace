@@ -9,7 +9,9 @@ skill 位于：`agent-trace/tools/skills/session-initialization/skill/SKILL.md`
 - 记忆健康诊断
 - 轻量状态加载（`system/INDEX.md`、`BOSS.instance.md`、`tasks/todo.md`）
 - `schedule.md` / `recurring.md` shell 摘要
+- 本地来源（报告「🔌 本地来源」列出的 skill → 待办候选；没有则跳过）
 - 状态报告 + skill 菜单输出
+- 待办候选确认 → 写入 `todo.md` → 来源 skill 的收尾命令
 
 ---
 
@@ -24,7 +26,9 @@ skill 位于：`agent-trace/tools/skills/session-initialization/skill/SKILL.md`
 ```text
 /agent-trace
 -> session initialization
+-> local source skills (todo candidates)
 -> state report
+-> todo confirmation
 -> task/context usage
 -> feedback/writeback/selection
 -> observability metadata
@@ -75,13 +79,24 @@ skill 位于：`agent-trace/tools/skills/session-initialization/skill/SKILL.md`
 📝 AgentTrace 初始化完成 [YYYY-MM-DD]
 
 记忆状态：✅ 正常 | ⚠️ <具体问题>
-待办事项：N 项（含 M 项 Agent 任务）
+待办事项：N 项（含 M 项 Agent 任务；🗓️ 今日计划 K 项）
+<本地来源的摘要行，没有则省略；失败时标 ⚠️ 并附修复命令>
 今日日程：<reminders or 无>
 周期任务：<triggered tasks or 无>
 BOSS 信号：N 条 [⚠️ 建议整理]
+
+📅 最近日程：<报告中「📅 最近日程」表格，原样输出>
+
+🤝 Follow-up 合作对象 [⚠️ 今日为半月跟进日]
+<recurring.md Follow-up 表格>
+
+📥 待办候选（来自本地来源，非中文已翻译为中文要点；没有则省略）
+| # | 来源 | 时间 | 谁 | 中文要点 | 建议待办 | 建议 |
 ```
 
 状态报告的作用是把今天的工作入口暴露出来，而不是替代后续任务执行。
+
+状态报告之后，让用户一次性决定：每条候选加 / 不加、可选的计划日期（什么时候干）、以及「还有要加的待办吗」。待办行格式见 `task-management` skill：必带 📅 收录日期，可跨天，不因日期过去而删除。
 
 ---
 
@@ -118,7 +133,8 @@ original_index
 
 - 周一 → 提醒使用 `weekly-report`
 - 每月 1 日 → 提醒使用 `monthly-report`
-- 每月 1 日或 16 日 → 提醒 follow-up
+- 每天 → 打印 `recurring.md` 中的 Follow-up 合作对象清单
+- 每月 1 日或 16 日 → 在 Follow-up 清单上标注半月跟进日
 - `schedule.md` 中提醒日 = 今日 → 主动提醒事件
 - `[boss-signal]` ≥ 5 → 给出整理建议
 
@@ -142,5 +158,6 @@ original_index
 | `tasks/todo.md` | 今日待办入口 |
 | `tasks/schedule.md` | 今日日程摘要来源 |
 | `tasks/recurring.md` | 周期任务摘要来源 |
+| 声明 `hook: session-init` 的 skill | 待办候选来源（可选，写法见 `tools/skills/README.md`） |
 | `tools/scripts/lib/task_selection.py` | 当前选择策略输出位置 |
 | `tools/scripts/lib/task_runtime.py` | attach 边界，保留选择元数据 |

@@ -8,11 +8,11 @@
 
 ---
 
-## 1. 在 workspace 根目录启动 Claude
+## 1. 在 workspace 根目录启动你的 agent
 
 ```bash
 cd ~/workspace
-claude
+codex        # 或 claude、opencode、gemini……
 ```
 
 不要在 `agent-trace/` 子目录里启动。当前模型假设你站在 `$WORKSPACE_ROOT`，而 `agent-trace/` 只是其中的 AI 管理空间。
@@ -21,11 +21,13 @@ claude
 
 ## 2. 运行 `/agent-trace`
 
-新会话第一句输入：
+新会话第一句说「初始化 agent-trace」，任何 agent 都认。也可以输入：
 
 ```text
 /agent-trace
 ```
+
+多数 agent 要先注册斜杠命令，否则会提示未知命令。Claude Code 的做法是把 `agent-trace/system/templates/agent-trace.md` 复制到 `.claude/commands/`；其他 agent 放到各自的命令目录。
 
 它会统一执行当前真实初始化路径：
 
@@ -70,10 +72,10 @@ claude
 -> 反馈 / writeback / 下次再选取上下文
 ```
 
-如果你把它类比成前后端：
+这个闭环由外层 harness 的三层配合完成：
 
-- Layer 2 像后端：负责 runtime / workflow core
-- Layer 3 + Layer 4 像前端：承接人格、记忆、任务、项目、笔记这些工作界面
+- Layer 2 是规则与技能，决定 agent 怎么做
+- Layer 3 是长期记忆，Layer 4 是工作状态，记录学到了什么、做到哪了
 
 ---
 

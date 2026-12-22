@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # validate.sh — Harness 机械校验
-# 触发：Claude Code Stop hook（每次会话结束）
+# 触发：每次会话结束时，由 agent 的结束 hook 调用，或手动执行
 # 输出：exit 0（全部通过）或 exit 1（有问题，打印问题列表）
 # 用法：bash tools/scripts/validate.sh [--silent]
 
@@ -34,8 +34,9 @@ check_skills() {
 
     grep -q "^name:" "$skill_file" 2>/dev/null || fail "skill[$name]: 缺少 name: 字段"
     grep -q "^description:" "$skill_file" 2>/dev/null || fail "skill[$name]: 缺少 description: 字段"
-    grep -q "## When to Use\|## 触发条件\|When to Use" "$skill_file" 2>/dev/null || \
-      fail "skill[$name]: 缺少 'When to Use' 节"
+    # 触发条件写在 description 里（Use when …）或正文单独一节都算
+    grep -qE '^description: *"?Use when|^##+ (When to Use|触发条件|何时使用|什么时候用)' "$skill_file" || \
+      fail "skill[$name]: 没写触发条件（description 的 Use when，或「何时使用」一节）"
 
     if [ -d "$skill_dir/script" ]; then
       for script in "$skill_dir/script"/*.sh; do
@@ -66,7 +67,7 @@ check_memory() {
 # ── 3. Exec-plan 格式校验（仅在 active/ 非空时触发）──────────────────────
 check_exec_plans() {
   local active_dir="$AT_DIR/tasks/plans/active"
-  [ -d "$active_dir" ] || return
+  [ -d "$active_dir" ] || return 0
 
   local has_plans=false
   for plan in "$active_dir"/*.md; do
@@ -97,24 +98,13 @@ check_exec_plans() {
 
 # ── 4. INDEX.md cross-link 校验 ───────────────────────────────────────────
 check_index_links() {
-  local index="$AT_DIR/system/INDEX.md"
-  [ -f "$index" ] || return  # INDEX.md 不存在时跳过
+  local index="$AT_DIR/system/INDEX.md" path
+  [ -f "$index" ] || return 0  # INDEX.md 不存在时跳过
 
-  while IFS= read -r line; do
-    # 提取表格第三列（路径列）
-    local path
-    path=$(echo "$line" | awk -F'|' '{gsub(/^[[:space:]]+|[[:space:]]+$/,"",$3); print $3}' | grep -v "^$\|路径\|---" || true)
-    [ -z "$path" ] && continue
-    [ "$path" = "路径" ] && continue
-
-    # 跳过包含特殊描述性内容的行
-    echo "$path" | grep -qE "运行|bash|grep|\.\.|YYYY|weekly\|monthly" && continue
-
-    local full_path="$AT_DIR/$path"
-    if [ ! -e "$full_path" ]; then
-      warn "INDEX.md: 路径不存在 → $path"
-    fi
-  done < "$index"
+  # 路径列里每段反引号是一个路径，一格可以写多个；YYYY 这类占位路径跳过
+  while IFS= read -r path; do
+    [ -e "$AT_DIR/$path" ] || warn "INDEX.md: 路径不存在 → $path"
+  done < <(awk -F'|' '/^\|/ {print $3}' "$index" | grep -oE '`[^`]+`' | tr -d '`' | grep -v YYYY | sort -u)
 }
 
 # ── 运行所有检查 ──────────────────────────────────────────────────────────

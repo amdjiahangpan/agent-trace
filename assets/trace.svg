@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 270" role="img" aria-labelledby="t d">
+  <title id="t">三次对话，各用一个 agent</title>
+  <desc id="d">三次对话用了三个不同的 agent，画成三道弧线。每次落下，底部就多一条线，一直延续到右侧。</desc>
+  <style>
+    text { font: 15px system-ui, "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; fill: #768390; text-anchor: middle; }
+    path { fill: none; stroke-linecap: round; }
+    .talk { stroke: #768390; stroke-width: 1.5; stroke-dasharray: 1 6; }
+    .trace { stroke: #3b82c4; stroke-width: 2.5; }
+  </style>
+  <path class="talk" d="M60 190C60 40 240 40 240 190"/>
+  <path class="talk" d="M340 190C340 40 520 40 520 190"/>
+  <path class="talk" d="M620 190C620 40 800 40 800 190"/>
+  <path class="trace" d="M240 190H930"/>
+  <path class="trace" d="M520 190Q520 198 530 198H930"/>
+  <path class="trace" d="M800 190Q800 206 814 206H930"/>
+  <text x="150" y="52">周一，Claude Code</text>
+  <text x="430" y="52">周四，Codex</text>
+  <text x="710" y="52">下周，OpenCode</text>
+  <text x="240" y="236">记下选型</text>
+  <text x="520" y="236">记下进度</text>
+  <text x="800" y="236">记下教训</text>
+</svg>

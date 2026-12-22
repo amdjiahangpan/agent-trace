@@ -37,7 +37,7 @@ DOW=$(date +%u)  # 1=Mon, 7=Sun
 LAST_SUN=$(date -d "$TODAY -$DOW days" +%Y-%m-%d)
 LAST_MON=$(date -d "$LAST_SUN -6 days" +%Y-%m-%d)
 COVER_WEEK=$(date -d "$LAST_MON" +%V)  # WNN 取覆盖周
-FILE="2026-W${COVER_WEEK}-$(date +%m-%d).md"
+FILE="$(date -d "$LAST_MON" +%G)-W${COVER_WEEK}-$(date +%m-%d).md"
 echo "覆盖：$LAST_MON ~ $LAST_SUN  文件：$FILE"
 ```
 
@@ -140,6 +140,19 @@ echo "覆盖：$LAST_MON ~ $LAST_SUN  文件：$FILE"
 1. 生成最终 markdown
 2. 写入 `notes/reports/weekly/YYYY-WNN-MM-DD.md`（示例：`2026-W15-04-10.md`）
 3. 向用户汇报：哪些来源成功、哪些失败、哪些位置标了 `待验证`
+
+### Step 6: 上传 Confluence（用户要求时）
+
+> `publish-report.py` 是本地私有脚本，不随仓库发布；不存在则跳过本步。
+
+```bash
+python3 agent-trace/tools/scripts/publish-report.py agent-trace/notes/reports/weekly/YYYY-WNN-MM-DD.md --dry-run  # 看计划
+python3 agent-trace/tools/scripts/publish-report.py agent-trace/notes/reports/weekly/YYYY-WNN-MM-DD.md
+```
+
+- 页面标题 = 周报 H1，挂在「📅 周报」索引页下；同名页已存在则覆盖更新（保留版本历史），否则新建
+- 指向其他周报文件的相对链接自动改为 Confluence 页面链接；索引表追加 `期数 | 覆盖周期 | 发布日期 | 页面` 一行（已有则跳过）
+- 脚本会回读页面与索引页校验，输出页面 URL；把页面 ID、索引页版本写入 `tasks/recurring.md` 执行记录和当日 memory
 
 ## 生成时可直接复用的说明语句
 

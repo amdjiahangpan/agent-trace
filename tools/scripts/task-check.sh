@@ -78,7 +78,7 @@ for line in lines:
     if '| 待 |' in line:
         # 提取行首第一个 YYYY-MM-DD（事件日期，可能是范围如 2026-03-17~19 取开始日期）
         m = re.search(r'(\d{4}-\d{2}-\d{2})', line)
-        if m and m.group(1) <= today:
+        if m and m.group(1) < today:
             line = line.replace('| 待 |', '| ⏭ 已过 |', 1)
             updated += 1
     new_lines.append(line)
@@ -92,4 +92,31 @@ PYEOF
   if [ "${updated:-0}" -gt 0 ]; then
     echo "- [日程] 自动标记 ${updated} 条过期事件为 ⏭ 已过"
   fi
+fi
+
+# 最近日程：打印事件日 ≥ 今日-14 天的条目（含未来全部），今日事件 / 今日提醒高亮
+if [ -f "$SCHEDULE" ]; then
+  echo ""
+  echo "## 📅 最近日程（$(date -d '14 days ago' +%Y-%m-%d) 起）"
+  python3 - "$SCHEDULE" "$TODAY" "$(date -d '14 days ago' +%Y-%m-%d)" <<'PYEOF'
+import sys, re
+
+schedule_path, today, since = sys.argv[1:4]
+rows = []
+with open(schedule_path, encoding='utf-8') as f:
+    for line in f:
+        cells = [c.strip() for c in line.strip().strip('|').split('|')]
+        m = re.match(r'\d{4}-\d{2}-\d{2}', cells[0]) if len(cells) >= 6 else None
+        if m and m.group(0) >= since:
+            rows.append((m.group(0), cells))
+
+if not rows:
+    print("- 无")
+else:
+    print("| 日期 | 事件 | 地点 | 提醒日 | 状态 | 备注 |")
+    print("|------|------|------|--------|------|------|")
+    for start, c in sorted(rows, key=lambda r: r[0]):
+        flag = " ⚠️ 今日" if start == today else (" 🔔 今日提醒" if c[3] == today else "")
+        print(f"| {c[0]}{flag} | {c[1]} | {c[2]} | {c[3]} | {c[4]} | {c[5]} |")
+PYEOF
 fi
