@@ -9,7 +9,7 @@ TODO="${TODO:-$(cd "$SCRIPT_DIR/../../tasks" && pwd)/todo.md}"
 usage() {
   echo "用法: task.sh <add|done|list|suggest-agents> [参数]"
   echo "  add \"任务描述\" [--agent developer|reviewer|researcher]"
-  echo "  done <序号>       # 标记第N个未完成任务为完成"
+  echo "  done <序号>       # 完成第N个未完成任务，移到 done.md"
   echo "  list [--agent]    # 列出未完成任务（--agent 只显示 agent 标记项）"
   echo "  suggest-agents    # 扫描 [agent:*] 标记，输出启动建议"
   echo "  runtime helper    # 见 tools/scripts/task-runtime.py create --goal ... --output ..."
@@ -49,21 +49,13 @@ case "$cmd" in
     shift
     lineno="${1:-}"
     [ -z "$lineno" ] && { echo "ERROR: 请提供序号" >&2; exit 1; }
-    count=0
-    tmp=$(mktemp)
-    changed=false
-    while IFS= read -r line; do
-      if [[ "$line" =~ ^'- [ ]' ]]; then
-        ((count++)) || true
-        if [ "$count" -eq "$lineno" ]; then
-          line="${line/- \[ \]/- [x]}"
-          changed=true
-        fi
-      fi
-      echo "$line"
-    done < "$TODO" > "$tmp"
-    mv "$tmp" "$TODO"
-    $changed && echo "✅ 已完成第 $lineno 项" || echo "⚠️ 未找到第 $lineno 个未完成任务"
+    [[ "$lineno" =~ ^[1-9][0-9]*$ ]] || { echo "ERROR: 序号要是正整数" >&2; exit 1; }
+    line=$(grep '^- \[ \]' "$TODO" | sed -n "${lineno}p" || true)
+    if [ -n "$line" ]; then
+      TODO="$TODO" python3 "$SCRIPT_DIR/lib/todo.py" done <<< "$line"
+    else
+      echo "⚠️ 未找到第 $lineno 个未完成任务"
+    fi
     ;;
 
   list)

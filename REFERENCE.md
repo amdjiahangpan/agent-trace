@@ -108,7 +108,9 @@ original_index
 | `validate.sh` | 校验结构化内容是否满足基本约束 |
 | `enforce.sh` | 执行架构约束检查 |
 | `sync-skills.sh` | 把 skill 发到 `.agents/skills/` 和 `.claude/skills/` |
-| `dashboard.py` | 生成并提供本地看板 `http://localhost:8765/` |
+| `dashboard.py` | 生成并提供本地看板 `http://localhost:8765/`，待办可以点「完成」和「撤销」 |
+| `lib/board.py` | 看板表格的共用写法，skill 的 `dashboard_panel.py` 也用它 |
+| `lib/todo.py` | 在 `todo.md` 和 `done.md` 之间移动一条待办，看板按钮和 `task.sh done` 共用 |
 | `task.sh` | todo 的增删改查辅助脚本 |
 | `task-check.sh` | 检查待办和周期任务 |
 | `cleanup-archive.sh` | 清理 `_archive/` 中过期备份 |

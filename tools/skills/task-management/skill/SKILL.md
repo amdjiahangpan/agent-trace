@@ -67,13 +67,21 @@ Trigger this skill when:
 
 ### 标记完成
 
-可用 `task.sh` 标记完成，或直接编辑任务文件，把已完成事项归档到 `done.md`。
-
-示例：
+用 `task.sh` 完成，它会把那一行移到 `done.md` 的当月一节。序号用 `task.sh list` 看：
 
 ```bash
 bash agent-trace/tools/scripts/task.sh done <task-number>
 ```
+
+`done.md` 的行格式如下，手动归档时也照这个写，看板靠它列出最近完成的事并支持撤销：
+
+```markdown
+- [x] <todo.md 里的原文> · ✅ 完成 YYYY-MM-DD · <高|中|低>优先级
+```
+
+### 撤销完成
+
+把那一行从 `done.md` 移回 `todo.md` 对应的优先级节，改回 `- [ ]`，去掉「✅ 完成」和优先级两个字段。用户也可以在看板上点「撤销」。
 
 ### 调整任务状态
 
@@ -86,7 +94,7 @@ bash agent-trace/tools/scripts/task.sh done <task-number>
 
 ### 同步看板（强制钩子）
 
-看板 `agent-trace/dashboard/index.html` 展示未完成待办、待办日程，以及本地 skill 提供的栏目。以下任一信息变动后，**同一轮回复内**必须执行，不需要用户确认：
+看板 `agent-trace/dashboard/index.html` 展示未完成待办、最近 7 天完成的待办、日程（带倒计时，到提醒日高亮，过期没改状态的标红），以及本地 skill 提供的栏目。用户可以在上面点「完成」「撤销」。以下任一信息变动后，**同一轮回复内**必须执行，不需要用户确认：
 
 | 变动 | 例子 |
 |------|------|
@@ -100,17 +108,19 @@ python3 agent-trace/tools/scripts/dashboard.py
 
 - 输出 `dashboard 已更新：…` 才算同步完成；带 ⚠️ 或报错时告诉用户原因。
 - 不要手改该 HTML，内容只来自上述数据源。要展示新的信息种类时，给对应 skill 加 `script/dashboard_panel.py`（接口见 `dashboard.py` 的 `load_panels`）。
-- 兜底：看板服务在页面刷新（每分钟）时检测 `todo.md` / `schedule.md` 变动并自动重新生成，本地 skill 的栏目每 15 分钟重读一次，因此用户手改文件也会同步。服务没在跑时用 `--ensure-server` 启动。
+- 兜底：看板服务在页面刷新（每分钟）时检测 `todo.md` / `done.md` / `schedule.md` 变动并自动重新生成，本地 skill 的栏目每 15 分钟重读一次，因此用户手改文件也会同步。服务没在跑时用 `--ensure-server` 启动。
 
 ### 本地同步（强制钩子）
 
-每次对 `todo.md` 增、改、标记完成、删除时，列出声明了 `hook: todo-change` 的 skill：
+每次对 `todo.md` 增、改、标记完成、撤销完成、删除时，列出声明了 `hook: todo-change` 的 skill：
 
 ```bash
 grep -lE '^ +hook: *todo-change' agent-trace/tools/skills/*/skill/SKILL.md
 ```
 
 逐个 Read 并按其规则判断要不要同步到外部系统；没有输出则跳过。外部系统的 ID、链接、合作方名称只写在那个 skill 里，不写进本文件。
+
+用户在看板上点「完成」「撤销」时没有 agent 在场，改动先记在 `tasks/todo-changes.md`，每行一条。该文件存在时（初始化报告会列出，平时改 `todo.md` 也顺便看一眼），把每一行当作一次变动走上面的流程。已同步、判断为无关或用户说不用同步的，删掉那一行；同步失败的留着。全部处理完就删掉文件。
 
 ## Examples
 

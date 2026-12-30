@@ -75,7 +75,7 @@ skill 平时由 agent 按 description 触发。要保证每次都跑，就声明
 | 怎么声明 | 什么时候运行 | 谁来触发 |
 |------|------|------|
 | `metadata` 里加一行 `hook: session-init` | 每次初始化 | `session-init.sh` 把它列进报告，agent 逐个照做 |
-| `metadata` 里加一行 `hook: todo-change` | `todo.md` 增、改、完成、删除时 | `task-management` |
+| `metadata` 里加一行 `hook: todo-change` | `todo.md` 增、改、完成、撤销、删除时。看板上点的先记进 `tasks/todo-changes.md`，下次初始化再处理 | `task-management` |
 | 提供 `script/dashboard_panel.py` | 每次生成看板 | `dashboard.py`，接口见其中的 `load_panels` |
 
 `session-init` 的 skill 要写清：去哪里读、状态报告里加哪几行、哪些算待办候选、用户确认后执行什么。候选加不加由用户决定，skill 不直接写 `todo.md`。
@@ -188,7 +188,7 @@ REFACTOR 根据测试结果改进 description 或执行步骤，循环直到可�
 
 ## [tool-signal] 记录格式
 
-在 `memory/YYYY-MM-DD.md` 中用注释记录，累积 ≥5 条相同模式后整理为 skill：
+在 `memory/YYYY/YYYY-QN/YYYY-WNN/YYYY-MM-DD.md` 中用注释记录，累积 ≥5 条相同模式后整理为 skill：
 
 ```markdown
 <!-- [tool-signal] 观察 | 操作模式描述 → 建议 skill 名称 -->
