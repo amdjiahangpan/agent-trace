@@ -24,6 +24,10 @@ tasks/*
 /tools/skills/comm-scan/
 /tools/skills/ha-staff-status/
 /tools/skills/feishu-research-sync/
+/tools/skills/t3-schedule/
+
+# 只服务于某个项目的技能（不属于框架）
+/tools/skills/hello-mlsys-writing/
 
 # 私有脚本与说明（内部页面 ID、内部网关）
 /tools/scripts/publish-report.py

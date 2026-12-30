@@ -47,8 +47,8 @@
 
 | 内容 | 路径 | 操作 |
 |------|------|------|
-| 今日工作日志 | `memory/YYYY-MM-DD.md` | shell grep signal 计数 |
-| 历史记录 | `memory/YYYY-WNN/` | shell grep 历史 signal |
+| 今日工作日志 | `memory/YYYY/YYYY-QN/YYYY-WNN/YYYY-MM-DD.md` | shell grep signal 计数 |
+| 历史记录 | `memory/YYYY/` | shell grep 历史 signal |
 
 ## 当前 session-init 必读集合
 

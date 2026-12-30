@@ -32,7 +32,7 @@ plan_active=$(echo "$plan_grade" | python3 -c "import json,sys; d=json.load(sys.
 plan_zombie=$(echo "$plan_grade" | python3 -c "import json,sys; d=json.load(sys.stdin); print(d['zombie'])")
 plan_g=$(echo "$plan_grade" | python3 -c "import json,sys; d=json.load(sys.stdin); print(d['grade'])")
 
-boss_signals=$(grep -r "\[boss-signal\]" "$AT_DIR/memory/" 2>/dev/null | wc -l || echo 0)
+boss_signals=$(grep -r "\[boss-signal\]" "$AT_DIR/memory/" 2>/dev/null | wc -l || true)
 
 # ── 输出 ──────────────────────────────────────────────────────────────────
 if [ "$FORMAT" = "--json" ]; then

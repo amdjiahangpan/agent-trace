@@ -10,7 +10,7 @@
 
 | 类型 | 位置 | 作用 |
 |------|------|------|
-| 每日工作记录 | `memory/YYYY-MM-DD.md` | AI 每日完成事项、问题、经验、signal 来源 |
+| 每日工作记录 | `memory/YYYY/YYYY-QN/YYYY-WNN/YYYY-MM-DD.md` | AI 每日完成事项、问题、经验、signal 来源 |
 | 用户画像 | `system/soul/BOSS.instance.md` | 用户偏好、协作方式、长期行为校准 |
 | 环境/长期经验 | `system/soul/PLAYBOOK.instance.md` | 环境问题、长期约束、SOP 参考 |
 
@@ -29,7 +29,7 @@
 
 ## daily memory 的角色
 
-`memory/YYYY-MM-DD.md` 是 AI 的每日工作记录。
+`memory/YYYY/YYYY-QN/YYYY-WNN/YYYY-MM-DD.md` 是 AI 的每日工作记录。
 
 应该记录：
 

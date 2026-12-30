@@ -35,10 +35,8 @@ env-signal：解决环境问题后 → 追加到 ## 问题 末尾
 /agent-trace 统一初始化：
   读取：BOSS.instance.md + tasks/todo+recurring+schedule
   soul 文件（SOUL/IDENTITY/PLAYBOOK/MEMORY）：不加载，按需读取
-  Step 0 子 agent（spawn，与主 AI 并行）：
-    扫描最近3天 memory + PLAYBOOK.instance.md → 提取 env-signal → 返回 ≤10行摘要
-    主 AI 不读这些文件
-  今日 memory 不存在 → Write 创建空白模板（不 Read）
+  新的 env-signal 由 session-init.sh 列进报告，按 session-initialization 的 Step 2 写入 PLAYBOOK.instance.md
+  今日 memory 不存在 → 按报告给出的路径创建空白模板
 
 ## 4. Skill 使用优先级
 

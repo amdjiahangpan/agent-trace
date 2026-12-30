@@ -49,7 +49,7 @@ if [ -n "$last_boss_date" ]; then
   done < <(find "$MEMORY_DIR" -name "[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9].md" -print0 2>/dev/null)
 else
   # 无整理记录，回退到全量统计
-  boss_count=$(grep -r '\[boss-signal\]' "$MEMORY_DIR/" 2>/dev/null | wc -l || echo 0)
+  boss_count=$(grep -r '\[boss-signal\]' "$MEMORY_DIR/" 2>/dev/null | wc -l || true)
 fi
 
 if [ "$boss_count" -ge 5 ]; then

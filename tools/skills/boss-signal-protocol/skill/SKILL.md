@@ -30,7 +30,7 @@ Maintains a living user profile by silently tagging behavioral observations duri
 
 ### Phase 1: Tagging a Signal
 
-Append a single line to today's `memory/YYYY-MM-DD.md`:
+Append a single line to today's `memory/YYYY/YYYY-QN/YYYY-WNN/YYYY-MM-DD.md`:
 
 ```
 [boss-signal] <type> | <observation>
@@ -55,7 +55,7 @@ Run when any consolidation trigger is met:
 
 **Step 1 — Collect all signals:**
 ```bash
-grep -r "\[boss-signal\]" agent-trace/memory/*.md
+grep -r "\[boss-signal\]" agent-trace/memory/
 ```
 
 **Step 2 — Extract cross-session patterns:**
@@ -86,11 +86,11 @@ grep "上次整理" agent-trace/system/soul/BOSS.instance.md
 
 # 2. Count boss-signal entries in memory files dated AFTER that date
 # (task-check.sh does this automatically and reports the count at session start)
-grep -r "\[boss-signal\]" agent-trace/memory/*.md | wc -l
+grep -r "\[boss-signal\]" agent-trace/memory/ | wc -l
 ```
 
 **How session-init.sh detects the threshold:**
-`task-check.sh` counts all `[boss-signal]` lines across `memory/*.md` and compares against the
+`task-check.sh` counts all `[boss-signal]` lines across `memory/` and compares against the
 last consolidation date in `BOSS.instance.md`. When count ≥5, it outputs the ⚠️ warning shown
 in the status report. No manual counting needed — the count appears automatically at `/agent-trace`.
 
@@ -100,7 +100,7 @@ in the status report. No manual counting needed — the count appears automatica
 
 User says: "以后写代码先给我架构图，再给实现。"
 
-Append to `memory/2026-03-17.md`:
+Append to `memory/2026/2026-Q1/2026-W12/2026-03-17.md`:
 ```
 [boss-signal] 明确 | 写代码前先给架构图，再给实现步骤
 ```
@@ -109,7 +109,7 @@ Append to `memory/2026-03-17.md`:
 
 User says: "你回复太长了，我只需要结论和关键步骤。"
 
-Append to `memory/2026-03-17.md`:
+Append to `memory/2026/2026-Q1/2026-W12/2026-03-17.md`:
 ```
 [boss-signal] 隐式 | 回复风格：简洁，只给结论和关键步骤，去掉背景铺垫
 ```
@@ -131,8 +131,8 @@ BOSS.instance.md 整理完成（2026-03-17）
 No dedicated script. AI reads and writes files directly using Read and Edit tools.
 
 **Key files:**
-- Tag target: `agent-trace/memory/YYYY-MM-DD.md` (today's date)
+- Tag target: `agent-trace/memory/YYYY/YYYY-QN/YYYY-WNN/YYYY-MM-DD.md` (today's date)
 - Consolidation target: `agent-trace/system/soul/BOSS.instance.md`
-- Signal source: all `agent-trace/memory/*.md` files
+- Signal source: all files under `agent-trace/memory/`
 
 **Critical constraint:** `BOSS.instance.md` must NOT be modified during Phase 1 (tagging). Only Phase 2 (consolidation) may write to it.

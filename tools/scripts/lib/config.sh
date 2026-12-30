@@ -21,29 +21,25 @@ CA_INDEX_FILE="${WORKSPACE_ROOT}/system/INDEX.md"
 
 # ── 工具函数 ──────────────────────────────────────────────────────────────
 
-# 查找指定日期的 memory 文件
-# memory/ 有两种布局：
-#   1. 根目录：memory/YYYY-MM-DD.md（旧文件）
-#   2. 周子目录：memory/YYYY-WNN/YYYY-MM-DD.md（archive-memory.sh 归档后）
-# 优先返回根目录文件；若不存在则查 YYYY-WNN/ 子目录。
+# 某天日志的标准位置：memory/YYYY/YYYY-QN/YYYY-WNN/YYYY-MM-DD.md
+# 年、季按日期算，周是 ISO 周。跨季、跨年的那一周在两边各有一个目录，
+# 例如 2027-01-01 属于 2026-W53，放在 2027/2027-Q1/2026-W53/。
+# 用法：memory_path <MEMORY_DIR> <YYYY-MM-DD>；日期无效时返回非 0
+memory_path() {
+    local year="${2:0:4}" month="${2:5:2}" week
+    week=$(date -d "$2" +%G-W%V 2>/dev/null) || return 1
+    echo "$1/$year/$year-Q$(( (10#$month + 2) / 3 ))/$week/$2.md"
+}
+
+# 查找指定日期的 memory 文件：先看标准位置，再看 memory/ 根目录（尚未归档的）
 # 用法：find_memory_file <MEMORY_DIR> <YYYY-MM-DD>
 # 返回：文件绝对路径（找到）或空字符串（未找到）
 find_memory_file() {
-    local mem_dir="$1"
-    local datestr="$2"
-    local root_file="$mem_dir/$datestr.md"
-    if [ -f "$root_file" ]; then
-        echo "$root_file"
-        return
-    fi
-    local week
-    week=$(date -d "$datestr" +%G-W%V 2>/dev/null) || return
-    local week_file="$mem_dir/$week/$datestr.md"
-    if [ -f "$week_file" ]; then
-        echo "$week_file"
-        return
-    fi
-    echo ""
+    local file
+    file=$(memory_path "$1" "$2") || return
+    [ -f "$file" ] || file="$1/$2.md"
+    [ -f "$file" ] || file=""
+    echo "$file"
 }
 
 # 生成随机 ID 后缀（6 位十六进制）

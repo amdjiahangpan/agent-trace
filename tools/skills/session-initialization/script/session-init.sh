@@ -21,11 +21,16 @@ SKILLS_DIR="$WORKSPACE_ROOT/agent-trace/tools/skills"
 # ── 记忆状态 ──────────────────────────────────────────────
 echo "## 🧠 记忆状态" >> "$REPORT"
 
+# 先归档，下面报告的才是归位后的路径
+archive_out=$(bash "$SCRIPT_DIR/archive-memory.sh" 2>&1) || archive_out="⚠️ 失败：$(tail -n 1 <<< "$archive_out")"
+
 today_file=$(find_memory_file "$MEMORY_DIR" "$TODAY")
 if [ -n "$today_file" ]; then
   echo "- 今日记忆：$TODAY.md（已存在，路径: ${today_file#$MEMORY_DIR/}）" >> "$REPORT"
 else
-  echo "- 今日记忆：$TODAY.md（不存在，待创建）" >> "$REPORT"
+  today_file=$(memory_path "$MEMORY_DIR" "$TODAY")
+  mkdir -p "$(dirname "$today_file")"
+  echo "- 今日记忆：不存在，创建到 agent-trace/memory/${today_file#$MEMORY_DIR/}" >> "$REPORT"
 fi
 
 yesterday_file=$(find_memory_file "$MEMORY_DIR" "$YESTERDAY")
@@ -35,12 +40,7 @@ else
   echo "- 昨日记忆：$YESTERDAY.md（不存在）" >> "$REPORT"
 fi
 
-archive_out=$(bash "$SCRIPT_DIR/archive-memory.sh" --silent 2>/dev/null || echo "")
-if [ -n "$archive_out" ]; then
-  echo "- 归档：$archive_out" >> "$REPORT"
-else
-  echo "- 归档：无需归档" >> "$REPORT"
-fi
+echo "- 归档：$archive_out" >> "$REPORT"
 
 echo "" >> "$REPORT"
 
@@ -60,6 +60,14 @@ echo "$status_out" | sed 's/^/  /' >> "$REPORT"
 
 echo "" >> "$REPORT"
 
+# 日志里新记的环境问题，等 agent 写进 PLAYBOOK.instance.md
+env_out=$(bash "$SCRIPT_DIR/env-signal-scan.sh" 2>&1) || env_out="- ⚠️ 扫描失败：$(tail -n 1 <<< "$env_out")"
+if [ -n "$env_out" ]; then
+  echo "## 🧩 新的环境问题（按 session-initialization 的 Step 2 处理）" >> "$REPORT"
+  echo "$env_out" >> "$REPORT"
+  echo "" >> "$REPORT"
+fi
+
 # ── 任务提醒 ──────────────────────────────────────────────
 echo "## 📋 任务提醒" >> "$REPORT"
 bash "$SCRIPT_DIR/../../../scripts/task-check.sh" >> "$REPORT" 2>/dev/null || echo "- ⚠️ 任务检查失败" >> "$REPORT"
@@ -69,31 +77,37 @@ echo "## 🖥️ 看板" >> "$REPORT"
 dash_out=$(timeout 60 python3 "$SCRIPT_DIR/../../../scripts/dashboard.py" --ensure-server 2>&1) || dash_out="⚠️ 看板生成失败：$(tail -n 1 <<< "$dash_out")"
 echo "$dash_out" | sed 's/^/- /' >> "$REPORT"
 
+# 在看板上点的完成 / 撤销，还没经过 hook: todo-change 的 skill
+TODO_CHANGES="$WORKSPACE_ROOT/agent-trace/tasks/todo-changes.md"
+if [ -s "$TODO_CHANGES" ]; then
+  echo "" >> "$REPORT"
+  echo "## 🔔 看板改动待同步（按 task-management 的「本地同步」处理）" >> "$REPORT"
+  cat "$TODO_CHANGES" >> "$REPORT"
+fi
+
 echo "" >> "$REPORT"
 echo "## 🔁 周期提醒" >> "$REPORT"
 if [ "$TODAY_DOW" = "1" ]; then
   echo "- 周一已触发：建议使用 weekly-report 生成周报 → notes/reports/weekly/$(date -d '7 days ago' +%G)-W$(date -d '7 days ago' +%V)-$(date +%m-%d).md" >> "$REPORT"
 fi
 if [ "$TODAY_DAY" = "01" ]; then
-  echo "- 月初已触发：建议使用 monthly-report 生成月报 → notes/reports/monthly/$(date +%Y-%m).md" >> "$REPORT"
+  echo "- 月初已触发：建议使用 monthly-report 生成月报 → notes/reports/monthly/$(date -d "$(date +%Y-%m-01) -1 day" +%Y-%m).md" >> "$REPORT"
   echo "" >> "$REPORT"
   echo "## 🔍 Skill 候选检测" >> "$REPORT"
   bash "$SCRIPT_DIR/summarize-memory.sh" >> "$REPORT" 2>/dev/null || \
     echo "- ⚠️ skill 候选检测失败" >> "$REPORT"
 fi
 
-# ── Follow-up 合作对象（每日打印；1/16 日为半月跟进日）──────
+# ── Follow-up 合作对象（recurring.md 里有这一节才打印；1/16 日为半月跟进日）──────
 RECURRING="$WORKSPACE_ROOT/agent-trace/tasks/recurring.md"
-echo "" >> "$REPORT"
-echo "## 🤝 Follow-up 合作对象" >> "$REPORT"
-if [ "$TODAY_DAY" = "01" ] || [ "$TODAY_DAY" = "16" ]; then
-  echo "- ⚠️ 今日为半月跟进日：逐一确认合作进展，记录反馈" >> "$REPORT"
-fi
-followup=$(awk '/^### Follow-up 合作对象/{f=1;next} f&&/^#/{exit} f&&/^[[:space:]]*\|/{sub(/^[[:space:]]+/,"");print}' "$RECURRING" 2>/dev/null || true)
-if [ -n "$followup" ]; then
-  echo "$followup" >> "$REPORT"
-else
-  echo "- ⚠️ 未能从 tasks/recurring.md 提取 Follow-up 清单" >> "$REPORT"
+if grep -q '^### Follow-up 合作对象' "$RECURRING" 2>/dev/null; then
+  echo "" >> "$REPORT"
+  echo "## 🤝 Follow-up 合作对象" >> "$REPORT"
+  if [ "$TODAY_DAY" = "01" ] || [ "$TODAY_DAY" = "16" ]; then
+    echo "- ⚠️ 今日为半月跟进日：逐一确认合作进展，记录反馈" >> "$REPORT"
+  fi
+  followup=$(awk '/^### Follow-up 合作对象/{f=1;next} f&&/^#/{exit} f&&/^[[:space:]]*\|/{sub(/^[[:space:]]+/,"");print}' "$RECURRING")
+  echo "${followup:-- ⚠️ 未能从 tasks/recurring.md 提取 Follow-up 清单}" >> "$REPORT"
 fi
 
 # ── 本地来源：frontmatter 里声明 hook: session-init 的 skill ──

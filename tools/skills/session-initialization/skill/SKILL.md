@@ -38,22 +38,18 @@ Then read the report:
 cat /tmp/agent-trace-report.md
 ```
 
-### Step 2: env-signal 子 agent 扫描
+### Step 2: 处理新的环境问题
 
-派生一个通用子 agent 执行下面的任务，主 AI 不读取 memory 文件或 PLAYBOOK.instance.md。当前 agent 不支持子 agent 时，由主 AI 按同样步骤直接执行：
+报告里有「🧩 新的环境问题」一节时才做，没有就跳过，状态报告写「env 扫描：新写入 0 条」：
 
-```
-子 agent 任务：
-1. 获取最近3个日期的 memory/YYYY-MM-DD.md 文件路径（bash：date 命令）
-2. grep 提取所有 <!-- [env-signal] ... --> 行
-3. 读取 PLAYBOOK.instance.md，提取已有条目编号（### [WSL-NNN]）
-4. 新条目 → append 到 PLAYBOOK.instance.md 的 "## ⚠️ 已知环境问题" 末尾
-5. 返回：当前有效修复方案摘要（≤10 行）
-```
+1. `grep '^### \[' agent-trace/system/soul/PLAYBOOK.instance.md` 看已有条目和编号，不 Read 全文。
+2. 逐条处理：已有同一问题 → 补进那一条；新问题 → 按同样格式加到「⚠️ 已知环境问题」一节末尾，编号接着排。
+3. 写完后标记为已处理，下次不再列出：
+   ```bash
+   bash agent-trace/tools/skills/session-initialization/script/env-signal-scan.sh --commit
+   ```
 
-子 agent 失败处理：
-- 启动失败/返回空 → 状态报告显示"⚠️ env扫描不可用"，不中断初始化
-- 最近3天无 memory 文件 → 返回"新写入：0条，无历史 env 记录"
+该节显示 ⚠️ 扫描失败时，在状态报告里写「⚠️ env 扫描不可用」和原因，不中断初始化。
 
 ### Step 3: Memory Health Diagnosis
 
@@ -61,13 +57,13 @@ Check 5 indicators in parallel:
 
 | Indicator | Check | Healthy State |
 |-----------|-------|---------------|
-| Existence | Today's memory exists at `memory/YYYY-MM-DD.md` **or** `memory/YYYY-WNN/YYYY-MM-DD.md` | ✅ file found |
+| Existence | Today's memory exists at `memory/YYYY/YYYY-QN/YYYY-WNN/YYYY-MM-DD.md` | ✅ file found |
 | Completeness | Today's memory has meaningful content | ✅ >10 lines |
-| Signal count | `[boss-signal]` lines across all `memory/*.md` | ✅ <5 unprocessed |
+| Signal count | `[boss-signal]` lines across all of `memory/` (`grep -r`) | ✅ <5 unprocessed |
 
-> **Memory path layout**: Files may live in two locations — `memory/YYYY-MM-DD.md` (new/recent)
-> or `memory/YYYY-WNN/YYYY-MM-DD.md` (archived by `archive-memory.sh` after 7 days).
-> Always search both. The shared helper `find_memory_file()` in `scripts/lib/config.sh` handles this.
+> **Memory path layout**: `memory/YYYY/YYYY-QN/YYYY-WNN/YYYY-MM-DD.md`，新日志直接建在这里，今天的完整路径见报告的「🧠 记忆状态」。
+> 其他脚本用 `tools/scripts/lib/config.sh` 的 `memory_path` / `find_memory_file` 取路径。
+> 误写到 `memory/` 根目录的日志，由 `archive-memory.sh` 在下次初始化时归位，同一天已有文件则接在后面。
 
 > 健康状态仅用于状态报告展示，不影响文件加载决策（加载路径已统一）。
 
@@ -97,8 +93,8 @@ grep -E "上次|last_run" agent-trace/tasks/recurring.md 2>/dev/null | head -20
 > recurring.md / schedule.md 是人类可读数据，不 Read 全文加载进上下文。
 > memory 文件不加载：daily memory 是人类可读工作日志，AI 仅用 bash grep 扫描信号计数。
 > soul 文件（SOUL.md / IDENTITY.md / PLAYBOOK.md / MEMORY.md）按需加载，不主动加载。
-> PLAYBOOK.instance.md 由 Step 2 子 agent 处理，主 AI 不直接读取。
-> 若今日 memory 不存在 → Write 创建空白模板（不 Read）。
+> PLAYBOOK.instance.md 只在 Step 2 有新条目时按标题 grep，不 Read 全文。
+> 若今日 memory 不存在 → 按报告给出的路径 Write 创建空白模板（不 Read）。
 
 ### Step 5: Check Periodic Triggers
 
@@ -107,7 +103,7 @@ grep -E "上次|last_run" agent-trace/tasks/recurring.md 2>/dev/null | head -20
 | Condition | Check | Action |
 |-----------|-------|--------|
 | Today is Monday | `date +%u` = 1 | 提醒使用 `weekly-report` 生成周报 → `notes/reports/weekly/YYYY-WNN-MM-DD.md` |
-| Today is 1st of month | `date +%d` = 01 | 提醒使用 `monthly-report` 生成月报 → `notes/reports/monthly/YYYY-MM.md` |
+| Today is 1st of month | `date +%d` = 01 | 提醒使用 `monthly-report` 生成上月月报 → `notes/reports/monthly/YYYY-MM.md`（YYYY-MM 为上月） |
 | Every day | `session-init.sh` 从 `recurring.md` 的「Follow-up 合作对象」节提取清单 | 状态报告中原样打印 Follow-up 清单 |
 | Today is 1st or 16th | `date +%d` = 01 or 16 | 在 Follow-up 清单上方标注 ⚠️ 半月跟进日，提醒逐一确认进展并记录反馈 |
 | schedule.md has today as reminder date | grep today's date | Notify user of the event |
@@ -121,6 +117,8 @@ grep -E "上次|last_run" agent-trace/tasks/recurring.md 2>/dev/null | head -20
 每个来源 skill 自己规定：状态报告里加哪几行、哪几张表，哪些算待办候选，用户确认后执行什么收尾命令。候选只列出，写入在 Step 8。
 
 来源失败不中断初始化：对应的行标 ⚠️ 并附修复命令，其余来源照常。
+
+报告里有「🔔 看板改动待同步」一节时，按 `task-management` 的「本地同步」处理。要用户确认的写入放到 Step 8 一起问。
 
 看板由 `session-init.sh` 重新生成并确保服务在跑，结果在报告的「🖥️ 看板」节；有 ⚠️ 时在状态报告里写明。
 
@@ -206,19 +204,19 @@ Context history was compressed; today's memory may be stale or missing.
 ```
 → Memory health check: Existence ❌ (today's file missing)
 → Full initialization triggered
-→ Create memory/2026-03-17.md from template
+→ Create memory/2026/2026-Q1/2026-W12/2026-03-17.md from template
 → Report: ⚠️ 检测到 Compaction，已重建今日记忆
 ```
 
 ### env-signal Found in Memory
 
 Yesterday's memory contains:
-`[env-signal] WSL SSL error — fixed by NODE_EXTRA_CA_CERTS pointing to ~/.ca-certs/corp.pem`
+`<!-- [env-signal] WSL SSL 证书报错 → NODE_EXTRA_CA_CERTS 指向 ~/.ca-certs/corp.pem -->`
 
 ```
-→ env-signal scan extracts this line
-→ Appends to PLAYBOOK.instance.md under ## Known Environment Issues
-→ Silent (no user-visible output for this step)
+→ 报告的「🧩 新的环境问题」列出这一行
+→ 整理成一条写进 PLAYBOOK.instance.md 的「已知环境问题」
+→ 运行 env-signal-scan.sh --commit，状态报告写「env 扫描：新写入 1 条」
 ```
 
 ### Monday Trigger
@@ -234,10 +232,10 @@ Yesterday's memory contains:
 | Layer | File | Role |
 |-------|------|------|
 | Script | `tools/skills/session-initialization/script/session-init.sh` | Chains sub-scripts, writes `/tmp/agent-trace-report.md` |
-| Script | `tools/skills/session-initialization/script/env-signal-scan.sh` | Extracts `[env-signal]` → PLAYBOOK.instance.md |
+| Script | `tools/skills/session-initialization/script/env-signal-scan.sh` | 列出还没处理的 `[env-signal]`；`--commit` 标记为已处理 |
 | Script | `tools/scripts/dashboard.py` | 待办 + 日程 + 本地 skill 的栏目 → `dashboard/index.html`；`--ensure-server` 确保 127.0.0.1:8765 看板服务在跑（源文件变动时自动重新生成） |
 | Script | `tools/scripts/task-check.sh` | Checks todo.md and recurring.md |
-| Script | `tools/skills/session-initialization/script/archive-memory.sh` | Archives memory/ files by age tiers |
+| Script | `tools/skills/session-initialization/script/archive-memory.sh` | Files daily logs into `memory/YYYY/YYYY-QN/YYYY-WNN/` |
 | Script | `tools/scripts/sync-skills.sh` | Syncs tools/skills/ → workspace `.agents/skills/` + `.claude/skills/` |
 | **Skill** | `tools/skills/session-initialization/skill/SKILL.md` | **Defines WHEN to trigger and HOW to decide** |
 

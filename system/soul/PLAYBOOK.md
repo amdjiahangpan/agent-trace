@@ -56,7 +56,7 @@
 
 | 位置 | 适合记录 |
 |------|----------|
-| `memory/YYYY-MM-DD.md` | 当天发生了什么、当天的 signal |
+| `memory/YYYY/YYYY-QN/YYYY-WNN/YYYY-MM-DD.md` | 当天发生了什么、当天的 signal |
 | `system/soul/BOSS.instance.md` | 用户画像、协作偏好 |
 | `system/soul/PLAYBOOK.instance.md` | 长期环境经验、约束、已知修复路径 |
 | `tasks/` | 当前待办、进行中事项、日程与周期任务 |
