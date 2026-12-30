@@ -1,0 +1,44 @@
+{
+  "ai": {"provider": "ollama", "model": "unused", "api_key_env": "", "languages": ["zh"]},
+  "processing": {
+    "profiles_dir": "profiles",
+    "default_profile": "tech-news",
+    "profile_settings": {"tech-news": {"threshold": 7.0, "topic_dedup": false}}
+  },
+  "sources": {
+    "github": [
+      {"type": "trending", "since": "weekly", "category": "repo", "profile": "tech-news"}
+    ],
+    "hackernews": {"enabled": false},
+    "rss": [
+      {"name": "OpenAI", "url": "https://openai.com/news/rss.xml", "category": "vendor", "profile": "tech-news"},
+      {"name": "Google DeepMind", "url": "https://deepmind.google/blog/rss.xml", "category": "vendor", "profile": "tech-news"},
+      {"name": "Google AI", "url": "https://blog.google/technology/ai/rss/", "category": "vendor", "profile": "tech-news"},
+      {"name": "量子位", "url": "https://www.qbitai.com/feed", "category": "vendor", "profile": "tech-news"},
+      {"name": "ROCm Blogs", "url": "https://rocm.blogs.amd.com/blog/atom.xml", "category": "blog", "profile": "tech-news"},
+      {"name": "NVIDIA Developer", "url": "https://developer.nvidia.com/blog/feed", "category": "blog", "profile": "tech-news"},
+      {"name": "vLLM Blog", "url": "https://vllm.ai/blog/rss.xml", "category": "blog", "profile": "tech-news"},
+      {"name": "PyTorch", "url": "https://pytorch.org/feed/", "category": "blog", "profile": "tech-news"},
+      {"name": "Hugging Face Blog", "url": "https://huggingface.co/blog/feed.xml", "category": "blog", "profile": "tech-news"},
+      {"name": "SemiAnalysis", "url": "https://newsletter.semianalysis.com/feed", "category": "blog", "profile": "tech-news"},
+      {"name": "Simon Willison", "url": "https://simonwillison.net/atom/everything/", "category": "blog", "profile": "tech-news"},
+      {"name": "Interconnects", "url": "https://www.interconnects.ai/feed", "category": "blog", "profile": "tech-news"},
+      {"name": "Latent Space", "url": "https://www.latent.space/feed", "category": "blog", "profile": "tech-news"},
+      {"name": "Sebastian Raschka", "url": "https://magazine.sebastianraschka.com/feed", "category": "blog", "profile": "tech-news"},
+      {"name": "ROCm releases", "url": "https://github.com/ROCm/ROCm/releases.atom", "category": "release", "profile": "tech-news"},
+      {"name": "vLLM releases", "url": "https://github.com/vllm-project/vllm/releases.atom", "category": "release", "profile": "tech-news"},
+      {"name": "SGLang releases", "url": "https://github.com/sgl-project/sglang/releases.atom", "category": "release", "profile": "tech-news"},
+      {"name": "arXiv", "url": "https://export.arxiv.org/api/query?search_query=(cat:cs.LG+OR+cat:cs.DC+OR+cat:cs.CL)+AND+(abs:%22GPU+kernel%22+OR+abs:ROCm+OR+abs:%22LLM+inference%22+OR+abs:%22LLM+serving%22+OR+abs:%22speculative+decoding%22)&sortBy=submittedDate&sortOrder=descending&max_results=100", "category": "paper", "profile": "tech-news"}
+    ]
+  },
+  "digest": {
+    "max_items": 12,
+    "category_groups": {
+      "news": {"name": "新闻", "limit": 6, "categories": ["hn", "vendor"]},
+      "engineering": {"name": "工程", "limit": 3, "categories": ["blog", "release"]},
+      "papers": {"name": "论文", "limit": 3, "categories": ["paper"]},
+      "repos": {"name": "项目", "limit": 2, "categories": ["repo"]},
+      "models": {"name": "模型", "limit": 3, "categories": ["model"]}
+    }
+  }
+}
